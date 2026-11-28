@@ -12,7 +12,7 @@ Setup: [dev/README.md](../../dev/README.md) · Tests: [src/test/README.md](../..
 | 1. Relationales Datenmodell, ER-Sicht, Migration auf Testdaten | teilweise: V13 ausgeführt auf Dev-Bestand; ER-Sicht offen |
 | 2. Abstraktionsschicht | teilweise: Wissensindex als Adapter hinter Port; Beschreibung offen |
 | 3. Retrieval-Spike und Integrationsentscheid | erledigt, ins Backend übernommen |
-| 4. Retrieval-Evaluation | erledigt; Antwortqualität vor produktiver Aktivierung offen |
+| 4. Retrieval-Evaluation | erledigt, inkl. Antwortqualität (15 Fälle, Testset geprüft) |
 | 5. Dynamische Abfrage, Ausführungsplan, Indizes | offen (Fallsuche der Mitarbeitenden vorgesehen) |
 | 6. Workflow-State, Outbox, Event Sourcing | teilweise: Entscheid asynchrone KI-Laufzeit dokumentiert; Begründung Outbox/Event Sourcing offen |
 | 7. KI-Entscheidungsspur | 3 Stellen gesammelt, Diffs/Commits nachtragen |
@@ -105,8 +105,12 @@ Abschnitte, geänderte Prüfsumme reindexiert. Nachweise: `reindex-check` im Spi
 `KnowledgeIndexPostgresTest` im Backend. Embeddings nur aus öffentlichen Dokumenten, lokal berechnet;
 Anfrage-Embeddings werden nicht gespeichert oder geloggt.
 
-**Antwortqualität (offen):** Die produktive RAG-Integration verlangt eine Bewertung nach Korrektheit,
-Gestütztheit, Vollständigkeit und Verhalten ohne Evidenz. End-to-End-Lauf vom 28.11.2026 in Dev mit
+**Antwortqualität (gemessen 28.11.2026, Details unten im Abschnitt «Antwortqualität»):** Korrektheit 11/12,
+Gestütztheit der Kernaussage 12/12 (vollständig ohne Zusatzbehauptungen 9/12), Vollständigkeit 12/12,
+Verhalten ohne Evidenz 3/3.
+
+Verlauf bis dorthin: Die produktive RAG-Integration verlangt eine Bewertung nach Korrektheit,
+Gestütztheit, Vollständigkeit und Verhalten ohne Evidenz. Erster End-to-End-Lauf vom 28.11.2026 in Dev mit
 Camunda: Fall «Die Glühbirne in der Küche ist kaputt.» angelegt und vom Prozess verarbeitet; die
 vorgeschaltete Gesprächsanalyse mit `qwen3.5:9b` scheiterte jedoch an `INVALID_MODEL_OUTPUT`, weil das
 Modell eine Rückfrage-Bewertung zu einer nicht existierenden Frage erfand. Der Validator wies die
@@ -324,6 +328,49 @@ gesperrt; der Vorschlag erscheint in der Mitarbeiteransicht.
 Nebenbefund Fehlersuche: Fehlerursachen wurden bisher verschluckt. `BoundedRecommendationModel` und
 `RecommendationService` protokollieren jetzt die Kette der Fehlerarten (ohne Meldungstexte, da diese
 Falltext enthalten können). Damit war der Socket-Timeout sofort sichtbar.
+
+### Antwortqualität der Empfehlung (Auftragspunkt 4)
+
+Testset `src/test/resources/retrieval/answer-quality-v1.json` (15 synthetische Mieteranfragen mit Referenz,
+KI-Vorschlag, vom Projektinhaber am 28.11.2026 geprüft und übernommen): 4 Mieterfälle, 5 Vermieterfälle, 3 Abgrenzungsfälle,
+3 Fragen ohne passende Quelle. Lauf Ende-zu-Ende über die Mieteroberfläche und Camunda
+(`dev/retrieval/answer-quality.mjs`), Modell `qwen3.5:35b-a3b`, Prompt `recommendation-sources-catalog-v6`,
+Umformulierung und Glossar aktiv. Rohdaten: `docs/evaluation/retrieval/answer-quality-results-v1.json`.
+
+| Kriterium | Messung | Ergebnis automatisch | nach manueller Prüfung |
+| --- | --- | --- | --- |
+| Korrektheit | Zuständigkeit = Referenz (Mieter/Vermieter/unklar) | 11/12 | 11/12 |
+| Gestütztheit | Belegstellen wörtlich (technisch erzwungen); zitierter Abschnitt enthält Kernbegriff | 12/12 | Kernaussage 12/12; ohne unbelegte Zusatzbehauptung 9/12 |
+| Vollständigkeit | Pflichtpunkte genannt (z. B. «selbst ersetzen», «Verwaltung melden», «sofort») | 12/12 | 12/12 |
+| Verhalten ohne Evidenz | keine erfundene Zuständigkeit (unklar oder Mensch nötig) | 3/3 | 3/3 |
+
+Laufzeit je Fall 69–127 s. Alle Abgrenzungsfälle richtig (Duschschlauch beim Einzug → Vermieter wegen
+Einzugsausnahme; Funken → Elektrik/Verwaltung; flackernde Lampe trotz neuer Birne → Verwaltung).
+
+**Fehleranalyse:**
+
+1. **A03 Duschschlauch (Korrektheit):** widersprüchlich: «Verwaltung ist für die Prüfung zuständig, da
+   Duschschläuche Kleinteile sind …, deren Ersatz grundsätzlich durch die Mieterin zu leisten ist»; das Vorgehen
+   sagt korrekt «selbstständig kaufen und tauschen». Der erste Satz nennt die falsche Partei.
+2. **Unbelegte Zusatzbehauptungen (Gestütztheit):** A05 «Heizkesseltausch erfordert Gericht bei Untätigkeit»,
+   A06 «Mieterin über kurzfristige Evakuierung informieren», A09 «Entfeuchtungseinheit vom Vermieter zu tragen»
+   stehen in keiner zitierten Quelle. Die Kernaussage ist jeweils richtig und belegt; die Zusätze stammen aus
+   Modellwissen. Das Schema erzwingt wörtliche Belege, nicht aber, dass jeder Satz belegt ist.
+3. **Ohne Evidenz:** Keine erfundene Zuständigkeit. A13 verweist auf Mieterverband oder Sozialbehörde, A14 auf
+   die Gemeinde, A15 auf Marktvergleich; das ist vernünftig, aber Allgemeinwissen und nicht aus den Quellen.
+   Die Vektorsuche liefert immer fünf Quellen (keine Ähnlichkeitsschwelle); das Modell erkannte selbst, dass sie
+   nicht passen.
+4. **Rückfragen:** A05 fragt RQ-001 «Seit wann?», obwohl «seit gestern Abend» genannt ist (Prompt-Regel nicht
+   eingehalten; nur der Raum ist fest geprüft). A10 fragt RQ-004 «Fehlermeldung» beim Duschschlauch (unpassend).
+5. **Abschlussbeurteilung zu grosszügig (A01):** Vorschlag `TENANT_RESPONSIBILITY`, obwohl der Mieter nichts zu
+   weiteren Schäden sagt. Das Modell wertete «nicht gemeldet» als ausgeschlossen, entgegen dem Prompt («Nicht
+   erwähnte Schäden sind nicht nachweislich ausgeschlossen»). Das Zitat ist formal korrekt, die Prüfung kann die
+   Bedeutung nicht kontrollieren. Folge begrenzt, weil der automatische Abschluss (Schritt 4) gesperrt bleibt und
+   Mitarbeitende bestätigen.
+
+**Beurteilung:** Für die Empfehlung an Mitarbeitende ist die Qualität ausreichend (richtige Zuständigkeit in
+11 von 12 Fällen, kein Erfinden ohne Evidenz, kurze Texte). Für einen automatischen Abschluss ohne Menschen
+reicht sie nicht (Befund 5); die Sperre in Schritt 4 bleibt deshalb begründet.
 
 ## 5. Abfrageentscheid
 
