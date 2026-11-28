@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import lombok.RequiredArgsConstructor;
+import java.time.Duration;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatModel.ResponseFormat;
 import org.springframework.ai.openai.OpenAiChatOptions;
@@ -19,7 +19,6 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Bindet Rollen und technische Ausgabegrenzen an die serverseitige Operation; Inhalte bleiben gesondert zu prüfen.
  */
-@RequiredArgsConstructor
 public final class ClosureMessageModel implements Model {
 
     public static final String SCHEMA_VERSION = "closure-message-schema-v2";
@@ -28,6 +27,20 @@ public final class ClosureMessageModel implements Model {
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .build();
     private final ChatClient client;
+    private final Duration timeout;
+
+    public ClosureMessageModel(ChatClient client) {
+        this(client, null);
+    }
+
+    /**
+     * @param timeout Anfrage-Timeout; Spring AI 2.0.1 übernimmt spring.ai.openai.chat.options.timeout nicht
+     *                und würde sonst 60 s pro Anfrage verwenden
+     */
+    public ClosureMessageModel(ChatClient client, Duration timeout) {
+        this.client = client;
+        this.timeout = timeout;
+    }
 
     @Override
     public String recommend(String input) {
@@ -37,7 +50,7 @@ public final class ClosureMessageModel implements Model {
         return client.prompt()
                 .system(ClosureMessageService.systemPromptFor(input))
                 .user(input)
-                .options(optionsFor(input))
+                .options(optionsFor(input).timeout(timeout))
                 .call()
                 .content();
     }

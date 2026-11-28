@@ -1,0 +1,238 @@
+{
+  "manifestVersion": 1,
+  "description": "Lokaler Retrieval-Testkorpus; Dateien nicht im Repository (Urheberrecht).",
+  "documents": [
+    {
+      "file": "2026_merkblatt_mietzinshinterlegung.pdf",
+      "sha256": "2d6a70a456327c8a313e6feb3aa9eb4731fa61803a3381208a933609e6548c9c",
+      "bytes": 43744,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "2026_merkblatt_unzulaessige_nebenkosten.pdf",
+      "sha256": "efce36ef89083f9b7b0c40a7c165ac3194ffa47b2d4d289c3035e6871c946bca",
+      "bytes": 105732,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "BAG_schimmel-in-wohnraeumen-de.pdf",
+      "sha256": "1a1c1d0068e8e421dea40f85c5fc6191a230875106715aef5b19fe107569bc96",
+      "bytes": 855841,
+      "publisher": "Bundesamt für Gesundheit (BAG)",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "form_vertrag_f_garage_o_wohn_2024.pdf",
+      "sha256": "db4749deea0cc0ae7428314601dc77739bf8e80b4543fb8b1411f36735c19a23",
+      "bytes": 715867,
+      "publisher": "",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+      "sha256": "978247ee2a2588f0bf86fd351ef21908a0ed6bf904a271081938932df8c21693",
+      "bytes": 102827,
+      "publisher": "Eigenes Dokument (Quellen: mieterverband.ch, Fedlex)",
+      "origin": "Eigene KI-gestützte Zusammenfassung mit Quellenangaben",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt-kleiner-Unterhalt.pdf",
+      "sha256": "dc889e6b89b737fa9715fd9d5e769edb1c3073ef9242a87b7b52b44f99ec0393",
+      "bytes": 349588,
+      "publisher": "Eigene Informationssammlung",
+      "origin": "Zusammenstellung von Informationen mit Verweisen auf die ursprünglichen Quellen (Angabe Projektinhaber)",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Anfangsmietzinsformular_im_Kanton_Luzern.pdf",
+      "sha256": "7f5a74922a0673793bae0df54a79ec9682731e6e13c10e2da659551ebac907aa",
+      "bytes": 260009,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_auszug_reinigungsfirma.pdf",
+      "sha256": "9bc4f5c26e28073beaf9874b11c3627a515079845410c9d05b026d32e9f66e61",
+      "bytes": 68613,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_auszug_schaeden-3.pdf",
+      "sha256": "f39eee1747ebff31487d9afaf83dd1f1bfca25bb0ace09c4a5325f372eaa6403",
+      "bytes": 222137,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_auszug_schaeden.pdf",
+      "sha256": "1be1a20dd7c091efc3c01188816c317e70ad5035aac9ddc8d527c4b5b38fe1dc",
+      "bytes": 80831,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Eigenmietwert_Was_ist_zu_beachten_-_vor_und_nach_der_Umstellung.pdf",
+      "sha256": "f6593c49530aa87dea2934fb137cba872214b7f05237220cca9300a365d12fb3",
+      "bytes": 304978,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_energetische_Erneuerung_-_so_gehe_ich_richtig_vor_.pdf",
+      "sha256": "0a27f3c0265556b584de266e571b03eab6c58d1b73601f1180eb3fe49dea6031",
+      "bytes": 327959,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_haushaltsschaedlinge.pdf",
+      "sha256": "936f505f6bba7bcc62919704ff9828ae7c8e2155a3f3b959ff816aaf55597bc2",
+      "bytes": 4696252,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_kleiner_unterhalt.pdf",
+      "sha256": "2449b0c8e17137816472ce45ca0b4eff9188390f0018e96e7dc255ff4b0160c9",
+      "bytes": 62851,
+      "publisher": "Immo Wettige AG",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+      "sha256": "4697d5fe40e6f6d5b7cd697821ac50f11987c4180514d5f70c733480bd1fc1dc",
+      "bytes": 81011,
+      "publisher": "Eigenes Dokument (Quellen: mieterverband.ch, Fedlex u. a.)",
+      "origin": "Eigene KI-gestützte Zusammenfassung mit Quellenangaben",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Kurzzeitige_Vermietung_wie_z.B._Airbnb.pdf",
+      "sha256": "99048aa03e48330c278e388b9ce344c8b6a6a570a16ea9af08e24977c3c26c47",
+      "bytes": 244873,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_maengel_einzug.pdf",
+      "sha256": "3b9379c1c89ca9ead0eec88d44df57c2b3510654e87e5bd995244d6c764be2e2",
+      "bytes": 52499,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_maengel_entscheide--1--1.pdf",
+      "sha256": "ce5f6735ccae7bad1fef56d3aa8377747df5c878d87ccab94ce69baaec895e29",
+      "bytes": 75995,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_maengel_frieren.pdf",
+      "sha256": "f38c01d7c502bfeb114c581cf4cfa9d6523e7c14f05f0c0d691abfa404c64ae5",
+      "bytes": 40608,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_maengel_schaeden.pdf",
+      "sha256": "eea49bf42d71a1b42224c7c88c3ad38183a05125830522135cc6a0549e0e7978",
+      "bytes": 74483,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Nachbarrecht_.pdf",
+      "sha256": "0cba163a42b21f557aab485598cd11054aedc49578d10b835ec37ef6116dc03d",
+      "bytes": 244567,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "merkblatt_umzug_checkliste.pdf",
+      "sha256": "8785bf2f14a9355fb3a5ea53b2ee79844a2747a841521e682356d0eb71dd168d",
+      "bytes": 70642,
+      "publisher": "Mieterinnen- und Mieterverband",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Vorgehen_bei_nichtbezahltem_Mietzins_inkl._Musterbrief.pdf",
+      "sha256": "48d9fef0e89cb590ca2e0b5f5d40e197044b3518403c77d1adb5757e2c267f8b",
+      "bytes": 255330,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Werkmängel_.pdf",
+      "sha256": "60a2bf3212eddbd8283de059da82643060c7677ed48012b64a8c970b20fbcedc",
+      "bytes": 238852,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+      "sha256": "9c71f5c587cad16ca1bc05ea3b9a93ab93d5ad3ed9b8d38f7daffc0428624479",
+      "bytes": 264371,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Merkblatt_Zuständigkeit_und_Umgang_mit_Schimmel_.pdf",
+      "sha256": "442caa39602f98e9a3b320902e300c04733524b71c9e9157782c7c4aa6a3e2be",
+      "bytes": 246522,
+      "publisher": "HEV Kanton Luzern",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Mietrecht_OR_Art_253_bis_273c.pdf",
+      "sha256": "39c4d5e234b0d17d224efb85704c0b7e75d9b1df3500b94d8373e70976da238b",
+      "bytes": 5037568,
+      "publisher": "Schweizerische Eidgenossenschaft, Fedlex (OR, SR 220, Stand 1.10.2026)",
+      "origin": "Amtlicher Erlass (Auszug Art. 253–273c, Deckblatt selbst ergänzt)",
+      "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de"
+    },
+    {
+      "file": "vert-mietvertrag-tiere-anhang.pdf",
+      "sha256": "85627dddc4809081a739ef3a55d7908ea56c23753eff069df47479c896337d82",
+      "bytes": 23046,
+      "publisher": "IEMT",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    },
+    {
+      "file": "Zürcher Mietvertrag für Wohnräume_2023.pdf",
+      "sha256": "eef8b5c572a9c4e762993d95a5b767adf59e1c6f0100e353efd4492b309f01a4",
+      "bytes": 150277,
+      "publisher": "",
+      "origin": "Originaldokument",
+      "sourceUrl": ""
+    }
+  ]
+}

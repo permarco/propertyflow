@@ -30,8 +30,8 @@ class BackendMigrationPostgresTest {
                     .schemas(schema)
                     .locations("classpath:db/backend-migration")
                     .load();
-            assertEquals(12, flyway.migrate().migrationsExecuted);
-            assertEquals(58, database.queryForObject("""
+            assertEquals(13, flyway.migrate().migrationsExecuted);
+            assertEquals(60, database.queryForObject("""
                     SELECT count(*) FROM information_schema.tables WHERE table_schema = ?
                         AND table_name <> 'flyway_schema_history'
                     """, Integer.class, schema));
@@ -40,7 +40,7 @@ class BackendMigrationPostgresTest {
                     "updates/V6__account_management.sql", "updates/V7__case_access_administration.sql",
                     "updates/V8__administrative_command_contracts.sql", "updates/V9__mcp_oauth.sql",
                     "updates/V10__mcp_message_confirmation.sql", "updates/V11__mcp_case_actions.sql",
-                    "updates/V12__staff_task_identifiers.sql"),
+                    "updates/V12__staff_task_identifiers.sql", "updates/V13__recommendation_knowledge_index.sql"),
                     database.queryForList("SELECT script FROM " + schema
                             + ".flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank", String.class));
             assertEquals(1, database.queryForObject("SELECT count(*) FROM " + schema

@@ -15,12 +15,17 @@ import java.util.concurrent.TimeoutException;
 public final class BoundedAnalysisModel implements AnalysisModel, AutoCloseable {
 
     private final AnalysisModel delegate;
+    /**
+     * Die Bearbeitung ist asynchron (Camunda), lange Modellaufrufe sind deshalb zulässig. Die Grenze stoppt
+     * nur hängende Anbieter; Camunda-Job-Timeout und Leases der Auswertung sind länger.
+     */
+    public static final Duration MAX_TIMEOUT = Duration.ofMinutes(10);
     private final Duration timeout;
     private final ThreadPoolExecutor executor;
 
     public BoundedAnalysisModel(AnalysisModel delegate, Duration timeout) {
-        if (timeout.isNegative() || timeout.isZero() || timeout.compareTo(Duration.ofMinutes(1)) > 0) {
-            throw new IllegalArgumentException("Model timeout must be positive and at most one minute");
+        if (timeout.isNegative() || timeout.isZero() || timeout.compareTo(MAX_TIMEOUT) > 0) {
+            throw new IllegalArgumentException("Model timeout must be positive and at most ten minutes");
         }
         this.delegate = delegate;
         this.timeout = timeout;

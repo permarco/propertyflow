@@ -58,6 +58,25 @@ class RecommendationServiceTest {
         assertEquals(List.of(), new ApprovedFileKnowledge(directory.toString()).search("Wasser tropft"));
     }
 
+    @Test
+    void repeatedSourceIsCitedOnceAndOnlyWhitespaceIsNormalized() {
+        String repeated = """
+                {"responsibility":"Verwaltung prüfen lassen","procedure":"Mitarbeiter prüft","humanRequired":true,"questions":[],
+                "sources":[{"id":"heating","version":"1","evidence":"Heizung durch Verwaltung"},
+                           {"id":"heating","version":"1","evidence":"prüfen lassen."}]}
+                """;
+        Result result = service(repeated).recommend("Heizung kalt");
+        assertNull(result.failure());
+        assertEquals(List.of(source), result.sources());
+
+        Source pdf = new Source("heating", "1", "Heizung", "approved/heating", "Heizung durch Verwaltung prüfen lassen.");
+        RecommendationService withPdfText = new RecommendationService(input -> List.of(pdf),
+                input -> output("heating", "1", "Heizung durch Verwaltung prüfen lassen."), "test");
+        assertNull(withPdfText.recommend("Heizung kalt").failure());
+        // Anderer Wortlaut bleibt verboten, auch wenn nur ein Wort fehlt.
+        assertEquals("INVALID_RECOMMENDATION", service(output("heating", "1", "Heizung durch Verwaltung lassen.")).recommend("Heizung kalt").failure());
+    }
+
     private RecommendationService service(String output) {
         return new RecommendationService(input -> List.of(source), input -> output, "test");
     }

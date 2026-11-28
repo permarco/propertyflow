@@ -319,6 +319,50 @@ Die Funktion nutzt den vorhandenen Spring-AI-Chat-Provider. Dessen bewusste Akti
 Für diese technische Umsetzung wurde kein realer Modellanbieter aktiviert.
 [Grenzen und Annahmen](../docs/architecture/ki-formulierung-2026-11-16.md)
 
+## Lokale KI und Wissenssuche (ADR-007)
+
+```powershell
+pwsh -File dev/start.ps1 -LocalAi
+```
+
+Startet wie oben, aktiviert aber alle KI-Dienste über das lokale
+[Ollama](https://ollama.com) mit seiner OpenAI-kompatiblen Schnittstelle. Kein Text
+verlässt den Rechner. Voraussetzungen:
+
+```powershell
+ollama pull qwen3.5:35b-a3b
+```
+
+```powershell
+ollama pull embeddinggemma:300m
+```
+
+`qwen3.5:35b-a3b` (22 GB, Mixture of Experts mit 3 Mrd. aktiven Parametern) braucht rund
+24 GB freien Arbeitsspeicher und ist auf der CPU schneller und zuverlässiger als `qwen3.5:9b`
+(Messung in [Block 4](../docs/abgabe/block-4-persistenz.md)). Ein kleineres Chatmodell wählt
+`$env:PROPERTYFLOW_LOCAL_CHAT_MODEL = 'qwen3.5:9b'` vor dem Start.
+
+Mit `-LocalAi` nutzt die Zuständigkeitsempfehlung die
+[Vektorsuche](../docs/architecture/adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md)
+statt der Stichwortsuche. Beim Start gleicht PropertyFlow im Hintergrund den Index in
+PostgreSQL (pgvector, Migration V13) mit dem Manifest
+`src/test/resources/retrieval/corpus-manifest.json` und den PDFs unter
+`src/test/resources/retrieval/corpus/` ab. Die PDFs sind urheberrechtlich geschützt und
+nicht im Repository; ohne sie bleibt der Index leer und die Empfehlung führt zur
+Mitarbeiterprüfung. Der erste Abgleich bettet 29 Dokumente ein und dauert etwa eine Minute,
+spätere Starts überspringen unveränderte Dokumente. Im Log steht
+`Wissensindex abgeglichen: Summary[...]`.
+
+KI-Schritte laufen asynchron über Camunda und dürfen lange dauern. Auf einem Rechner ohne
+GPU braucht die Empfehlung rund 1–2 Minuten; `-LocalAi` erlaubt 5 Minuten pro Modellaufruf
+(Obergrenze im Code 10 Minuten). Die Entscheidung ist in
+[Block 4, Abschnitt 6](../docs/abgabe/block-4-persistenz.md) begründet.
+
+Prüfen: als Mieter ein Anliegen wie «Die Glühbirne in der Küche ist kaputt.» erfassen,
+dann im Mitarbeiterdetail die Empfehlung mit Zuständigkeit und zitierten Quellen ansehen.
+Seit V13 verwendet die PropertyFlow-PostgreSQL das Image `pgvector/pgvector:0.8.1-pg16-trixie`.
+Das bestehende Datenverzeichnis bleibt gültig, weil die Hauptversion 16 gleich bleibt.
+
 ## Isolierte CI-Prüfung
 
 Die manuelle Demo läuft im integrierten Backend mit PostgreSQL, Camunda und Mailpit.

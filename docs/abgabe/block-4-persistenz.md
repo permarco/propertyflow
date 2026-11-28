@@ -1,0 +1,352 @@
+# PropertyFlow · Block 4 «Persistenz»
+
+Arbeitsfassung für das Abgabe-PDF (ca. 3–5 Seiten), laufend nachgeführt; Stand 28.11.2026.
+Diese Datei sammelt alle Ergebnisse von Block 4. Die verlinkten Projektdateien enthalten die
+verbindlichen Entscheide, Messdaten und Nachweise.
+
+[Git-Repository · PropertyFlow](https://github.com/permarco/propertyflow) ·
+Setup: [dev/README.md](../../dev/README.md) · Tests: [src/test/README.md](../../src/test/README.md)
+
+| Auftragspunkt | Stand |
+| --- | --- |
+| 1. Relationales Datenmodell, ER-Sicht, Migration auf Testdaten | teilweise: V13 ausgeführt auf Dev-Bestand; ER-Sicht offen |
+| 2. Abstraktionsschicht | teilweise: Wissensindex als Adapter hinter Port; Beschreibung offen |
+| 3. Retrieval-Spike und Integrationsentscheid | erledigt, ins Backend übernommen |
+| 4. Retrieval-Evaluation | erledigt; Antwortqualität vor produktiver Aktivierung offen |
+| 5. Dynamische Abfrage, Ausführungsplan, Indizes | offen (Fallsuche der Mitarbeitenden vorgesehen) |
+| 6. Workflow-State, Outbox, Event Sourcing | teilweise: Entscheid asynchrone KI-Laufzeit dokumentiert; Begründung Outbox/Event Sourcing offen |
+| 7. KI-Entscheidungsspur | 3 Stellen gesammelt, Diffs/Commits nachtragen |
+
+## 1. Relationales Datenmodell und Migration
+
+PostgreSQL mit Flyway; jedes Modul besitzt eine Initialdatei (V1–V5), gemeinsame Änderungen
+folgen unter `updates/` (V6 ff.). [Migrationsregeln](../architecture/datenbankmigrationen.md)
+
+**Migration V13 auf bestehendem Testdatenbestand.**
+[V13__recommendation_knowledge_index.sql](../../src/main/resources/db/backend-migration/updates/V13__recommendation_knowledge_index.sql)
+legt die Erweiterung pgvector sowie `pf_knowledge_document` und `pf_knowledge_chunk` an. Sie lief am
+28.11.2026 auf der bestehenden Dev-Datenbank mit 15 Testfällen aus der bisherigen Projektarbeit
+(darunter die sieben synthetischen Seed-Fälle aus `dev/seed.mjs`).
+
+| Thema | Ergebnis |
+| --- | --- |
+| Rückwärtskompatibilität | Rein additiv: neue Tabellen, keine Änderung bestehender Tabellen oder Daten. Ältere Programmstände ignorieren V13 (Flyway behandelt spätere Migrationen als «future»). |
+| Notwendige Datenmigration | Keine fachliche Datenmigration. Der Index wird beim Start aus Manifest und Dokumenten aufgebaut. |
+| Betriebliche Migration | Alle PropertyFlow-PostgreSQL-Instanzen wechseln auf `pgvector/pgvector:0.8.1-pg16-trixie` (Compose, CI). |
+| Befund beim Wechsel | Das zuerst gewählte Image `0.8.0-pg16` (Debian bookworm, glibc 2.36) passte nicht zur bestehenden Datenbank (angelegt mit glibc 2.41). PostgreSQL meldete «collation version mismatch». Korrektur: trixie-Variante mit glibc 2.41, danach `REINDEX DATABASE`; alle 15 Fälle erhalten, Collation 2.41/2.41. Begründung in [ADR-007](../architecture/adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md#alternativen-und-konsequenzen). |
+| Automatischer Nachweis | `BackendMigrationPostgresTest`: Neuaufbau aus allen 13 Migrationen, 60 Tabellen, Validierung, zweiter Lauf ohne Änderung. |
+
+**Offen:** ER-Sicht des Fachmodells (Fall, Nachrichten, Rückfragen, Bewertung, Prozessaufträge,
+Wissensindex) als Diagramm; ggf. eine fachliche Migration mit Datenumbau auf dem Testbestand.
+
+## 2. Abstraktionsschicht über den Datenzugriff
+
+Der Datenzugriff liegt pro Modul im Paket `persistence`. Spring Data JPA (Hibernate) für
+Entitäten mit einfachem Lebenszyklus, `JdbcTemplate`/`JdbcClient`-Stores für Abläufe mit Sperren,
+Versionsprüfung und mehrstufigen Schreibvorgängen. Fachdienste sprechen nur mit Stores bzw.
+Repositories ihres Moduls.
+
+Beispiel Wissensindex: Der Fachvertrag `KnowledgeSearch` (Modul `recommendation`) kennt keine
+Datenbanktechnik. `VectorKnowledgeSearch` setzt ihn um und nutzt `KnowledgeIndexStore` (SQL mit
+pgvector) sowie die Schnittstelle `TextEmbedding` für den externen Embedding-Dienst.
+`RecommendationService` blieb unverändert; die bisherige Stichwortsuche bleibt als zweiter Adapter.
+
+**Offen:** Kurzbeschreibung der Schicht für das PDF, Begründung des Mix JPA/JDBC, Gegenüberstellung
+mit Panache bzw. Jakarta Data.
+
+## 3. Semantischer Retrieval-Spike und Integrationsentscheid
+
+[Spike-Bericht](../evaluation/retrieval/retrieval-spike.md) ·
+[Pipeline-Parameter](../../dev/retrieval/variants.json) ·
+[Spike-Code und Setup](../../dev/retrieval/README.md)
+
+| Parameter | Gewählt (V2) |
+| --- | --- |
+| Korpus | 29 PDFs (MV, HEV Luzern, BAG, Immo Wettige AG, IEMT, Mietrecht OR Art. 253–273c, 2 eigene KI-gestützte Zusammenfassungen); Manifest mit SHA-256, PDFs wegen Urheberrecht nicht im Repository |
+| Chunking | Abschnitte nach Überschriften bis ~250 Wörter, Gesetz ein Abschnitt pro Artikel |
+| Modell | `embeddinggemma:300m` lokal über Ollama, 768 Dimensionen, mit Modellpräfixen |
+| Distanzmass | Kosinusdistanz (`<=>`), HNSW-Index |
+| Top-k | 5 Dokumente, je Dokument der beste Abschnitt |
+
+**Entscheid (28.11.2026, vom Projektinhaber bestätigt):** Retrieval übernehmen, als Adapter hinter
+`KnowledgeSearch`, pgvector in der bestehenden PostgreSQL, keine Hybridsuche. Produktive Aktivierung
+erst nach Bewertung der Antwortqualität. [ADR-007](../architecture/adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md)
+
+**Umsetzung im Backend:** Migration V13, `KnowledgeIndexer` (Abgleich beim Start im Hintergrund),
+`VectorKnowledgeSearch`, Schalter `propertyflow.recommendation.knowledge.mode=vector`, lokal
+`dev/start.ps1 -LocalAi`. Erster Abgleich in Dev: 29 Dokumente in rund 70 Sekunden indexiert.
+
+## 4. Retrieval-Evaluation
+
+Testset [queries-v1.json](../../src/test/resources/retrieval/queries-v1.json): 37 Fragen in 5
+Kategorien (32 mit Evidenz, 5 ohne), KI-Vorschlag, vom Projektinhaber geprüft und übernommen.
+Kennzahlen Hit@k und MRR. [Ergebnisdaten](../evaluation/retrieval/results-config2-queries1.json)
+
+| Variante | Hit@1 | Hit@5 | MRR |
+| --- | ---: | ---: | ---: |
+| B0 Volltext (Basislinie) | 0.531 | 0.844 | 0.643 |
+| V1 Vektor, feste Chunks 200 Wörter | 0.844 | 0.969 | 0.896 |
+| **V2 Vektor, strukturiert** | 0.812 | **1.000** | 0.892 |
+| V3 wie V2 ohne Präfixe | 0.781 | 0.969 | 0.858 |
+| V4 Hybrid | 0.688 | 0.969 | 0.778 |
+| V5 Hybrid ohne KI-Zusammenfassungen | 0.594 | 0.875 | 0.703 |
+| V6 wie V2 ohne KI-Zusammenfassungen | 0.812 | 0.969 | 0.891 |
+| Java-Adapter im Backend (`KnowledgeRetrievalLiveTest`) | – | **1.000** | 0.886 |
+
+**Qualitative Fehleranalyse (Auszug):** keine Ähnlichkeitsschwelle für «keine Evidenz» möglich
+(Fragen ohne Evidenz bis 0.48, echte Fragen ab 0.28); «Badezimmerlüfter» landet beim BAG-Kapitel
+übers Lüften statt beim kleinen Unterhalt (Verwässerung in grossen Abschnitten); allgemeiner
+Abschnitt «Schönheitsfehler oder Mangel?» als Hub-Treffer; Hybrid verschlechtert Rang 1 durch
+Volltext-Rauschen. Vollständig im [Spike-Bericht](../evaluation/retrieval/retrieval-spike.md#fehleranalyse).
+
+**Datenherkunft, Berechtigung, Löschen, Datenklassifikation:** Manifest mit Herausgeber, Herkunft
+und Prüfsumme; indexiert wird nur Freigegebenes mit passender Prüfsumme; Entzug löscht Dokument und
+Abschnitte, geänderte Prüfsumme reindexiert. Nachweise: `reindex-check` im Spike und
+`KnowledgeIndexPostgresTest` im Backend. Embeddings nur aus öffentlichen Dokumenten, lokal berechnet;
+Anfrage-Embeddings werden nicht gespeichert oder geloggt.
+
+**Antwortqualität (offen):** Die produktive RAG-Integration verlangt eine Bewertung nach Korrektheit,
+Gestütztheit, Vollständigkeit und Verhalten ohne Evidenz. End-to-End-Lauf vom 28.11.2026 in Dev mit
+Camunda: Fall «Die Glühbirne in der Küche ist kaputt.» angelegt und vom Prozess verarbeitet; die
+vorgeschaltete Gesprächsanalyse mit `qwen3.5:9b` scheiterte jedoch an `INVALID_MODEL_OUTPUT`, weil das
+Modell eine Rückfrage-Bewertung zu einer nicht existierenden Frage erfand. Der Validator wies die
+Ausgabe korrekt ab, der Fall ging zur Mitarbeiterprüfung; die Empfehlung mit Wissenssuche wurde
+deshalb nicht erreicht.
+
+Korrektur Gesprächsanalyse (Prompt `conversation-analysis-v2`): Prompt-Präzisierung allein reichte
+nicht (ohne offene Fragen erfand das Modell in 4 von 6 Läufen trotzdem eine Frage). Wirksam ist
+Structured Output: `AnalysisResponseSchema` gibt dem Anbieter pro Aufruf ein JSON-Schema mit, das
+Frage- und Nachrichten-IDs auf den Kontext beschränkt und die Anzahl Einträge festlegt. Messung direkt
+gegen `qwen3.5:9b`: 12 von 12 Antworten vertragskonform (vorher 2 von 6 ohne offene Fragen). Der
+Validator in `ConversationAnalyzer` bleibt unverändert als zweite Sicherung. Zweiter E2E-Lauf
+(Fall `92104828-…`): Analyse gültig (`urgency LOW`, `failure null`).
+
+Neuer Befund Empfehlung: Die Wissenssuche liefert passende Quellen (Merkblätter Kleiner Unterhalt,
+Mängel/Schäden; Embedding 70 ms), der Empfehlungsaufruf scheiterte aber mit
+`RECOMMENDATION_UNAVAILABLE`, weil er lokal auf CPU rund 100 s dauert (2900 Eingabe-Token kalt,
+450 Ausgabe-Token mit ca. 10 Token/s) und das Modelllimit 60 s betrug. Inhaltlich war die
+nachgespielte Antwort zudem schwach (Zuständigkeit widersprüchlich «Mieterschaft (Vermieter)»,
+Belegstellen gekürzt statt wörtlich) – sie wäre vom Validator ohnehin abgewiesen worden.
+
+Nach dem Laufzeit-Entscheid (Abschnitt 6) läuft der Empfehlungsaufruf durch (Ollama: 200 nach
+1 min 30 s; Fall `eda825d2-…`, Gesamtdauer Analyse bis Empfehlung 129 s, Fall bleibt in Abklärung).
+Verbleibender Befund: Der Validator weist die Antwort von `qwen3.5:9b` als `INVALID_RECOMMENDATION`
+ab (Vertrag/Belegstellen nicht eingehalten). Die Antwortqualität bleibt damit der offene Punkt vor
+einer produktiven Aktivierung; naheliegender nächster Schritt ist Structured Output auch für die
+Empfehlung (wie bei der Gesprächsanalyse).
+
+Structured Output für Empfehlung und Abschlussbeurteilung (Prompt `recommendation-sources-catalog-v3`):
+`RecommendationResponseSchema` erlaubt nur gefundene Quellen mit exakter Fassung, als Belegstelle nur
+einen wörtlichen Satz der Quelle und nur Katalogfragen. `ClosureAssessmentResponseSchema` bindet
+Ergebnis, Regel und Belegkriterien; Zitate nur wörtlich aus Mieternachrichten. Abschlussregeln liegen
+neu getrennt vom PDF-Korpus (`propertyflow.recommendation.closure-rules-directory`, Dev:
+`dev/closure-rules/`, Regel `KU-LEUCHTMITTEL` aus der Vorgabe des Projektinhabers, von ihm am 28.11.2026 geprüft).
+
+E2E-Läufe 28.11.2026 (Glühbirne Küche, `qwen3.5:9b`, lokal):
+
+| Lauf | Meldung | Empfehlung | Abschlussbeurteilung |
+| --- | --- | --- | --- |
+| A | kurz | gültig, aber inhaltlich falsch («Verwaltung beauftragen», Elektrik), humanRequired | nicht gestartet (Empfehlung verlangt Menschen) |
+| B | ausführlich, Ausnahmen selbst ausgeschlossen | gültig, inhaltlich falsch (Vermieter) | gestartet, aber `INVALID_CLOSURE_ASSESSMENT` (vor Schema) |
+| C | wie B, mit Schema | gültig, Zuständigkeit «Mieterschaft» richtig, Begründung widersprüchlich, humanRequired | nicht gestartet |
+
+Befund Retrieval (Fehleranalyse): Der Korpus enthält die passende Aussage («Auswechseln von
+Leuchtmitteln», `merkblatt_kleiner_unterhalt.pdf`; «zugängliche Leuchtmittel wechseln»,
+`Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf` Abschnitt 1), gefunden wurde aber jeweils der
+Abschnitt «Elektrik: keine Arbeiten an Steckdosen … Störungen der Verwaltung melden». Ursache:
+Wortlücke Alltagssprache «Glühbirne» gegenüber Fachwort «Leuchtmittel». Das Modell folgert daraus
+plausibel, aber falsch, die Verwaltung sei zuständig. Struktur ist damit gelöst, die inhaltliche
+Antwortqualität hängt an Retrieval-Abdeckung und Modellgrösse.
+
+Modellvergleich Empfehlung (gleiche Quellen, gleicher Prompt, gleiches Schema; CPU, 64 GB RAM):
+
+| Modell | Dauer | Eingabe / Ausgabe | Ergebnis Glühbirne |
+| --- | --- | --- | --- |
+| `qwen3.5:9b` | 97 s | 54 s / 38 s | widersprüchlich: «Mieterschaft (Vermieterschaft ist zuständig …)», Mieter soll Elektriker bestellen |
+| `qwen3.5:35b-a3b` (MoE, 3 Mrd. aktiv) | 60–72 s | 34 s / 20–26 s | schlüssig, aber «Verwaltung» bzw. «unklar»; begründet korrekt: Glühbirne stehe in den gelieferten Quellen nicht |
+| `qwen3.5:35b-a3b` + richtiger Abschnitt (`merkblatt_kleiner_unterhalt.pdf` #0) | 60 s | 35 s / 25 s | richtig: «Auswechseln von Leuchtmitteln ist explizit vom Mieter selbst auszuführen» |
+
+Folgerung: Das grössere Modell ist schneller und schlüssiger und wird lokaler Standard
+(`dev/start.ps1`). Der Engpass ist jedoch das Retrieval: Erst mit dem passenden Abschnitt stimmt die
+Zuständigkeit. Nächster Schritt ist die Verbesserung der Suche (Alltagswort ↔ Fachwort).
+
+### Suche verbessert: Messung an der Java-Pipeline (configVersion 3, Testset v2)
+
+Testset v2 ergänzt für die 6 Unterhalt-Fragen erwartete Belegstellen (`expectedPassages`, KI-Vorschlag,
+vom Projektinhaber am 28.11.2026 geprüft und übernommen). Neue Metrik **Beleg@5**: Kommt die erwartete Wendung im Abschnitt an,
+den das Modell erhält? Hit@5 auf Dokumentebene hatte das verdeckt (Hit@5 1.000, aber Glühbirne ohne Beleg).
+
+**Befund Spike ≠ Backend:** Der Spike liest PDFs mit `pypdf`, das Backend mit `PDFBox`. In Tabellen-Layouts
+liefert `pypdf` die Überschrift als eigene Zeile («Licht und Pflege»), `PDFBox` klebt sie an den Text der
+Nachbarspalte. Der Java-Chunker erkennt dort keine Überschrift und bildet grössere, gemischte Abschnitte.
+Darum fand der Spike den Leuchtmittel-Abschnitt (Rang 1), das Backend nicht. Gemessen wird deshalb neu direkt
+an der Java-Pipeline (`KnowledgeRetrievalLiveTest`, Opt-in `-Dknowledge.live=true`).
+
+| Variante (Java-Pipeline) | Hit@5 | MRR | Beleg@5 | Q31 Glühbirne |
+| --- | --- | --- | --- | --- |
+| V2 heute: 250 Wörter | 1.000 | 0.886 | 0.833 | – |
+| **A: 250 Wörter + Umformulierung** | **1.000** | **0.901** | **1.000** | Rang 4 |
+| B: 100 Wörter, Trennung an Aufzählungen | 1.000 | 0.885 | 0.833 | Rang 3 (Q32 fehlt) |
+| A + B | 0.969 | 0.917 | 0.833 | Rang 5 (Q32 fehlt) |
+
+Spike zum Vergleich (pypdf): V2 Beleg@5 0.833, V8 (A) 1.000, V7 (B) 0.833, V9 (A+B) 0.833.
+Entscheid: Variante A übernommen (`QueryRewriter`, Prompt `query-rewrite-v2`, Temperatur 0; Suche mit
+Original und Umformulierung, je Abschnitt zählt der nähere Treffer; Ausfall der Umformulierung → Suche nur
+mit Original). Keine Neuindexierung nötig. Einschränkung: nur 6 Fragen mit Belegstellen; die Umformulierung
+ist ein zusätzlicher Modellaufruf (lokal ca. 3–8 s).
+
+KI-Fehler mit Veto: Der erste Umformulierungs-Prompt (v1) enthielt Beispiele aus dem Testset
+(«Glühbirne → Leuchtmittel», «Abzugshaube → Dampfabzug») und hätte die Messung geschönt; vor der Messung
+erkannt und durch v2 mit testfremden Beispielen ersetzt. Ohne das Beispiel formuliert das Modell
+«Glühbirne» nicht zu «Leuchtmittel» um; die Verbesserung kommt aus den ergänzten Oberbegriffen.
+
+### Glossar Alltagswort → Fachbegriff (Idee des Projektinhabers)
+
+**Der Vorschlag, ein Glossar mit gleichbedeutenden Wörtern zu führen, stammt vom Projektinhaber**
+(28.11.2026, Beispiele: Glühbirne, Leuchtmittel, Birne, Pfunzle, Lampe, Deckenlampe, Tischlampe, Drehbirne,
+Steckbirne). Anlass: Die KI-Umformulierung macht aus «Glühbirne» nicht zuverlässig «Leuchtmittel».
+Die KI ergänzte die Abgrenzung, dass «Lampe/Deckenlampe/Tischlampe» die *Leuchte* (das Gerät) bezeichnen
+und nicht das *Leuchtmittel*; genau diese Unterscheidung trennt in der Abschlussregel «Mieter ersetzt die
+Birne» von «Leuchte defekt». Umsetzung: `src/main/resources/knowledge/glossar.json` (Version `glossar-v1`,
+vom Projektinhaber am 28.11.2026 geprüft und übernommen) und `KnowledgeGlossary` (Teilwortsuche für Komposita, längere Wörter
+haben Vorrang: «Glühlampe» = Leuchtmittel, «Lampe» = Leuchte; kein Modellaufruf).
+
+Testset v2 um Q38 «Pfunzle», Q39 «Steckbirne» und den Gegentest Q40 «Deckenlampe flackert trotz neuer
+Birne» (Leuchte, nicht Leuchtmittel) ergänzt (KI-Vorschlag, vom Projektinhaber geprüft und übernommen). Messung Java-Pipeline, 40 Fragen,
+9 mit Belegstellen:
+
+| Variante | Hit@5 | MRR | Beleg@5 | Q31 | Q38 | Q39 | Q40 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ohne Hilfe | 1.000 | 0.850 | 0.667 | – | – | – | 5 |
+| Umformulierung | 1.000 | 0.910 | 0.889 | 4 | – | 3 | 1 |
+| Glossar | 1.000 | 0.868 | 0.778 | 5 | – | – | 1 |
+| **Umformulierung + Glossar** | **1.000** | **0.910** | **1.000** | **2** | **4** | **5** | **1** |
+
+Zwei Befunde auf dem Weg: (1) An den Satz angehängt wirkt der Fachbegriff nicht (Leuchtmittel-Abschnitt auf
+Rang 11–17); als eigene kurze Anfrage liegt er auf Rang 2. Das Glossar bildet deshalb eine eigene Anfrage nur
+aus Fachbegriffen. (2) Die Treffer dieser Anfrage gingen beim Zusammenführen nach Abstand unter, weil ein
+einzelnes Wort immer weiter weg liegt als ein Satz. Lösung: Original und Umformulierung (beides Sätze) nach
+Abstand zusammenführen, die Glossar-Rangliste per Reciprocal Rank Fusion dazunehmen. Reine Rangfusion für alle
+drei Anfragen war schlechter (Beleg@5 0.778).
+
+### Keine Rückfrage nach bereits bekannten Angaben (Befund des Projektinhabers)
+
+Im Testfall des Projektinhabers («Das Leuchtmittel im meinem Gang ist kapput …») schlug die Empfehlung
+die Katalogfrage RQ-002 «In welchem Raum tritt sie auf?» vor, obwohl der Raum genannt war. Der Prompt
+verbot das bereits, die Prüfung kontrollierte es nicht. Korrektur:
+
+- **Feste Prüfung** `KnownFacts` mit Raumliste `src/main/resources/knowledge/raeume.json` (`raeume-v1`,
+  KI-Vorschlag, vom Projektinhaber am 28.11.2026 geprüft und übernommen): Nennt eine *Mieter*nachricht einen Raum, wird RQ-002
+  entfernt, unabhängig vom Modell. Raumwort zählt am Wortanfang oder -ende («Küchenlampe», «Hausgang»,
+  «Badezimmer»), nicht im Wortinneren («vergangen»).
+- **Prompt** `recommendation-sources-catalog-v5`: genannter Raum schliesst RQ-002 aus, genannter Zeitpunkt
+  RQ-001. RQ-001 nur über den Prompt, weil Zeitangaben zu vielfältig für eine feste Liste sind.
+- Nachweis: `KnownFactsTest` (Gang, Küchenlampe, Hausgang, WC; Gegenfälle ohne Raum, «vergangen»,
+  Raum nur in Mitarbeiternachricht). Dev-Lauf: Text des Projektinhabers jetzt ohne Rückfrage, Empfehlung
+  Mieterschaft, Abschlussbeurteilung `REVIEW`; «Die Glühbirne ist kaputt.» Empfehlung Mieterschaft,
+  Abschlussbeurteilung `NONE`.
+
+Weiterer Befund aus demselben Fall, offen: «sofort, ich bin im Dunkeln» erhöhte die Dringlichkeit nicht
+(NORMAL); der Katalog enthält keine Frage «einfache Birne oder fest eingebautes LED-Modul?».
+
+### Kurze Empfehlung für Mitarbeitende (Befund des Projektinhabers)
+
+Der Projektinhaber bemängelte die Länge der Empfehlung in der Mitarbeiteransicht («ein Mitarbeiter möchte
+nicht 30 min lesen»; Zuständigkeit und Vorgehen zusammen rund 1400 Zeichen, mit Quellen-IDs im Fliesstext).
+Korrektur: Prompt `recommendation-sources-catalog-v6` verlangt Zuständigkeit als einen Satz (≤ 200 Zeichen),
+Vorgehen als höchstens drei kurze Sätze (≤ 400 Zeichen), keine Quellen-IDs im Text, einen wichtigen
+Vorbehalt als Halbsatz; das Schema setzt harte Obergrenzen (300/600). Dev-Lauf mit dem Text des
+Projektinhabers: 139 und 175 Zeichen, inhaltlich weiterhin Mieterschaft. Die Abschlussbewertung zeigt nur
+noch den vorgeschlagenen Grund; Begründung und Belegstellen sind aufklappbar (`CaseRecommendation.closureSummary/
+closureDetails`, `staff/detail.html`). Der Prompt der Abschlussbeurteilung (`closure-ground-v7`) bleibt bewusst
+unverändert, weil er eigens evaluiert ist (`docs/evaluation/automatischer-abschluss.md`).
+
+### Dev-Lauf bis Schritt 3 (28.11.2026, `qwen3.5:35b-a3b`, Umformulierung aktiv)
+
+| Meldung | Empfehlung | Abschlussbeurteilung |
+| --- | --- | --- |
+| ausführlich («nur die Birne, Lampe funktioniert, keine Funken») | **richtig**: Mieterschaft, kleiner Unterhalt, humanRequired false | **`TENANT_RESPONSIBILITY`**, Regel `KU-LEUCHTMITTEL`, alle 7 Kriterien wörtlich belegt |
+| kurz, vor dem Glossar | falsch: Vermieter (Elektrik-Abschnitt), humanRequired true | nicht gestartet → Mitarbeiterprüfung (sicherer Ausgang) |
+| kurz, mit Umformulierung + Glossar | **richtig**: Mieterschaft, zitiert «Auswechseln von Leuchtmitteln» (Immo Wettige AG), humanRequired false | **`REVIEW`**, korrekt begründet: Voraussetzung «nur-leuchtmittel» nicht belegt |
+
+Zusätzliche Korrekturen auf dem Weg: Empfehlungs-Prompt v4 präzisiert humanRequired («Kosten für Vermieter
+oder Verwaltung»; eigener kleiner Unterhalt der Mieterschaft verlangt allein keinen Menschen). Die Prüfung
+der Empfehlung überspringt eine zweite Belegstelle derselben Quelle statt die Antwort zu verwerfen und
+vergleicht Belegstellen mit normalisiertem Leerraum (geschützte Leerzeichen aus PDFs). Verworfene Antworten
+protokollieren die Prüfstelle (Zeilennummer), nicht den Inhalt. Der automatische Abschluss (Schritt 4) bleibt
+gesperrt; der Vorschlag erscheint in der Mitarbeiteransicht.
+
+Nebenbefund Fehlersuche: Fehlerursachen wurden bisher verschluckt. `BoundedRecommendationModel` und
+`RecommendationService` protokollieren jetzt die Kette der Fehlerarten (ohne Meldungstexte, da diese
+Falltext enthalten können). Damit war der Socket-Timeout sofort sichtbar.
+
+## 5. Abfrageentscheid
+
+**Offen.** Vorgesehen: die bestehende dynamische Fallsuche der Mitarbeitenden
+(`StaffCaseService`, JPA Criteria API mit Parameterbindung für Suchbegriffe, Dringlichkeit,
+Abgeschlossen-Filter, Sortierung, Seite). Ausführungsplan mit `EXPLAIN ANALYZE` (Scan-Typ,
+geschätzte und tatsächliche Zeilen), Beurteilung der Indizes; die Suche mit
+`regexp_replace(lower(...)) LIKE '%…%'` kann keinen B-Tree-Index nutzen.
+
+Bereits vorhanden zum Vergleich: Plan der Vektorabfrage im Spike (Seq Scan mit Top-N-Heapsort,
+1.3 ms bei 249 Abschnitten; HNSW erst bei grösserem Bestand relevant).
+
+## 6. Zuverlässige Prozess- und Ereignispersistenz
+
+**Offen (Begründung schreiben).** Vorhanden: Camunda 8 hält den Workflow-State langlaufender Fälle
+(ADR-002); PropertyFlow speichert Fachdaten und Verweis auf die Prozessinstanz. Transactional-Outbox-
+artig umgesetzt: Startauftrag (Fall und Auftrag in einer Transaktion), Mailaufträge und Ersatzlink-
+Versand. Event Sourcing nicht eingesetzt, weil die Fallhistorie Audit ist, nicht primäre Zustandsquelle.
+
+### Entscheid Projektinhaber: KI-Schritte dürfen lange dauern (28.11.2026)
+
+**Entscheid:** Die Bearbeitung einer Mieteranfrage ist asynchron. Die Anfrage wird angenommen und
+bestätigt; eine Antwort muss nicht sofort zurückgeschrieben werden. Genau dafür wurde Camunda
+gewählt. Eine lange Laufzeit der KI-Schritte (Analyse, Wissenssuche, Empfehlung,
+Abschlussbeurteilung) ist deshalb **kein Fehler**. Die frühere Obergrenze von 60 s pro Modellaufruf
+war für diesen asynchronen Weg falsch.
+
+**Umsetzung:**
+
+| Stelle | Vorher | Nachher | Grund |
+| --- | --- | --- | --- |
+| `BoundedAnalysisModel`, `BoundedRecommendationModel` | höchstens 1 min | höchstens 10 min (`MAX_TIMEOUT`) | nur noch Schutz gegen hängende Anbieter |
+| Timeout pro Anfrage (`propertyflow.triage.timeout`) | lokal 60 s | lokal 5 min (`-LocalAi`), Cloud-Standard 20 s unverändert | Messung lokal ca. 100 s |
+| Anfrage-Timeout Spring AI | 60 s fest | wird in jedem KI-Aufruf aus `propertyflow.triage.timeout` gesetzt | Spring AI 2.0.1 übernimmt `spring.ai.openai.chat.options.timeout` nicht und setzt sonst immer 60 s |
+| Camunda-Job-Timeout | 5 min (Standard) | 15 min | länger als ein Modellaufruf, sonst vergibt Camunda den Job doppelt |
+| Camunda-Worker-Threads | 1 (Standard) | 8 | ein langer KI-Job blockiert sonst Mailversand, Fallstart und alle anderen Worker |
+| Lease der Auswertung (`ConversationEvaluationService`) | 4 min | 35 min | deckt drei aufeinanderfolgende Modellschritte à max. 10 min |
+| Lease der Abschlussnachricht (`AutomaticClosureService`) | 3 min | 12 min | länger als ein Modellaufruf, damit kein zweiter Lauf startet |
+
+**Gemessene Laufzeit (Fall des Projektinhabers, 28.11.2026, `qwen3.5:35b-a3b` auf CPU):** Eingang 15:19:07,
+Gesprächsanalyse 28 s, Umformulierung 3 s, Glossar und Vektorsuche 1 s, Empfehlung 58 s; Ergebnis nach
+knapp 2 Minuten in der Mitarbeiterprüfung. **Der Projektinhaber beurteilt diese Zeit als akzeptabel.**
+
+**Folgen:** Nach einem Absturz übernimmt ein neuer Versuch eine laufende Auswertung erst nach Ablauf
+der Lease (bis 35 min). Das ist für die asynchrone Bearbeitung vertretbar. Interaktive Wege wie die
+Nachrichtenformulierung der Mitarbeitenden (`propertyflow.formulation.timeout`) sind nicht betroffen
+und bleiben bei 60 s. Nachweis: Postgres-Tests der Auswertung (18) und des Abschlusses (14) grün,
+E2E-Lauf mit 1 min 30 s Empfehlungsaufruf ohne Abbruch.
+
+## 7. KI-Entscheidungsspur
+
+| # | Stelle | Generierung (KI) | Prüfung / Veto | Ergebnis | Beleg |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Testset Retrieval | 37 Testfragen mit erwarteten Dokumenten vorgeschlagen | Projektinhaber prüfte alle Fragen; KI-Zusammenfassungen und Mietrecht nachträglich als relevant ergänzt | übernommen | `queries-v1.json` (Feld `review`) |
+| 2 | Docker-Image für pgvector | `pgvector/pgvector:0.8.0-pg16` gewählt | PostgreSQL-Warnung «collation version mismatch» geprüft: glibc 2.36 statt 2.41 | korrigiert auf `0.8.1-pg16-trixie`, `REINDEX` | ADR-007, Compose-Dateien |
+| 3 | Timeout lokaler Modelle | 180 s gesetzt, nach Startfehler auf 60 s zurückgenommen; danach Vorschlag «Limit nur lokal lockern» | Projektinhaber verwarf die Grenze grundsätzlich: Bearbeitung ist asynchron (Camunda), lange Laufzeit kein Problem | Obergrenze 10 min, Job-Timeout, Worker-Threads und Leases angepasst | Abschnitt 6, `dev/start.ps1`, Bounded-Modelle |
+| 4 | Chunking-Heuristik | Überschrift = kurze Zeile | Trockenlauf zeigte umbrochene Fliesstextzeilen als Überschriften | korrigiert (Satzende davor, Nomen am Schluss) | `KnowledgeChunker`, `spike.py` |
+| 5 | Integrationsentscheid | Empfehlung «übernehmen, Aktivierung nach Antwortqualität» | Projektinhaber bestätigte | übernommen | Spike-Bericht, ADR-007 |
+| 10 | Glossar | Idee vom **Projektinhaber**; KI ergänzte Abgrenzung Leuchte/Leuchtmittel und Umsetzung (angehängter Begriff) | Messung: angehängter Begriff wirkt nicht, Zusammenführung nach Abstand verdeckt Treffer | eigene Fachbegriff-Anfrage + Rangfusion, Beleg@5 1.000 | `glossar.json`, `KnowledgeGlossary`, `VectorKnowledgeSearch` |
+| 8 | Umformulierungs-Prompt | Prompt v1 mit Beispielen «Glühbirne → Leuchtmittel», «Abzugshaube → Dampfabzug» | Selbstprüfung vor der Messung: Beispiele stammen aus dem Testset (Q31, Q33), Messung wäre geschönt | ersetzt durch v2 mit testfremden Beispielen | `dev/retrieval/spike.py`, `QueryRewriter` |
+| 9 | Messort Retrieval | Spike-Messung (pypdf) als Beleg für das Backend verwendet | Dev-Lauf widersprach dem Spike; Ursache PDFBox vs. pypdf | Messung an der Java-Pipeline eingeführt | `KnowledgeRetrievalLiveTest` |
+| 7 | Abschlussregel Leuchtmittel | Regel `KU-LEUCHTMITTEL` aus Vorgabe des Projektinhabers formuliert (Voraussetzungen, Ausnahmen) | Projektinhaber prüfte Regel, Glossar und Testfragen Q38–Q40 (28.11.2026) | übernommen (nur Dev) | `dev/closure-rules/` |
+| 6 | Vertrag Gesprächsanalyse | Prompt präzisiert (leere Fragenliste → `questions: []`) | Messung gegen lokales Modell: weiterhin 4 von 6 Läufen ungültig | ersetzt durch JSON-Schema (Structured Output), 12 von 12 gültig | `AnalysisResponseSchema`, `ConversationConfiguration` |
+
+**Offen:** je Stelle Commit-Referenz bzw. Diff nachtragen, sobald committet.
+
+## Abgabe
+
+PDF mit ER-Sicht und Migration, Abstraktionsschicht, Retrieval-Spike inkl. Parametern, Evaluation
+und Integrationsentscheid, Abfrageentscheid mit Plan und Indizes, Prozess-/Ereignispersistenz und
+KI-Entscheidungsspur; dazu Repository-URL mit lauffähigem Stand und Setup-Anleitung.

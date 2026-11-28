@@ -45,7 +45,7 @@ jobs:
             tests: CanonicalModelsCamundaTest
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:0.8.1-pg16-trixie
         env:
           POSTGRES_DB: propertyflow_test
           POSTGRES_USER: propertyflow_test
@@ -113,7 +113,7 @@ jobs:
     timeout-minutes: 40
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:0.8.1-pg16-trixie
         env:
           POSTGRES_DB: propertyflow_test
           POSTGRES_USER: propertyflow_test

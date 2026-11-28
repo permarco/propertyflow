@@ -1,0 +1,22 @@
+{
+  "approved": true,
+  "id": "KU-LEUCHTMITTEL",
+  "version": "1",
+  "title": "Kleiner Unterhalt: Ersatz eines Leuchtmittels",
+  "basis": "OR Art. 259 (kleiner Unterhalt); Vorgabe Projektinhaber 28.11.2026: Eine defekte Glühbirne ersetzt die Mieterschaft, die Verwaltung muss nichts tun.",
+  "note": "Nur für die lokale Entwicklungsumgebung. Wortlaut von der KI aus der Vorgabe des Projektinhabers formuliert; vom Projektinhaber am 28.11.2026 geprüft und übernommen.",
+  "automaticClosure": {
+    "approved": true,
+    "validFrom": "2026-11-28",
+    "validUntil": null,
+    "scope": "Ersatz eines ausgebrannten oder defekten Leuchtmittels (Glühbirne, LED-Birne, Leuchtstoffröhre) in einer sonst funktionierenden Leuchte der Wohnung. Das Leuchtmittel ersetzt die Mieterschaft selbst und auf eigene Kosten.",
+    "prerequisites": {
+      "leuchtmittel": "Die Mieterschaft meldet als Anliegen ein ausgebranntes oder defektes Leuchtmittel, zum Beispiel eine Glühbirne.",
+      "nur-leuchtmittel": "Die Mieterschaft gibt an, dass nur das Leuchtmittel betroffen ist und die Leuchte selbst sonst funktioniert."
+    },
+    "exclusions": {
+      "leuchte-defekt": "Die Leuchte, die Fassung, der Schalter, eine Leitung oder ein fest eingebautes LED-Modul ist defekt.",
+      "weiterer-schaden": "Es werden Funken, Brandgeruch, Rauch, Wasser, ein Stromausfall oder ein weiterer Schaden gemeldet."
+    }
+  }
+}

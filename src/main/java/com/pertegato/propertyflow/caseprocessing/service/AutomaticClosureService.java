@@ -36,7 +36,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Profile("propertyflow-backend")
 public class AutomaticClosureService {
 
-    private static final Duration GENERATION_LEASE = Duration.ofMinutes(3);
+    // Länger als ein Modellaufruf (höchstens zehn Minuten), damit ein langsames Modell nicht doppelt startet.
+    private static final Duration GENERATION_LEASE = Duration.ofMinutes(12);
     private static final Duration DRAFT_LIFETIME = Duration.ofMinutes(10);
     private static final int MAX_DRAFTS = 1_000;
     private static final JsonMapper JSON = JsonMapper.builder().build();

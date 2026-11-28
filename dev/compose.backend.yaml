@@ -2,7 +2,7 @@ name: propertyflow-backend
 
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:0.8.1-pg16-trixie
     environment:
       POSTGRES_DB: propertyflow
       POSTGRES_USER: propertyflow

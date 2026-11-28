@@ -1,0 +1,43 @@
+{
+  "version": "glossar-v1",
+  "description": "Alltagswörter der Mieterschaft und die Fachbegriffe der Merkblätter. Vor der Vektorsuche ergänzt PropertyFlow eine Anfrage um den Fachbegriff, wenn eines der Alltagswörter vorkommt. Längere Wörter haben Vorrang (Glühlampe ist ein Leuchtmittel, Lampe allein die Leuchte).",
+  "source": "Begriffe vom Projektinhaber vorgegeben; Gliederung, Schreibvarianten und Abgrenzungen von der KI vorgeschlagen; vom Projektinhaber am 28.11.2026 geprüft und übernommen.",
+  "entries": [
+    {
+      "term": "Leuchtmittel",
+      "synonyms": [
+        "Glühbirne",
+        "Glühlampe",
+        "Birne",
+        "Pfunzle",
+        "Drehbirne",
+        "Steckbirne",
+        "LED-Birne",
+        "Energiesparlampe",
+        "Halogenbirne",
+        "Leuchtstoffröhre"
+      ],
+      "notConfuseWith": [
+        "Leuchte"
+      ],
+      "note": "Das austauschbare Teil, das Licht erzeugt. Ersatz ist typischer kleiner Unterhalt der Mieterschaft."
+    },
+    {
+      "term": "Leuchte",
+      "synonyms": [
+        "Lampe",
+        "Deckenlampe",
+        "Tischlampe",
+        "Stehlampe",
+        "Wandlampe",
+        "Küchenlampe",
+        "Badlampe",
+        "Deckenleuchte"
+      ],
+      "notConfuseWith": [
+        "Leuchtmittel"
+      ],
+      "note": "Das Gerät mit Fassung und Anschluss. Ein Defekt an der Leuchte selbst ist kein Leuchtmittelwechsel."
+    }
+  ]
+}

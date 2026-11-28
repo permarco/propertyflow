@@ -15,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 @RequiredArgsConstructor
 public final class ConversationAnalyzer implements ConversationAnalysis {
 
-    public static final String PROMPT_VERSION = "conversation-analysis-v1";
+    public static final String PROMPT_VERSION = "conversation-analysis-v2";
     private static final int MAX_CONTEXT_LENGTH = 100_000;
     private static final Set<String> URGENCIES = Set.of("LOW", "NORMAL", "HIGH", "CRITICAL");
     private final AnalysisModel model;

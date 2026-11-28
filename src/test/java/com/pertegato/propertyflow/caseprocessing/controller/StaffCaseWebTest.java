@@ -198,6 +198,7 @@ class StaffCaseWebTest {
                 List.of("Mitarbeiterentscheidung erforderlich"), List.of(), List.of(), Optional.of(recommendation)));
         protectedResponse(mvc.perform(signedIn(DETAIL)), 200)
                 .andExpect(content().string(containsString("Abschlussbewertung zur Prüfung")))
+                .andExpect(content().string(containsString("Begründung und Belegstellen anzeigen")))
                 .andExpect(content().string(containsString("Diese Empfehlung beruht auf einem früheren Fallstand.")))
                 .andExpect(content().string(containsString("&lt;script&gt;window.untrusted=true&lt;/script&gt;")))
                 .andExpect(content().string(not(containsString("<script>window.untrusted=true</script>"))));
