@@ -95,6 +95,14 @@ wie Spring Data JPA: Repository-Schnittstellen mit abgeleiteten Abfragen. Für P
 Spring Data JPA das passende Gegenstück. Für die sperr- und leasebasierten Abläufe hätte auch Panache auf
 natives SQL ausweichen müssen; der Mix ist deshalb eine bewusste Arbeitsteilung, kein Übergangszustand.
 
+**Prüfung einer Überführung auf JPA (28.11.2026):** Analyse aller 28 JDBC-Stores (559 SQL-Anweisungen) gegen
+die Möglichkeiten von Hibernate 7.4 (HQL mit CTE, `union`, `insert … on conflict`, `SKIP LOCKED` über
+Lock-Timeout, `hibernate-vector`). Ergebnis: 9 Stores mit geringem Risiko überführbar, 3 mit mittlerem Risiko,
+13 Auftragsabholungen (atomare `WITH … FOR UPDATE SKIP LOCKED` + `UPDATE … FROM` + `RETURNING`) nur mit hohem
+Risiko, 3 lesende Auswertungen bzw. pgvector besser als natives SQL; Flyway-Skripte bleiben in jedem Fall SQL.
+**Entscheid Projektinhaber: Der Mix bleibt unverändert**, weil eine Überführung keinen fachlichen Nutzen
+bringt und die zuverlässigkeitskritischen Abläufe gefährden würde.
+
 ## 3. Semantischer Retrieval-Spike und Integrationsentscheid
 
 [Spike-Bericht](../evaluation/retrieval/retrieval-spike.md) ·
