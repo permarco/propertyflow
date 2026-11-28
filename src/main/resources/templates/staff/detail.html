@@ -66,10 +66,13 @@
                 </details>
             </section>
             <div id="case-recommendation"><section class="card" th:if="${recommendation != null}" aria-labelledby="recommendation-title">
-                <h2 id="recommendation-title">
-                    <span th:replace="~{case-fragments :: actorIcon(true, 'System')}"></span>
-                    Empfehlung zur fachlichen Prüfung
-                </h2>
+                <details class="edit-card recommendation-card" open data-recommendation>
+                <summary>
+                    <h2 id="recommendation-title">
+                        <span th:replace="~{case-fragments :: actorIcon(true, 'System')}"></span>
+                        Empfehlung zur fachlichen Prüfung
+                    </h2>
+                </summary>
                 <p th:unless="${recommendation.current}">Diese Empfehlung beruht auf einem früheren Fallstand.</p>
                 <p th:if="${recommendation.failure != null}" th:text="${recommendation.failure}"></p>
                 <div th:if="${recommendation.failure == null}">
@@ -86,6 +89,7 @@
                         <p class="preserve-whitespace" th:text="${recommendation.closureDetails}"></p>
                     </details>
                 </section>
+                </details>
             </section>
             </div>
             <div id="case-review"><section th:unless="${reviewReasons.isEmpty()}" class="card notice" aria-labelledby="case-review-title">
@@ -349,6 +353,7 @@
     </div>
 </main>
 <script th:src="@{/js/history-order.js}" defer></script>
+<script th:src="@{/js/recommendation-toggle.js}" defer></script>
 <script th:src="@{/js/staff-case-read.js}" defer></script>
 <script th:src="@{/js/staff-drafts.js}" defer></script>
 <script th:src="@{/js/staff-case-data.js}" defer></script>

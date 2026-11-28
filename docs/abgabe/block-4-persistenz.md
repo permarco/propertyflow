@@ -13,7 +13,7 @@ Setup: [dev/README.md](../../dev/README.md) · Tests: [src/test/README.md](../..
 | 2. Abstraktionsschicht | teilweise: Wissensindex als Adapter hinter Port; Beschreibung offen |
 | 3. Retrieval-Spike und Integrationsentscheid | erledigt, ins Backend übernommen |
 | 4. Retrieval-Evaluation | erledigt, inkl. Antwortqualität (15 Fälle, Testset geprüft) |
-| 5. Dynamische Abfrage, Ausführungsplan, Indizes | offen (Fallsuche der Mitarbeitenden vorgesehen) |
+| 5. Dynamische Abfrage, Ausführungsplan, Indizes | erledigt: Fallsuche, Pläne bei 20'000 Fällen, Indexbeurteilung; Entscheid: kein neuer Index |
 | 6. Workflow-State, Outbox, Event Sourcing | teilweise: Entscheid asynchrone KI-Laufzeit dokumentiert; Begründung Outbox/Event Sourcing offen |
 | 7. KI-Entscheidungsspur | 3 Stellen gesammelt, Diffs/Commits nachtragen |
 
@@ -374,11 +374,53 @@ reicht sie nicht (Befund 5); die Sperre in Schritt 4 bleibt deshalb begründet.
 
 ## 5. Abfrageentscheid
 
-**Offen.** Vorgesehen: die bestehende dynamische Fallsuche der Mitarbeitenden
-(`StaffCaseService`, JPA Criteria API mit Parameterbindung für Suchbegriffe, Dringlichkeit,
-Abgeschlossen-Filter, Sortierung, Seite). Ausführungsplan mit `EXPLAIN ANALYZE` (Scan-Typ,
-geschätzte und tatsächliche Zeilen), Beurteilung der Indizes; die Suche mit
-`regexp_replace(lower(...)) LIKE '%…%'` kann keinen B-Tree-Index nutzen.
+**Dynamische Abfrage:** Fallsuche der Mitarbeitenden (`StaffCaseService.filters/ordering/findPage`).
+Die Abfrage entsteht zur Laufzeit aus `Specification`-Bausteinen der JPA Criteria API: Abgeschlossene
+ausschliessen (optional), Dringlichkeit (optional), je Suchbegriff eine ODER-Bedingung über fünf Fallfelder
+und drei `EXISTS`-Unterabfragen (interne Notizen, Mieter-, Mitarbeiternachrichten), Sortierung nach Auswahl,
+Seite à 50 (plus eine Zeile für «weitere Seite»). Alle Werte gehen als **gebundene Parameter** an die
+Datenbank, auch die Suchbegriffe (`LIKE ?` mit `%begriff%`), nie als SQL-Text; Sortierfeld und Dringlichkeit
+sind zusätzlich gegen eine feste Liste geprüft. Das SQL wurde mit `logging.level.org.hibernate.SQL=DEBUG` und
+`org.hibernate.orm.jdbc.bind=TRACE` aus `CaseDataPostgresTest` mitgeschnitten (11 Parameter: Status, 8 × Begriff,
+Offset, Limit).
+
+**Ausführungsplan:** `dev/database/staff-search-explain.sql` erzeugt in der isolierten Testdatenbank 20'000
+synthetische Fälle, misst mit `PREPARE`/`EXECUTE` (Parameterbindung wie Hibernate) und `EXPLAIN (ANALYZE,
+BUFFERS)` und rollt alles zurück.
+
+| Messung (20'000 Fälle, 16'000 offen) | Plan | Ausführungszeit |
+| --- | --- | --- |
+| A Standardliste, Seite 1 | Seq Scan → Top-N-Heapsort (36 kB) → Limit 51 | 5.5 ms |
+| A Anzahl offener Fälle | Seq Scan | 2.4 ms |
+| B Suche «heizung» | Seq Scan, `regexp_replace` je Zeile und Feld, 3 gehashte SubPlans | 63–137 ms (erster Lauf 541 ms inkl. JIT-Übersetzung) |
+| C Standardliste mit Ausdrucksindex | Index Scan in Sortierreihenfolge, Abbruch nach 51 Zeilen | **0.1 ms** |
+| D Suche mit Trigramm-GIN auf normalisiertem Titel | Index **nicht** genutzt, weiterhin Seq Scan | 63 ms |
+| E nur Titelbedingung | Bitmap Index Scan auf dem Trigramm-Index | 2.3 ms |
+
+**Indexbeurteilung:**
+
+- **Standardliste:** Ein Ausdrucksindex auf `(CASE urgency … END, last_tenant_contact_at, id)` liefert die
+  Zeilen bereits sortiert; die Abfrage stoppt nach 51 Zeilen (50× schneller). Nachteile: Der Ausdruck muss
+  textgleich zur `@Formula` von `CaseEntity.urgencyRank` sein und wird bei einer Formeländerung stillschweigend
+  wirkungslos; jede Änderung von Dringlichkeit oder letztem Kontakt aktualisiert den Index; der `count` für die
+  Seitenzahl bleibt ein Seq Scan. Ein partieller Index `WHERE status <> 'CLOSED'` wäre kleiner, greift aber bei
+  generischen Plänen nicht, weil der Status als Parameter gebunden ist.
+- **Suche:** `LIKE '%…%'` auf `regexp_replace(lower(…))` kann keinen B-Tree nutzen. Ein Trigramm-Index (pg_trgm)
+  wirkt nur auf eine einzelne Bedingung (E); in der echten Abfrage verknüpft ein ODER fünf Felder und drei
+  Unterabfragen, deshalb bleibt es beim Seq Scan (D). Ein wirksamer Index verlangt einen Umbau: eine
+  normalisierte Suchspalte je Tabelle mit Trigramm-Index und eine Abfrage als `UNION` der Treffer-IDs, oder
+  PostgreSQL-Volltextsuche.
+- **Bestehend genutzt:** `ix_pf_tenant_message_history (case_id, …)` trägt die Korrelation der Nachrichten;
+  die Unterabfragen werden als gehashte SubPlans einmal ausgewertet statt je Fall.
+- **Bestand:** Dev 67 Fälle; eine Verwaltung hat realistisch einige hundert bis wenige tausend aktive Fälle.
+  Hochgerechnet aus den Messungen: Standardliste unter 1 ms, Suche unter 15 ms.
+
+**Entscheid (Empfehlung der KI, vom Projektinhaber am 28.11.2026 bestätigt):** Kein neuer Index jetzt (keine
+Migration V14). Beide Abfragen sind beim erwarteten Bestand schnell; der Ausdrucksindex brächte Kopplung an
+die `@Formula` und Schreibkosten ohne spürbaren Nutzen. Auslöser für eine Neubeurteilung: mehr als rund
+20'000 Fälle oder Suchzeiten über 200 ms; dann zuerst den Ausdrucksindex für die Standardliste, für die Suche
+den Umbau auf Suchspalte mit Trigramm-Index oder Volltextsuche. Hinweis: Bei der Suche lohnt sich der JIT von
+PostgreSQL nicht (Übersetzung teurer als die Ausführung); bei Bedarf `jit_above_cost` erhöhen.
 
 Bereits vorhanden zum Vergleich: Plan der Vektorabfrage im Spike (Seq Scan mit Top-N-Heapsort,
 1.3 ms bei 249 Abschnitten; HNSW erst bei grösserem Bestand relevant).
