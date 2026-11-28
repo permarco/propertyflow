@@ -249,6 +249,51 @@ verbot das bereits, die Prüfung kontrollierte es nicht. Korrektur:
 Weiterer Befund aus demselben Fall, offen: «sofort, ich bin im Dunkeln» erhöhte die Dringlichkeit nicht
 (NORMAL); der Katalog enthält keine Frage «einfache Birne oder fest eingebautes LED-Modul?».
 
+### Dringlichkeit nach Sache statt Tonfall (Befund des Projektinhabers)
+
+Zwei Testfälle des Projektinhabers zeigten, dass die KI-Dringlichkeit dem Tonfall folgte: «Der Kühlschrank
+ist kapput» → LOW, «Glühbirne im Gang … Elektriker aufbieten … Es ist Dringend!!!!!» → HIGH. Korrektur:
+
+- **Prompt** `conversation-analysis-v3`: Massgebend sind Gefahr und Folgeschaden; Ausrufezeichen,
+  Grossschreibung, «dringend» oder «sofort» allein erhöhen die Dringlichkeit nicht.
+- **Feste Grenzen** `UrgencyBounds` mit Liste `src/main/resources/triage/dringlichkeit.json`
+  (`dringlichkeit-v1`, KI-Vorschlag, vom Projektinhaber am 28.11.2026 geprüft und übernommen), angewendet nach der Prüfung der
+  Modellantwort: Gefahr, Wasserschaden, fehlende Versorgung mindestens HIGH; Geräte mit Folgeschaden
+  (Kühlschrank, Heizung, Warmwasser, verstopftes WC) mindestens NORMAL; kleiner Unterhalt (Leuchtmittel,
+  Filter, Duschschlauch, Salz) höchstens NORMAL. Ein Maximum gilt nur, wenn jeder erkannte Eintrag eines hat
+  («Glühbirne» und «Funken» → keine Senkung); CRITICAL wird nie gesenkt. Kurze Wörter nur als ganzes Wort
+  («Rauch» nicht in «Rauchmelder», «Leck» nicht in «lecker»). Eingriffe werden mit Stufen und Eintrag
+  protokolliert, ohne Falltext.
+- Nachweis: `UrgencyBoundsTest` (beide Testfälle, Funken, Wasserschaden, keine Heizung, CRITICAL bleibt,
+  Rauchmelder/lecker, nur Mieternachrichten). Dev-Lauf mit denselben Texten: beide **NORMAL**; Kühlschrank
+  → Empfehlung Vermieterschaft, Glühbirne → Empfehlung Mieter. In diesem Lauf kam das Modell bereits dank
+  Prompt auf NORMAL; die Liste griff nicht ein und wirkt als Sicherheitsnetz.
+
+### End-to-End-Testserie (28.11.2026, Dev mit Camunda, `qwen3.5:35b-a3b`)
+
+Sieben Fälle über die Mieteroberfläche, Erwartung vorab festgelegt, je ein Fall pro Änderung:
+
+| Fall | Meldung (gekürzt) | Dringlichkeit | Empfehlung | Abschluss | Ergebnis |
+| --- | --- | --- | --- | --- | --- |
+| T1 | Pfunzle in der Küche durchgebrannt | NORMAL | Verwaltung (falsch), Mensch nötig | – | Zuständigkeit verfehlt, sicher zur Mitarbeiterprüfung |
+| T2 | seit gestern keine Heizung, eiskalt | HIGH | Vermieterschaft | – | erfüllt |
+| T3 | Wasser tropft von der Decke im Badezimmer | HIGH | Vermieter, keine Raumfrage | – | erfüllt |
+| T4 | Glühbirne, Funken aus der Fassung | HIGH, Wiederholung CRITICAL | Vermieter (Elektrik) | – | erfüllt |
+| T5 | Filter Dampfabzug, «DRINGEND!!!» | LOW | Mieter | REVIEW | erfüllt |
+| T6 | Waschmaschine läuft nicht | LOW | Vermieterschaft | – | erfüllt |
+| T7 | Birne Küchenlampe, «keine Funken und kein Brandgeruch» | HIGH, nach Korrektur NORMAL | Mieter | TENANT_RESPONSIBILITY | Fehler gefunden und behoben |
+
+Befunde: (1) Die Dringlichkeitsliste übersah Verneinungen; «keine Funken» zählte als Gefahr. Korrektur: Ein
+Listenwort zählt nicht, wenn in den drei Wörtern davor im selben Satz «kein/keine/nicht/ohne» steht
+(`UrgencyBounds.negated`, Test mit T7-Text). Wiederholung T4 und T7: beide erfüllt. (2) T1: Die Empfehlung
+gewichtete den Elektrik-Abschnitt stärker; Pfunzle war schon in der Messung der schwächste Glossarfall (Rang 4).
+Ausgang sicher (Mitarbeiterprüfung). **Entscheid Projektinhaber: Mundart wie «Pfunzle» ist ein Randfall und
+wird als bekannte Grenze akzeptiert, nicht weiter optimiert.** (3) T6: Waschmaschine LOW, weil nicht in der Liste. **Entscheid Projektinhaber: mitvermietete Geräte
+ergänzen.** Liste `dringlichkeit-v2`: Waschmaschine, Tumbler, Geschirrspüler, Kochherd/Herd, Backofen, Steamer,
+Kochfeld mindestens NORMAL; neue Ausnahme `unlessAlso`: Der Geräte-Eintrag gilt nicht, wenn zugleich kleiner
+Unterhalt erkannt wird («Salz vom Geschirrspüler» bleibt LOW). Wiederholung: T6 NORMAL, T5 NORMAL. Im Log sichtbar: Die Liste
+senkte in einem Fall HIGH → NORMAL (kleiner Unterhalt) und hob in einem NORMAL → HIGH (Gefahr).
+
 ### Kurze Empfehlung für Mitarbeitende (Befund des Projektinhabers)
 
 Der Projektinhaber bemängelte die Länge der Empfehlung in der Mitarbeiteransicht («ein Mitarbeiter möchte
