@@ -9,12 +9,12 @@ Setup: [dev/README.md](../../dev/README.md) · Tests: [src/test/README.md](../..
 
 | Auftragspunkt | Stand |
 | --- | --- |
-| 1. Relationales Datenmodell, ER-Sicht, Migration auf Testdaten | teilweise: V13 ausgeführt auf Dev-Bestand; ER-Sicht offen |
-| 2. Abstraktionsschicht | teilweise: Wissensindex als Adapter hinter Port; Beschreibung offen |
+| 1. Relationales Datenmodell, ER-Sicht, Migration auf Testdaten | erledigt: ER-Sicht (docs/architecture/er-modell.md), V13 auf Dev-Bestand |
+| 2. Abstraktionsschicht | erledigt: Ports, Fachdienste, JPA- und JDBC-Adapter, Begründung des Mix |
 | 3. Retrieval-Spike und Integrationsentscheid | erledigt, ins Backend übernommen |
 | 4. Retrieval-Evaluation | erledigt, inkl. Antwortqualität (15 Fälle, Testset geprüft) |
 | 5. Dynamische Abfrage, Ausführungsplan, Indizes | erledigt: Fallsuche, Pläne bei 20'000 Fällen, Indexbeurteilung; Entscheid: kein neuer Index |
-| 6. Workflow-State, Outbox, Event Sourcing | teilweise: Entscheid asynchrone KI-Laufzeit dokumentiert; Begründung Outbox/Event Sourcing offen |
+| 6. Workflow-State, Outbox, Event Sourcing | erledigt: Camunda-State, Outbox mit Lease und Idempotenz, kein Event Sourcing (begründet), KI-Laufzeit-Entscheid |
 | 7. KI-Entscheidungsspur | 3 Stellen gesammelt, Diffs/Commits nachtragen |
 
 ## 1. Relationales Datenmodell und Migration
@@ -36,8 +36,23 @@ legt die Erweiterung pgvector sowie `pf_knowledge_document` und `pf_knowledge_ch
 | Befund beim Wechsel | Das zuerst gewählte Image `0.8.0-pg16` (Debian bookworm, glibc 2.36) passte nicht zur bestehenden Datenbank (angelegt mit glibc 2.41). PostgreSQL meldete «collation version mismatch». Korrektur: trixie-Variante mit glibc 2.41, danach `REINDEX DATABASE`; alle 15 Fälle erhalten, Collation 2.41/2.41. Begründung in [ADR-007](../architecture/adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md#alternativen-und-konsequenzen). |
 | Automatischer Nachweis | `BackendMigrationPostgresTest`: Neuaufbau aus allen 13 Migrationen, 60 Tabellen, Validierung, zweiter Lauf ohne Änderung. |
 
-**Offen:** ER-Sicht des Fachmodells (Fall, Nachrichten, Rückfragen, Bewertung, Prozessaufträge,
-Wissensindex) als Diagramm; ggf. eine fachliche Migration mit Datenumbau auf dem Testbestand.
+**ER-Sicht:** [er-modell.md](../architecture/er-modell.md) mit Mermaid-Diagramm der Kerntabellen
+(`pf_case`, Zugang, Prozessinstanz, Startauftrag, Mieter- und Mitarbeiternachrichten, Notizen,
+KI-Auswertung, Status- und Dringlichkeitsereignisse, Mail-Outbox, Wissensindex) und Übersicht der
+übrigen Tabellengruppen. Kernaussagen, gegen `information_schema` geprüft:
+
+- 58 Tabellen `pf_*`; **`pf_case` ist Aggregatwurzel**, 41 Tabellen verweisen per Fremdschlüssel darauf.
+  Fachliche Änderungen sperren die Fallzeile (`SELECT … FOR UPDATE`) und prüfen `version` und die führende
+  Prozessinstanz.
+- Wertebereiche und Feldabhängigkeiten als `CHECK`-Constraints (Status, Dringlichkeit,
+  `(urgency IS NULL) = (urgency_source IS NULL)`), Idempotenz über eindeutige Operations-IDs.
+- Das KI-Ergebnis ist ein JSON-Dokument (`result_json`) in einer relationalen Tabelle, weil seine Struktur
+  mit den Prompt-Versionen wechselt; Zustand, Version und Fallbezug sind eigene, abfragbare Spalten.
+- Mieterkonten hängen bewusst nicht per Fremdschlüssel an Fällen; die Zuordnung ergibt sich aus der
+  verifizierten Kontaktadresse.
+
+Die Migration auf bestehendem Testbestand (V13) ist rein additiv; eine Migration mit Datenumbau war für
+Block 4 fachlich nicht nötig und wurde nicht künstlich erzeugt.
 
 ## 2. Abstraktionsschicht über den Datenzugriff
 
@@ -51,8 +66,34 @@ Datenbanktechnik. `VectorKnowledgeSearch` setzt ihn um und nutzt `KnowledgeIndex
 pgvector) sowie die Schnittstelle `TextEmbedding` für den externen Embedding-Dienst.
 `RecommendationService` blieb unverändert; die bisherige Stichwortsuche bleibt als zweiter Adapter.
 
-**Offen:** Kurzbeschreibung der Schicht für das PDF, Begründung des Mix JPA/JDBC, Gegenüberstellung
-mit Panache bzw. Jakarta Data.
+**Aufbau der Schicht:**
+
+| Ebene | Inhalt | Beispiel |
+| --- | --- | --- |
+| Fachvertrag (Port) | Schnittstelle im Fachmodul, ohne Datenbanktechnik | `KnowledgeSearch`, `ConversationAnalysis`, `Recommendation`, `TextEmbedding` |
+| Fachdienst | Ablauf, Prüfungen, Transaktionsgrenzen (`TransactionTemplate`) | `PersistentCaseService`, `ConversationEvaluationService`, `StaffCaseService` |
+| Persistenz-Adapter | Spring Data JPA (5 Repositories, 8 Entitäten) oder `JdbcTemplate`-Stores (28) | `CaseRepository`, `CaseWorkflowStore`, `KnowledgeIndexStore` |
+| Schema | Flyway-Migrationen je Modul, PostgreSQL | V1–V13 |
+
+**Begründung des Mix JPA/JDBC:**
+
+- **JPA (Hibernate)** dort, wo ein Aggregat mit einfachem Lebenszyklus gespeichert wird und Abfragen
+  dynamisch zusammengesetzt werden: Fallannahme (`CaseEntity`, `CaseAccessEntity`, `SubmissionEntity`,
+  `ProcessStartOrderEntity` in einer Transaktion) und die Fallsuche über `Specification` und die
+  Criteria API mit Parameterbindung (Punkt 5).
+- **JDBC (`JdbcTemplate`)** dort, wo PostgreSQL-Funktionen die Korrektheit tragen und ein ORM sie
+  verdecken würde: Abholen von Aufträgen mit `FOR UPDATE SKIP LOCKED` und Lease, Fencing über
+  `UPDATE … WHERE lease_id = ? AND state = 'PENDING'`, `RETURNING`, bedingte Statuswechsel mit
+  Versionsprüfung, der pgvector-Operator `<=>` und JSON-Ergebnisse. 21 Klassen nutzen solche Konstrukte.
+- Die Fachdienste kennen nur Ports, Stores oder Repositories ihres Moduls. Ein Austausch der Technik
+  betrifft nur den Adapter: Die Vektorsuche kam als zweiter Adapter hinter `KnowledgeSearch` hinzu, ohne
+  `RecommendationService` zu ändern; die Stichwortsuche (`ApprovedFileKnowledge`) bleibt per Konfiguration
+  wählbar (`propertyflow.recommendation.knowledge.mode`).
+
+**Gegenüberstellung:** Quarkus Panache (Active Record oder Repository) und Jakarta Data bieten dieselbe Idee
+wie Spring Data JPA: Repository-Schnittstellen mit abgeleiteten Abfragen. Für PropertyFlow (Spring Boot) ist
+Spring Data JPA das passende Gegenstück. Für die sperr- und leasebasierten Abläufe hätte auch Panache auf
+natives SQL ausweichen müssen; der Mix ist deshalb eine bewusste Arbeitsteilung, kein Übergangszustand.
 
 ## 3. Semantischer Retrieval-Spike und Integrationsentscheid
 
@@ -427,10 +468,46 @@ Bereits vorhanden zum Vergleich: Plan der Vektorabfrage im Spike (Seq Scan mit T
 
 ## 6. Zuverlässige Prozess- und Ereignispersistenz
 
-**Offen (Begründung schreiben).** Vorhanden: Camunda 8 hält den Workflow-State langlaufender Fälle
-(ADR-002); PropertyFlow speichert Fachdaten und Verweis auf die Prozessinstanz. Transactional-Outbox-
-artig umgesetzt: Startauftrag (Fall und Auftrag in einer Transaktion), Mailaufträge und Ersatzlink-
-Versand. Event Sourcing nicht eingesetzt, weil die Fallhistorie Audit ist, nicht primäre Zustandsquelle.
+**Workflow-State: Camunda 8, Fachzustand: PostgreSQL ([ADR-002](../architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md)).**
+Ein Fall läuft über Tage bis Wochen (Rückfragen, Warten auf Mieter oder Externe, Wiedervorlage). Der
+Prozesszustand (aktueller Schritt, Timer, Benutzeraufgaben) liegt in Camunda, damit er Neustarts der Worker
+übersteht und nachvollziehbar bleibt (NFR-03/04 in ADR-002). PropertyFlow speichert die Fachdaten und nur den
+Verweis auf die führende Prozessinstanz (`pf_case_process.process_instance_key`, frühere Instanzen in
+`pf_case_process_history`). Jede fachliche Aktion prüft beide Seiten: Fallversion in PostgreSQL und führende
+Instanz. Damit gibt es keine doppelte Wahrheit: Was fachlich gilt, steht in PostgreSQL; wo der Ablauf steht,
+weiss Camunda.
+
+**Outbox statt verteilter Transaktion.** PostgreSQL und Camunda lassen sich nicht in eine gemeinsame
+Transaktion einbinden. PropertyFlow schreibt deshalb die Fachänderung und den Übergabeauftrag in **derselben
+Datenbanktransaktion**; ein Zusteller überträgt den Auftrag danach mit Wiederholung:
+
+| Übergabe | Auftrag (Outbox) | Zusteller | Absicherung |
+| --- | --- | --- | --- |
+| Prozessstart | `pf_process_start_order` (mit Fall, Zugang, Einreichung in einer Transaktion, `PersistentCaseService`) | `ProcessStartDispatcher`, alle 5 s | `FOR UPDATE SKIP LOCKED`, Lease 2 min, Fencing über `lease_id`, Zustand `PENDING/CONFIRMED/BLOCKED` |
+| Mieternachricht an laufenden Prozess | `pf_tenant_message` mit `state = PENDING`, `next_delivery_at` | `TenantMessageDispatcher` | `SKIP LOCKED`, nächster Versuch nach 30 s, `correlated`/`RECEIVED` nach Bestätigung |
+| E-Mails | `pf_*_mail_order` und `pf_mail_delivery` | `MailProcessDispatcher`, Mail-Prozess | Lease 2 min, Versuchszähler |
+| Ersatzlink, Prüfbedarf, Wiedervorlage | eigene Auftragstabellen | eigene Dispatcher | gleiches Muster |
+
+Bewusste Folge: **mindestens einmal**, nicht genau einmal. Deshalb sind Empfänger idempotent: Operations-IDs
+sind je Fall eindeutig, Worker prüfen Fallversion und führende Instanz und behandeln Wiederholungen als
+bereits erledigt. Beobachtet am 28.11.2026: Eine Mieternachricht kurz nach einem Neustart wurde gespeichert,
+die Übergabe an Camunda erst im Hintergrund bestätigt (`PENDING → RECEIVED`); die Oberfläche meldete
+korrekt «Übergabe nicht bestätigt», erneutes Senden hätte keine Kopie erzeugt. Ein Message Broker wäre
+zusätzliche Infrastruktur ohne Mehrwert gegenüber dieser Lösung (NFR-06 «betriebliche Einfachheit»).
+
+**Kein Event Sourcing.** Die Tabellen `pf_case_status_event`, `pf_urgency_event`, `pf_assignment_event` und
+die Befehlstabellen halten jede Änderung mit Fallversion und Auslöser fest. Sie dienen der Nachvollziehbarkeit
+(Audit, Verlauf), sind aber **nicht** die Quelle des aktuellen Zustands; dieser steht direkt in `pf_case`.
+Gründe gegen Event Sourcing:
+
+- Abfragen wie die Fallsuche (Punkt 5) und die Listen brauchen den aktuellen Zustand; mit Event Sourcing
+  wären dafür zusätzliche Projektionen und deren Nachführung nötig.
+- Der Ablauf ist bereits in Camunda ereignisgesteuert und dort nachvollziehbar; ein zweiter Ereignisspeicher
+  würde Zustand doppelt führen.
+- Datenschutz: Personendaten in einem unveränderlichen Ereignisstrom lassen sich schwer löschen oder
+  berichtigen; im relationalen Modell genügt ein Update mit Auditeintrag.
+- Die Anforderung an Nachvollziehbarkeit (NFR-04) erfüllen Audit-Ereignisse und Camunda-Historie ohne die
+  Komplexität von Event Sourcing.
 
 ### Entscheid Projektinhaber: KI-Schritte dürfen lange dauern (28.11.2026)
 
