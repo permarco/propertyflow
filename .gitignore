@@ -35,3 +35,9 @@ build/
 
 ### Logs ###
 debug.log
+
+### Retrieval-Korpus ###
+# Urheberrechtlich geschützte Fremddokumente; versioniert wird nur corpus-manifest.json.
+/src/test/resources/retrieval/corpus/
+/dev/retrieval/.venv/
+__pycache__/

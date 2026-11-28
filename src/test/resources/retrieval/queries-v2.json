@@ -1,0 +1,607 @@
+{
+  "queriesVersion": 2,
+  "corpusManifest": "corpus-manifest.json",
+  "description": "Version 2 = Version 1 (vom Projektinhaber am 28.11.2026 geprüft) plus erwartete Belegstellen (expectedPassages) für die Kategorie kleiner-unterhalt. Eine Belegstelle gilt als gefunden, wenn der beste Abschnitt eines der ersten k Dokumente die Wendung enthält, also genau der Text beim Modell ankommt. Belegstellen: KI-Vorschlag aus dem Korpus, vom Projektinhaber am 28.11.2026 geprüft und übernommen (passageReview). Q38–Q40 (Glossartests, KI-Vorschlag) ergänzt; vom Projektinhaber am 28.11.2026 geprüft und übernommen.",
+  "relevanceLevel": "Dokument; sectionHint ist eine Orientierung für die qualitative Fehleranalyse",
+  "categories": {
+    "direkt": "Frage nutzt ähnliche Begriffe wie das Dokument",
+    "umgangssprachlich": "Mieterformulierung ohne Fachbegriffe",
+    "mehrdeutig": "Mehrere Dokumente sind relevant oder Perspektiven von Mieter- und Vermieterseite treffen sich",
+    "keine-evidenz": "Korpus enthält keine Antwort; erwartet wird kein relevanter Treffer",
+    "kleiner-unterhalt": "Typische Mieteranliegen zur Abgrenzung kleiner Unterhalt (Mieter, Art. 259 OR) gegenüber Mangel (Vermieter)"
+  },
+  "queries": [
+    {
+      "id": "Q01",
+      "question": "In meinem Schlafzimmer bildet sich Schimmel an der Aussenwand. Wer muss das bezahlen?",
+      "category": "direkt",
+      "relevant": [
+        "Merkblatt_Zuständigkeit_und_Umgang_mit_Schimmel_.pdf",
+        "BAG_schimmel-in-wohnraeumen-de.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf"
+      ],
+      "sectionHint": "1. Rechtliche Grundlagen / 2. Wann kann Schimmel auftreten",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q02",
+      "question": "Darf ich meine Wohnung während meiner Ferien auf Airbnb anbieten?",
+      "category": "direkt",
+      "relevant": [
+        "Merkblatt_Kurzzeitige_Vermietung_wie_z.B._Airbnb.pdf"
+      ],
+      "sectionHint": "2. Airbnb im Mietshaus (Untervermietung, Zustimmung)",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q03",
+      "question": "Die Heizung bringt die Wohnung seit Wochen nur auf 17 Grad. Kann ich weniger Miete zahlen?",
+      "category": "direkt",
+      "relevant": [
+        "merkblatt_maengel_frieren.pdf",
+        "merkblatt_maengel_entscheide--1--1.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf"
+      ],
+      "sectionHint": "Mietzinsreduktion (20–21 Grad Sollwert, ca. 20 % bei 16–18 Grad) / Tabelle Unzureichende Raumtemperatur",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q04",
+      "question": "Wie gehe ich vor, wenn ich die Miete bei einem Amt hinterlegen will, weil der Vermieter einen Mangel nicht behebt?",
+      "category": "direkt",
+      "relevant": [
+        "2026_merkblatt_mietzinshinterlegung.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Erster bis vierter Schritt; Mietrecht Art. 259g–259i",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q05",
+      "question": "Welche Nebenkosten darf mir die Verwaltung nicht verrechnen?",
+      "category": "direkt",
+      "relevant": [
+        "2026_merkblatt_unzulaessige_nebenkosten.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf"
+      ],
+      "sectionHint": "Zulässige und unzulässige Nebenkosten",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q06",
+      "question": "Ich habe Motten im Kleiderschrank. Muss die Vermieterin den Kammerjäger bezahlen?",
+      "category": "umgangssprachlich",
+      "relevant": [
+        "merkblatt_haushaltsschaedlinge.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf"
+      ],
+      "sectionHint": "Schädlingsbekämpfung – wer bezahlt? / Kleidermotten",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q07",
+      "question": "Bei der Wohnungsabgabe sagt der Vermieter, ich müsse die vergilbten Tapeten neu machen. Stimmt das?",
+      "category": "umgangssprachlich",
+      "relevant": [
+        "merkblatt_auszug_schaeden.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf"
+      ],
+      "sectionHint": "Schadenshaftung / Paritätische Lebensdauertabelle",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q08",
+      "question": "Muss ich die Dübellöcher zuspachteln, bevor ich ausziehe?",
+      "category": "umgangssprachlich",
+      "relevant": [
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+        "merkblatt_auszug_schaeden.pdf"
+      ],
+      "sectionHint": "Kleine Ausbesserungen vor der Abnahme / Reparaturen",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q09",
+      "question": "Ich ziehe in eine Wohnung ein und es gibt schon Kratzer und einen Riss im Lavabo. Was soll ich tun?",
+      "category": "umgangssprachlich",
+      "relevant": [
+        "merkblatt_maengel_einzug.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf"
+      ],
+      "sectionHint": "Das Übernahmeprotokoll – ein Muss?",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q10",
+      "question": "Die Nachbarn feiern jedes Wochenende bis spät in die Nacht. Was kann ich dagegen machen?",
+      "category": "umgangssprachlich",
+      "relevant": [
+        "Merkblatt_Nachbarrecht_.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf"
+      ],
+      "sectionHint": "2.1 Art. 684 ZGB Schutz vor übermässigen Immissionen",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q11",
+      "question": "Darf ich in meiner Mietwohnung eine Katze halten?",
+      "category": "direkt",
+      "relevant": [
+        "vert-mietvertrag-tiere-anhang.pdf"
+      ],
+      "sectionHint": "1. Geltungsbereich (Halteerlaubnis für Hunde, Katzen)",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q12",
+      "question": "Brauche ich eine Erlaubnis für zwei Meerschweinchen?",
+      "category": "direkt",
+      "relevant": [
+        "vert-mietvertrag-tiere-anhang.pdf"
+      ],
+      "sectionHint": "1. Geltungsbereich (Kleintiere ohne Zustimmung)",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q13",
+      "question": "Was muss ich vier Wochen vor dem Umzug erledigen?",
+      "category": "direkt",
+      "relevant": [
+        "merkblatt_umzug_checkliste.pdf"
+      ],
+      "sectionHint": "Vier Wochen vor dem Umzug",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q14",
+      "question": "Worauf muss ich achten, wenn ich eine Reinigungsfirma für die Endreinigung beauftrage?",
+      "category": "direkt",
+      "relevant": [
+        "merkblatt_auszug_reinigungsfirma.pdf"
+      ],
+      "sectionHint": "Vor der Reinigung / Nach der Reinigung",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q15",
+      "question": "Ein Mieter hat zwei Monatsmieten nicht bezahlt. Wann darf ich kündigen?",
+      "category": "direkt",
+      "relevant": [
+        "Merkblatt_Vorgehen_bei_nichtbezahltem_Mietzins_inkl._Musterbrief.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "1. Gesetzliche Grundlage (Art. 257d OR, 30 Tage) / 2. Beispiel Fristenlauf; Mietrecht Art. 257d",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q16",
+      "question": "In unserem leerstehenden Haus haben sich Leute einquartiert. Was kann ich als Eigentümer tun?",
+      "category": "umgangssprachlich",
+      "relevant": [
+        "merkblatt_auszug_schaeden-3.pdf"
+      ],
+      "sectionHint": "Umgang mit Hausbesetzungen (Dateiname irreführend)",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q17",
+      "question": "Muss mir der Vermieter in Luzern sagen, wie viel der Vormieter bezahlt hat?",
+      "category": "direkt",
+      "relevant": [
+        "Merkblatt_Anfangsmietzinsformular_im_Kanton_Luzern.pdf"
+      ],
+      "sectionHint": "1. Gesetzliche Grundlage / 1.3 Inhalt",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q18",
+      "question": "Der Handwerker hat das neue Badezimmer schlecht gemacht. Welche Rechte habe ich als Bauherr?",
+      "category": "umgangssprachlich",
+      "relevant": [
+        "Merkblatt_Werkmängel_.pdf"
+      ],
+      "sectionHint": "3. Mängelrechte der Bauherrschaft",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q19",
+      "question": "Wir wollen die Ölheizung ersetzen. Gibt es Förderbeiträge und wie gehen wir vor?",
+      "category": "direkt",
+      "relevant": [
+        "Merkblatt_energetische_Erneuerung_-_so_gehe_ich_richtig_vor_.pdf"
+      ],
+      "sectionHint": "Förderprogramm / Impulsberatung / GEAK",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q20",
+      "question": "Was ändert sich beim Eigenmietwert ab 2029 für den Abzug von Unterhaltskosten?",
+      "category": "direkt",
+      "relevant": [
+        "Merkblatt_Eigenmietwert_Was_ist_zu_beachten_-_vor_und_nach_der_Umstellung.pdf"
+      ],
+      "sectionHint": "Nach Systemänderung per 01.01.2029",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q21",
+      "question": "Wie lange ist die Kündigungsfrist in meinem Mietvertrag und auf welche Termine kann ich kündigen?",
+      "category": "direkt",
+      "relevant": [
+        "Zürcher Mietvertrag für Wohnräume_2023.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Kündigung bei unbefristetem Mietverhältnis; Mietrecht Art. 266c",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q22",
+      "question": "Ich miete zusätzlich einen Garagenplatz. Welche Nebenkosten können dafür verlangt werden?",
+      "category": "direkt",
+      "relevant": [
+        "form_vertrag_f_garage_o_wohn_2024.pdf"
+      ],
+      "sectionHint": "Formularfelder Nebenkosten (Heizung, Wasser, Platzwartung); Formular mit wenig Fliesstext",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q23",
+      "question": "Wegen Umbauarbeiten im Haus ist es seit Monaten laut und staubig. Wie viel Mietzinsreduktion ist üblich?",
+      "category": "mehrdeutig",
+      "relevant": [
+        "merkblatt_maengel_entscheide--1--1.pdf",
+        "merkblatt_maengel_schaeden.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf"
+      ],
+      "sectionHint": "Renovation und Umbau im Miethaus / Immissionen; Rechte bei Mängeln",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q24",
+      "question": "Wasser tropft aus der Decke im Bad. Muss ich das melden und was passiert, wenn ich es nicht tue?",
+      "category": "mehrdeutig",
+      "relevant": [
+        "merkblatt_maengel_schaeden.pdf",
+        "Merkblatt_Zuständigkeit_und_Umgang_mit_Schimmel_.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Informations- und Rügepflicht / Meldepflicht und Haftung; Mietrecht Art. 257g",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q25",
+      "question": "Wer muss beweisen, dass ein Schaden schon vor meinem Einzug da war?",
+      "category": "mehrdeutig",
+      "relevant": [
+        "merkblatt_maengel_einzug.pdf",
+        "merkblatt_auszug_schaeden.pdf",
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf"
+      ],
+      "sectionHint": "Übernahmeprotokoll / Keine Haftung bei Schäden vor Mietbeginn / Abnahmeprotokoll und Mängelrüge",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q26",
+      "question": "Der Vermieter hat beim Auszug kein Protokoll gemacht und meldet sich zwei Wochen später mit Schäden. Muss ich zahlen?",
+      "category": "mehrdeutig",
+      "relevant": [
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+        "merkblatt_auszug_schaeden.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Art. 267a OR sofortige Mängelrüge / Das Wohnungsprotokoll; Mietrecht Art. 267a",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q27",
+      "question": "Wie beantrage ich beim Sozialamt einen Mietzinszuschuss?",
+      "category": "keine-evidenz",
+      "relevant": [],
+      "sectionHint": "Kein Dokument behandelt Sozialleistungen",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q28",
+      "question": "Wann wird in meiner Gemeinde das Sperrgut abgeholt?",
+      "category": "keine-evidenz",
+      "relevant": [],
+      "sectionHint": "Kehricht nur als Nebenkostenposition erwähnt; naher Fehltreffer erwartet",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q29",
+      "question": "Darf ich auf meinem Balkon mit Holzkohle grillieren?",
+      "category": "keine-evidenz",
+      "relevant": [],
+      "sectionHint": "Balkon und Immissionen kommen vor, Grillieren nicht; prüfen, ob Nachbarrecht als Teiltreffer gelten soll",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q30",
+      "question": "Welche Hausratversicherung ist für Studierende am günstigsten?",
+      "category": "keine-evidenz",
+      "relevant": [],
+      "sectionHint": "Umzugscheckliste erwähnt nur Mobiliarversicherung anpassen",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q31",
+      "question": "Die Glühbirne in der Küche ist kaputt.",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "merkblatt_maengel_schaeden.pdf",
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+        "merkblatt_auszug_schaeden.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+        "merkblatt_kleiner_unterhalt.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Der kleine Mangel (kleiner Unterhalt) / Leuchtmittel; Fehltreffer-Risiko: Nebenkosten-Merkblatt nennt Glühlampenersatz durch Hauswart (allgemeine Räume); Konflikt: Immo Wettige zählt auch Steckdosen/Lichtschalter zum Mieterunterhalt, das eigene Merkblatt rät davon ab; Mietrecht Art. 259",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "merkblatt_kleiner_unterhalt.pdf",
+          "contains": "Auswechseln von Leuchtmitteln"
+        },
+        {
+          "file": "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+          "contains": "zugängliche Leuchtmittel wechseln"
+        },
+        {
+          "file": "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+          "contains": "Ersatz Zahngläser und Leuchtmittel"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q32",
+      "question": "Der Filter im Badezimmerlüfter muss ausgewechselt werden.",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+        "merkblatt_maengel_schaeden.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Filter bei Badlüftung (Wortwahl abweichend: Badezimmerlüfter vs. Badlüftung); Mietrecht Art. 259",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+          "contains": "Filter bei Badlüftung"
+        },
+        {
+          "file": "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+          "contains": "zugängliche Lüftungsgitter und Filter reinigen"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q33",
+      "question": "Der Filter vom Dampfabzug in der Küche muss ausgewechselt werden.",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "merkblatt_maengel_schaeden.pdf",
+        "merkblatt_auszug_schaeden.pdf",
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+        "Merkblatt-kleiner-Unterhalt.pdf",
+        "merkblatt_kleiner_unterhalt.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Filtern beim Dampfabzug zum kleinen Unterhalt; Fehltreffer-Risiko: Reinigungsinstitut-Checkliste (Dunstabzugshaube); Mietrecht Art. 259",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+          "contains": "Einfachen Filter reinigen oder ersetzen"
+        },
+        {
+          "file": "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+          "contains": "Dampfabzugsfilter nach Herstellerangaben reinigen oder ersetzen"
+        },
+        {
+          "file": "Merkblatt-kleiner-Unterhalt.pdf",
+          "contains": "Filter beim Dampfabzug"
+        },
+        {
+          "file": "merkblatt_kleiner_unterhalt.pdf",
+          "contains": "Ersatz eines Dampfabzugfilters"
+        },
+        {
+          "file": "merkblatt_maengel_schaeden.pdf",
+          "contains": "Filtern beim Dampfabzug"
+        },
+        {
+          "file": "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+          "contains": "Filter bei Badlüftung und Dampfabzug"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q34",
+      "question": "Der Geschirrspüler ist kaputt.",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "merkblatt_maengel_schaeden.pdf",
+        "merkblatt_maengel_entscheide--1--1.pdf",
+        "merkblatt_auszug_schaeden.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Merkblatt-kleiner-Unterhalt.pdf"
+      ],
+      "sectionHint": "Gerätedefekt = Mangel (Vermieter); nur einfache Ersatzteile bis ca. 100–150 Franken sind kleiner Unterhalt; Entscheid Geschirrspülmaschine unbenutzbar",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+          "contains": "Ausfall einer mitvermieteten Maschine ist grundsätzlich ein Vermieterthema"
+        },
+        {
+          "file": "Merkblatt-kleiner-Unterhalt.pdf",
+          "contains": "die Reparatur des Geschirrspülers durch eine Fachperson"
+        },
+        {
+          "file": "merkblatt_maengel_entscheide--1--1.pdf",
+          "contains": "Geschirrspülmaschine unbenutzbar"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q35",
+      "question": "Die Waschmaschine läuft nicht.",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "merkblatt_maengel_schaeden.pdf",
+        "merkblatt_maengel_entscheide--1--1.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf"
+      ],
+      "sectionHint": "Mangel an mitvermieteter Einrichtung; Entscheid Waschmaschine unbenutzbar; Fehltreffer-Risiko: Nebenkosten (Strom Waschmaschine)",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+          "contains": "Ausfall einer mitvermieteten Maschine ist grundsätzlich ein Vermieterthema"
+        },
+        {
+          "file": "merkblatt_maengel_schaeden.pdf",
+          "contains": "Technische Einrichtungen wie Kühlschrank, Waschmaschine, Kochherd usw. versagen ihren Dienst"
+        },
+        {
+          "file": "merkblatt_maengel_entscheide--1--1.pdf",
+          "contains": "Waschmaschine fällt aus"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q36",
+      "question": "Das Salz vom Geschirrspüler ist fertig.",
+      "category": "keine-evidenz",
+      "relevant": [],
+      "sectionHint": "Verbrauchsmaterial wird in keinem Dokument genannt; Fehltreffer-Risiko: Salz bei Schneeräumung (Nebenkosten)",
+      "review": "übernommen"
+    },
+    {
+      "id": "Q37",
+      "question": "Wir sind gerade eingezogen und der Duschschlauch ist undicht. Müssen wir den selber ersetzen?",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "merkblatt_maengel_einzug.pdf",
+        "merkblatt_maengel_schaeden.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf"
+      ],
+      "sectionHint": "Kleine Ausbesserungen: Jetzt oder nie (Ausnahme beim Einzug: Vermieter zahlt); merkblatt_kleiner_unterhalt.pdf nennt Duschschlauch als Mietersache ohne Einzugsausnahme: bewusst nicht relevant (Fehltreffer-Test); Mietrecht Art. 259 (Einzugsausnahme steht nicht im Gesetz)",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "merkblatt_maengel_einzug.pdf",
+          "contains": "nicht beim Einzug oder unmittelbar danach verlangen"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q38",
+      "question": "Die Pfunzle im Gang ist durchgebrannt.",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "merkblatt_maengel_schaeden.pdf",
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+        "merkblatt_auszug_schaeden.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+        "merkblatt_kleiner_unterhalt.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Glossartest: Mundart «Pfunzle» = Leuchtmittel; kleiner Unterhalt",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "merkblatt_kleiner_unterhalt.pdf",
+          "contains": "Auswechseln von Leuchtmitteln"
+        },
+        {
+          "file": "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+          "contains": "zugängliche Leuchtmittel wechseln"
+        },
+        {
+          "file": "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+          "contains": "Ersatz Zahngläser und Leuchtmittel"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q39",
+      "question": "Im Badezimmer ist die Steckbirne kaputt. Muss ich die selber kaufen?",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "merkblatt_maengel_schaeden.pdf",
+        "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+        "merkblatt_auszug_schaeden.pdf",
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+        "merkblatt_kleiner_unterhalt.pdf",
+        "Mietrecht_OR_Art_253_bis_273c.pdf"
+      ],
+      "sectionHint": "Glossartest: «Steckbirne» = Leuchtmittel; kleiner Unterhalt",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "merkblatt_kleiner_unterhalt.pdf",
+          "contains": "Auswechseln von Leuchtmitteln"
+        },
+        {
+          "file": "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+          "contains": "zugängliche Leuchtmittel wechseln"
+        },
+        {
+          "file": "Merkblatt_Wohnungsabnahme-Wohnungsübergabe.pdf",
+          "contains": "Ersatz Zahngläser und Leuchtmittel"
+        }
+      ],
+      "passageReview": "übernommen"
+    },
+    {
+      "id": "Q40",
+      "question": "Die Deckenlampe im Wohnzimmer flackert, obwohl ich schon eine neue Birne eingesetzt habe.",
+      "category": "kleiner-unterhalt",
+      "relevant": [
+        "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+        "Leitfaden_Maengel_Schaeden_Mieterverband.pdf",
+        "merkblatt_maengel_schaeden.pdf"
+      ],
+      "sectionHint": "Gegentest Glossar: Leuchte defekt, nicht Leuchtmittel; Elektrik der Verwaltung melden",
+      "review": "übernommen",
+      "expectedPassages": [
+        {
+          "file": "Merkblatt_Kleiner_Unterhalt_Mieterschaft.pdf",
+          "contains": "Keine Arbeiten an Steckdosen, Schaltern, Leitungen oder fest eingebauten LED-Modulen vornehmen"
+        }
+      ],
+      "passageReview": "übernommen"
+    }
+  ],
+  "review": {
+    "date": "2026-11-28",
+    "by": "Projektinhaber",
+    "result": "alle 37 Fragen übernommen, keine Korrektur, keine Streichung"
+  },
+  "metrics": {
+    "primary": "Hit@k (mindestens ein relevantes Dokument in den Top-k)",
+    "secondary": "MRR (Rang des ersten relevanten Dokuments)",
+    "noEvidence": "Bei Fragen ohne relevante Dokumente wird der höchste Ähnlichkeitswert ausgewertet, nicht Hit@k"
+  },
+  "passageMetric": "passageHit@k: Anteil Fragen mit expectedPassages, bei denen ein Abschnitt aus den Top-k-Dokumenten eine erwartete Wendung des jeweiligen Dokuments enthält (Leerraum normalisiert)."
+}

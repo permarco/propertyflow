@@ -1,5 +1,5 @@
 #requires -Version 7.0
-param([switch]$SkipBuild, [switch]$InfrastructureOnly, [switch]$SkipSeed)
+param([switch]$SkipBuild, [switch]$InfrastructureOnly, [switch]$SkipSeed, [switch]$LocalAi)
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path $PSScriptRoot -Parent
 Set-Location $repository
@@ -91,6 +91,27 @@ $env:PROPERTYFLOW_SMTP_STARTTLS = 'false'
 & java -jar $jar --spring.profiles.active=propertyflow-backend,staff-bootstrap --spring.main.web-application-type=none `
     --propertyflow.workflow.enabled=false --propertyflow.case-mail.enabled=false --camunda.client.enabled=false
 if ($LASTEXITCODE -ne 0) { throw 'Die Kontoeinrichtung ist fehlgeschlagen.' }
+if ($LocalAi) {
+    # Lokale KI über Ollamas OpenAI-kompatible Schnittstelle; kein Text verlässt den Rechner (ADR-007).
+    # "ollama" ist ein technischer Platzhalter, kein OpenAI-Schlüssel.
+    $env:PROPERTYFLOW_TRIAGE_PROVIDER = 'openai'
+    $env:SPRING_AI_OPENAI_BASE_URL = 'http://127.0.0.1:11434/v1'
+    $env:SPRING_AI_OPENAI_API_KEY = 'ollama'
+    $env:SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL = if ($env:PROPERTYFLOW_LOCAL_CHAT_MODEL) { $env:PROPERTYFLOW_LOCAL_CHAT_MODEL } else { 'qwen3.5:35b-a3b' }
+    $env:SPRING_AI_OPENAI_CHAT_OPTIONS_REASONING_EFFORT = 'none'
+    # KI-Schritte laufen asynchron über Camunda; lokal auf CPU dauert eine Empfehlung rund 100 s.
+    # Lange Laufzeiten sind gewollt zulässig (Block-4-Entscheid), Obergrenze im Code: 10 Minuten.
+    # Client-Timeout; den Timeout pro Anfrage setzen die KI-Dienste aus PROPERTYFLOW_TRIAGE_TIMEOUT.
+    $env:SPRING_AI_OPENAI_CHAT_TIMEOUT = '5m'
+    $env:SPRING_AI_OPENAI_CHAT_MAX_RETRIES = '0'
+    $env:PROPERTYFLOW_TRIAGE_TIMEOUT = '5m'
+    $env:PROPERTYFLOW_KNOWLEDGE_MODE = 'vector'
+    $env:PROPERTYFLOW_KNOWLEDGE_DIRECTORY = Join-Path $repository 'src/test/resources/retrieval/corpus'
+    $env:PROPERTYFLOW_KNOWLEDGE_MANIFEST = Join-Path $repository 'src/test/resources/retrieval/corpus-manifest.json'
+    # Abschlussregeln getrennt vom PDF-Korpus; die Vektorsuche dient nur der Empfehlung.
+    $env:PROPERTYFLOW_CLOSURE_RULES_DIRECTORY = Join-Path $repository 'dev/closure-rules'
+    Write-Host "Lokale KI aktiv: $($env:SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL) und embeddinggemma:300m über Ollama; Wissenssuche: vector."
+}
 $app = Start-Process java -ArgumentList @('-jar', ('"' + $jar + '"'),
     '--spring.profiles.active=propertyflow-backend,propertyflow-dev',
     '--propertyflow.workflow.enabled=true', '--propertyflow.case-mail.enabled=true',

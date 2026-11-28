@@ -15,6 +15,16 @@ Live-Ollama- und Modellevaluationen sind opt-in. Java-Testergebnisse:
 `target/surefire-reports/`. Die PostgreSQL-/Camunda-Tests benötigen zusätzlich
 die unten beschriebene isolierte Infrastruktur; ohne deren Umgebungsvariablen
 werden sie übersprungen.
+Wissensindex (ADR-007): `KnowledgeIndexPostgresTest` prüft Freigabe, Suche, Löschweg und
+Reindexierung mit einem deterministischen Test-Embedding gegen die isolierte PostgreSQL
+(Image `pgvector/pgvector:0.8.1-pg16-trixie`). Der opt-in Test misst das Retrieval-Testset gegen
+den lokalen Korpus und das lokale Ollama-Modell `embeddinggemma:300m`:
+
+```powershell
+$env:PROPERTYFLOW_TEST_DATABASE_URL = 'jdbc:postgresql://127.0.0.1:5434/propertyflow_test'
+.\mvnw.cmd test '-Dtest=KnowledgeRetrievalLiveTest' '-Dknowledge.live=true'
+```
+
 Maven löst den Pfad der verwendeten `mockito-core`-JAR auf und übergibt sie als
 Java-Agent an Surefire. Ein lokaler absoluter Pfad und dynamisches Self-Attach
 sind dadurch nicht nötig.

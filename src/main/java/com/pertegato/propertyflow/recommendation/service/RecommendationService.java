@@ -4,23 +4,39 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@RequiredArgsConstructor
 public final class RecommendationService implements Recommendation {
 
-    public static final String PROMPT_VERSION = "recommendation-sources-catalog-v2";
+    private static final Logger LOG = LoggerFactory.getLogger(RecommendationService.class);
+    public static final String PROMPT_VERSION = "recommendation-sources-catalog-v6";
     private final KnowledgeSearch knowledge;
     private final Model model;
     private final String modelName;
+    private final KnownFacts facts;
     private final JsonMapper json = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .build();
+
+    public RecommendationService(KnowledgeSearch knowledge, Model model, String modelName) {
+        this(knowledge, model, modelName, null);
+    }
+
+    /**
+     * @param facts entfernt Katalogfragen, deren Antwort schon in den Mieternachrichten steht (optional)
+     */
+    public RecommendationService(KnowledgeSearch knowledge, Model model, String modelName, KnownFacts facts) {
+        this.knowledge = knowledge;
+        this.model = model;
+        this.modelName = modelName;
+        this.facts = facts;
+    }
 
     @Override
     public Result recommend(String publicContext) {
@@ -36,6 +52,12 @@ public final class RecommendationService implements Recommendation {
             }
             output = model.recommend(json.writeValueAsString(new Input(publicContext, sources)));
         } catch (RuntimeException exception) {
+            // Nur Fehlerarten, keine Meldungstexte: diese können Falltext oder Anbieterdetails enthalten.
+            StringBuilder kinds = new StringBuilder(exception.getClass().getName());
+            for (Throwable cause = exception.getCause(); cause != null; cause = cause.getCause()) {
+                kinds.append(" <- ").append(cause.getClass().getName());
+            }
+            LOG.warn("Empfehlung nicht verfügbar: {}", kinds);
             return failure("RECOMMENDATION_UNAVAILABLE");
         }
         try {
@@ -54,7 +76,13 @@ public final class RecommendationService implements Recommendation {
                 String evidence = text(citation, "evidence");
                 Source source = sources.stream().filter(candidate -> candidate.id().equals(id)
                         && candidate.version().equals(version)).findFirst().orElseThrow();
-                require(seen.add(id) && source.text().contains(evidence));
+                // Wörtlich, nur Leerraum normalisiert: PDF-Text enthält geschützte Leerzeichen, die ein Modell
+                // als normale Leerzeichen wiedergibt. Der Wortlaut selbst muss exakt übereinstimmen.
+                require(whitespace(source.text()).contains(whitespace(evidence)));
+                if (!seen.add(id)) {
+                    // Eine zweite Belegstelle derselben Quelle fügt nichts hinzu; zitiert wird die Quelle einmal.
+                    continue;
+                }
                 // Retain the exact retrieved source version, not a model-generated link or title.
                 cited.add(source);
             }
@@ -64,11 +92,24 @@ public final class RecommendationService implements Recommendation {
                 require(question.isString() && QuestionCatalog.QUESTIONS.containsKey(question.asString()) && !questions.contains(question.asString()));
                 questions.add(question.asString());
             }
+            if (facts != null) {
+                questions = facts.withoutAnswered(questions, publicContext);
+            }
             return new Result(responsibility, procedure, cited, questions, root.path("humanRequired").asBoolean(),
                     null, modelName, PROMPT_VERSION);
         } catch (RuntimeException exception) {
+            // Nur die verletzte Prüfstelle (Zeile), keine Modellausgabe: diese kann Falltext enthalten.
+            int line = java.util.Arrays.stream(exception.getStackTrace())
+                    .filter(frame -> RecommendationService.class.getName().equals(frame.getClassName())
+                            && "recommend".equals(frame.getMethodName()))
+                    .mapToInt(StackTraceElement::getLineNumber).findFirst().orElse(-1);
+            LOG.warn("Empfehlung verworfen: {} an Prüfstelle Zeile {}", exception.getClass().getSimpleName(), line);
             return failure("INVALID_RECOMMENDATION");
         }
+    }
+
+    private static String whitespace(String text) {
+        return text.replaceAll("[\\s\\u00a0\\u202f\\u2007]+", " ").strip();
     }
 
     private Result failure(String code) {

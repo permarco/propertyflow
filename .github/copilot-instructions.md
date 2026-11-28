@@ -72,6 +72,7 @@ Write new comments and Javadocs in German. Existing comments do not need transla
 ### String constants
 
 - Extract string literals into named constants when they represent a stable contract value, a centrally maintained message or prompt, or the same concept reused in multiple places. Extract long prompts even when used once if this makes the calling code easier to read.
+- Split long prompts into logically cohesive, meaningfully named parts and compose them in their intended order. When refactoring an existing prompt, preserve its content and whitespace unless a behavior change is explicitly intended.
 - In Java, prefer `private static final String` with meaningful English `UPPER_SNAKE_CASE` names. Keep constants in the class or module that owns their meaning; widen visibility only when actual consumers require it. Do not introduce a global constants collection.
 - Do not extract every string mechanically. Keep obvious, one-off local strings and independent test inputs/expected values inline when a constant would add indirection without improving clarity. Identical text does not imply the same semantic constant.
 - Keep environment-dependent values in configuration and secrets outside source code. Use enums for closed sets of domain values rather than introducing string constants for them.

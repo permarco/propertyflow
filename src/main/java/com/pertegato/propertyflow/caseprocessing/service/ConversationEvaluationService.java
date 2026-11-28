@@ -29,7 +29,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Profile("propertyflow-backend")
 public class ConversationEvaluationService {
 
-    private static final Duration ATTEMPT_LEASE = Duration.ofMinutes(4);
+    // Deckt Analyse, Empfehlung und Abschlussbeurteilung ab, je bis zur Modellgrenze von zehn Minuten.
+    private static final Duration ATTEMPT_LEASE = Duration.ofMinutes(35);
     private final CaseWorkflowStore workflow;
     private final TenantMessageStore messages;
     private final TenantReplyStore replies;

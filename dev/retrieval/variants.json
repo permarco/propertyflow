@@ -1,0 +1,117 @@
+{
+  "configVersion": 3,
+  "embedding": {
+    "provider": "Ollama (lokal)",
+    "model": "embeddinggemma:300m",
+    "dimensions": 768,
+    "distance": "Kosinusdistanz (pgvector-Operator <=>)",
+    "queryPrefix": "task: search result | query: ",
+    "documentPrefix": "title: none | text: "
+  },
+  "profiles": [
+    {
+      "name": "fix200-prefix",
+      "strategy": "fixed",
+      "targetWords": 200,
+      "overlapWords": 40,
+      "usePrefix": true
+    },
+    {
+      "name": "struct-prefix",
+      "strategy": "structured",
+      "targetWords": 250,
+      "overlapWords": 0,
+      "usePrefix": true
+    },
+    {
+      "name": "struct-noprefix",
+      "strategy": "structured",
+      "targetWords": 250,
+      "overlapWords": 0,
+      "usePrefix": false
+    },
+    {
+      "name": "struct100-prefix",
+      "strategy": "structured",
+      "targetWords": 100,
+      "overlapWords": 0,
+      "usePrefix": true,
+      "splitBullets": true
+    }
+  ],
+  "variants": [
+    {
+      "name": "B0 Volltext",
+      "mode": "fulltext",
+      "profile": "struct-prefix",
+      "excludeSummaries": false
+    },
+    {
+      "name": "V1 Vektor fix200",
+      "mode": "vector",
+      "profile": "fix200-prefix",
+      "excludeSummaries": false
+    },
+    {
+      "name": "V2 Vektor strukturiert",
+      "mode": "vector",
+      "profile": "struct-prefix",
+      "excludeSummaries": false
+    },
+    {
+      "name": "V3 Vektor strukturiert ohne Präfix",
+      "mode": "vector",
+      "profile": "struct-noprefix",
+      "excludeSummaries": false
+    },
+    {
+      "name": "V4 Hybrid strukturiert",
+      "mode": "hybrid",
+      "profile": "struct-prefix",
+      "excludeSummaries": false
+    },
+    {
+      "name": "V5 Hybrid ohne KI-Zusammenfassungen",
+      "mode": "hybrid",
+      "profile": "struct-prefix",
+      "excludeSummaries": true
+    },
+    {
+      "name": "V6 Vektor strukturiert ohne KI-Zusammenfassungen",
+      "mode": "vector",
+      "profile": "struct-prefix",
+      "excludeSummaries": true
+    },
+    {
+      "name": "V7 Vektor strukturiert 100 Wörter",
+      "mode": "vector",
+      "profile": "struct100-prefix",
+      "excludeSummaries": false
+    },
+    {
+      "name": "V8 Vektor strukturiert + Umformulierung",
+      "mode": "vector",
+      "profile": "struct-prefix",
+      "excludeSummaries": false,
+      "rewrite": true
+    },
+    {
+      "name": "V9 Vektor 100 Wörter + Umformulierung",
+      "mode": "vector",
+      "profile": "struct100-prefix",
+      "excludeSummaries": false,
+      "rewrite": true
+    }
+  ],
+  "retrieval": {
+    "candidateChunks": 50,
+    "reportedK": [
+      1,
+      3,
+      5,
+      10
+    ],
+    "primaryK": 5,
+    "rrfConstant": 60
+  }
+}

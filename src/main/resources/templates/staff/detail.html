@@ -80,7 +80,11 @@
                 </div>
                 <section th:if="${recommendation.closureAssessment != null}" aria-labelledby="closure-assessment-title">
                     <h3 id="closure-assessment-title">Abschlussbewertung zur Prüfung</h3>
-                    <p class="preserve-whitespace" th:text="${recommendation.closureAssessment}"></p>
+                    <p class="preserve-whitespace" th:text="${recommendation.closureSummary}"></p>
+                    <details th:unless="${#strings.isEmpty(recommendation.closureDetails)}">
+                        <summary>Begründung und Belegstellen anzeigen</summary>
+                        <p class="preserve-whitespace" th:text="${recommendation.closureDetails}"></p>
+                    </details>
                 </section>
             </section>
             </div>

@@ -37,7 +37,7 @@ weitere Schemaänderungen kommen als neue Migration hinzu.
 
 ## Weitere Schemaänderungen
 
-Die Migrationen V6 bis V12 ergänzen Kontenbetrieb, MCP-Zugang und Prozessverträge:
+Die Migrationen V6 bis V13 ergänzen Kontenbetrieb, MCP-Zugang, Prozessverträge und den Wissensindex:
 
 - V6: Mieterkonten, Mitarbeiterrechte, Konto-Audit und Zuordnung von Kontonachrichten.
 - V7: Kontaktprüfnachweise, ursprüngliche Kontaktadresse und Ersatzlink-Versandaufträge.
@@ -46,7 +46,13 @@ Die Migrationen V6 bis V12 ergänzen Kontenbetrieb, MCP-Zugang und Prozessvertr�
 - V10 und V11: MCP-Bestätigungen, Audit und Fallaktionen.
 - V12: Gespeicherte Mitarbeiterentscheide und Nachrichtenaufträge auf die aktuellen BPMN-Aufgaben-IDs umstellen.
 
-Die nächste freie Version ist **V13** im Ordner `db/backend-migration/updates/`.
+- V13: Vektorindex für freigegebenes Wissen des Moduls `recommendation`
+  (`pf_knowledge_document`, `pf_knowledge_chunk`, Erweiterung pgvector,
+  [ADR-007](adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md)). Der Index ist aus Manifest
+  und Dokumenten neu aufbaubar und enthält keine Falldaten. Ab V13 brauchen alle
+  PropertyFlow-Datenbanken das Image `pgvector/pgvector:0.8.1-pg16-trixie`.
+
+Die nächste freie Version ist **V14** im Ordner `db/backend-migration/updates/`.
 Versionsnummern bleiben backendweit eindeutig. Angewendete Migrationen werden nicht verändert.
 Hibernate/JPA darf das Schema nicht mit `create` oder `update` verändern.
 

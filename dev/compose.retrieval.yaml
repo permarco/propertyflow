@@ -1,0 +1,24 @@
+# Retrieval-Spike (Block 4): getrennte PostgreSQL-Instanz mit pgvector.
+# Bewusst nicht die Entwicklungsdatenbank, damit der Spike die operativen Daten nicht berührt.
+name: propertyflow-retrieval
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg16-trixie
+    environment:
+      POSTGRES_DB: retrieval
+      POSTGRES_USER: retrieval
+      POSTGRES_PASSWORD: retrieval
+    ports:
+      - "127.0.0.1:5441:5432"
+    volumes:
+      - retrieval-data:/var/lib/postgresql/data
+      - ./retrieval/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retrieval -d retrieval"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  retrieval-data:

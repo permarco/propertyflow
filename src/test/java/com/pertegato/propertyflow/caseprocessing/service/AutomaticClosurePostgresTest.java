@@ -305,7 +305,7 @@ class AutomaticClosurePostgresTest {
         assertEquals(0, count("pf_staff_message"));
         assertEquals(0, count("pf_staff_message_mail_order"));
         assertEquals(0, count("pf_closure_publication"));
-        database.update("UPDATE pf_automatic_closure SET started_at = CURRENT_TIMESTAMP - INTERVAL '4 minutes' WHERE id = ?", command);
+        database.update("UPDATE pf_automatic_closure SET started_at = CURRENT_TIMESTAMP - INTERVAL '13 minutes' WHERE id = ?", command);
         assertEquals("PUBLISHED", writeAndCheck(service, command, 200, 400).state());
         assertEquals(1, count("pf_staff_message_mail_order"));
     }
