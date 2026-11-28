@@ -6,24 +6,39 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-@RequiredArgsConstructor
 public final class ConversationAnalyzer implements ConversationAnalysis {
 
-    public static final String PROMPT_VERSION = "conversation-analysis-v2";
+    private static final Logger LOG = LoggerFactory.getLogger(ConversationAnalyzer.class);
+    public static final String PROMPT_VERSION = "conversation-analysis-v3";
     private static final int MAX_CONTEXT_LENGTH = 100_000;
     private static final Set<String> URGENCIES = Set.of("LOW", "NORMAL", "HIGH", "CRITICAL");
     private final AnalysisModel model;
     private final String modelName;
+    private final UrgencyBounds bounds;
     private final JsonMapper json = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .build();
+
+    public ConversationAnalyzer(AnalysisModel model, String modelName) {
+        this(model, modelName, null);
+    }
+
+    /**
+     * @param bounds Mindest- und Höchstdringlichkeit nach Sache (optional)
+     */
+    public ConversationAnalyzer(AnalysisModel model, String modelName, UrgencyBounds bounds) {
+        this.model = model;
+        this.modelName = modelName;
+        this.bounds = bounds;
+    }
 
     @Override
     public Result analyze(Input input) {
@@ -64,7 +79,18 @@ public final class ConversationAnalyzer implements ConversationAnalysis {
                 }
             }
             require(evaluated.size() == input.questions().size());
-            return new Result(root.path("urgency").asString(), root.path("humanRequired").asBoolean(), answers,
+            String urgency = root.path("urgency").asString();
+            if (bounds != null) {
+                List<String> tenantTexts = input.messages().stream().filter(message -> "TENANT".equals(message.author()))
+                        .map(Message::text).toList();
+                UrgencyBounds.Bounded bounded = bounds.apply(urgency, tenantTexts);
+                if (!bounded.urgency().equals(urgency)) {
+                    // Nur Stufen und Listeneintrag, kein Falltext.
+                    LOG.info("Dringlichkeit nach {} begrenzt: {} -> {} ({})", bounds.version(), urgency, bounded.urgency(), bounded.rule());
+                }
+                urgency = bounded.urgency();
+            }
+            return new Result(urgency, root.path("humanRequired").asBoolean(), answers,
                     null, modelName, PROMPT_VERSION);
         } catch (RuntimeException exception) {
             return failure("INVALID_MODEL_OUTPUT");

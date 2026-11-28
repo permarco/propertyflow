@@ -4,7 +4,9 @@ import com.pertegato.propertyflow.triage.ai.AnalysisResponseSchema;
 import com.pertegato.propertyflow.triage.ai.BoundedAnalysisModel;
 import com.pertegato.propertyflow.triage.service.ConversationAnalysis;
 import com.pertegato.propertyflow.triage.service.ConversationAnalyzer;
+import com.pertegato.propertyflow.triage.service.UrgencyBounds;
 import jakarta.annotation.PreDestroy;
+import java.io.IOException;
 import java.time.Duration;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -15,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
 
 @Configuration(proxyBeanMethods = false)
 @Profile("propertyflow-backend")
@@ -28,6 +31,8 @@ public class ConversationConfiguration implements AutoCloseable {
     private static final String URGENCY_AND_REVIEW_PROMPT = """
             Bewerte Dringlichkeit als LOW, NORMAL, HIGH oder CRITICAL (Gefahr/erheblicher Folgeschaden).
             Setze humanRequired bei Kosten, verbindlichen Aufträgen, schweren Fällen oder eskalierten Beschwerden.
+            Massgebend für die Dringlichkeit sind Gefahr und Folgeschaden der Sache, nicht der Tonfall:
+            Ausrufezeichen, Grossschreibung oder Wörter wie «dringend» oder «sofort» allein erhöhen sie nicht.
             """;
 
     private static final String QUESTION_ASSESSMENT_PROMPT = """
@@ -65,7 +70,7 @@ public class ConversationConfiguration implements AutoCloseable {
     @Bean
     ConversationAnalysis conversationAnalysis(ObjectProvider<ChatModel> models,
             @Value("${propertyflow.triage.timeout:20s}") Duration timeout,
-            @Value("${spring.ai.openai.chat.options.model:unconfigured}") String modelName) {
+            @Value("${spring.ai.openai.chat.options.model:unconfigured}") String modelName) throws IOException {
         ChatModel model = models.getIfAvailable();
         ChatClient client = model == null ? null : ChatClient.create(model);
         bounded = new BoundedAnalysisModel(input -> {
@@ -87,7 +92,9 @@ public class ConversationConfiguration implements AutoCloseable {
             }
             return request.call().content();
         }, timeout);
-        return new ConversationAnalyzer(bounded, modelName);
+        // Mindest- und Höchstdringlichkeit nach Sache (Liste des Projektinhabers), angewendet nach der Prüfung.
+        UrgencyBounds bounds = UrgencyBounds.read(new ClassPathResource("triage/dringlichkeit.json").getInputStream());
+        return new ConversationAnalyzer(bounded, modelName, bounds);
     }
 
     @Override

@@ -1,0 +1,109 @@
+{
+  "version": "dringlichkeit-v2",
+  "description": "Mindest- und Höchstdringlichkeit nach Sache statt nach Tonfall. Nach der KI-Gesprächsanalyse hebt PropertyFlow die Dringlichkeit auf das Minimum an und senkt sie auf das Maximum, wenn eines der Wörter in einer Mieternachricht vorkommt. Ein Maximum gilt nur, wenn jeder erkannte Eintrag eines hat; CRITICAL (Gefahr) wird nie gesenkt. Stufen: LOW, NORMAL, HIGH, CRITICAL. Ein Eintrag mit unlessAlso gilt nicht, wenn zugleich einer der genannten Einträge erkannt wird (Salz vom Geschirrspüler bleibt kleiner Unterhalt).",
+  "source": "Anlass: Testfälle des Projektinhabers vom 28.11.2026 (Kühlschrank defekt → LOW; Glühbirne im Gang mit «Dringend!!!!!» → HIGH). Einträge von der KI vorgeschlagen; vom Projektinhaber am 28.11.2026 geprüft und übernommen. v2: mitvermietete Geräte ergänzt (Testfall Waschmaschine → LOW), auf Entscheid des Projektinhabers.",
+  "entries": [
+    {
+      "id": "gefahr",
+      "words": [
+        "Funken",
+        "Rauch",
+        "raucht",
+        "Brandgeruch",
+        "brennt",
+        "Feuer",
+        "Gasgeruch",
+        "riecht nach Gas",
+        "Kurzschluss",
+        "Stromschlag",
+        "Glasbruch"
+      ],
+      "min": "HIGH",
+      "note": "Mögliche Gefahr für Personen. Ob CRITICAL, beurteilt die Analyse; die Liste setzt nur die Untergrenze."
+    },
+    {
+      "id": "wasserschaden",
+      "words": [
+        "Wasserschaden",
+        "Rohrbruch",
+        "tropft von der Decke",
+        "tropft aus der Decke",
+        "überschwemmt",
+        "Überschwemmung",
+        "Wasser läuft aus",
+        "steht unter Wasser",
+        "Leck"
+      ],
+      "min": "HIGH",
+      "note": "Erheblicher Folgeschaden droht."
+    },
+    {
+      "id": "versorgung",
+      "words": [
+        "kein Wasser",
+        "kein Strom",
+        "Stromausfall",
+        "keine Heizung",
+        "Heizung ausgefallen",
+        "Heizung fällt aus",
+        "ausgesperrt",
+        "Wohnungstür lässt sich nicht schliessen"
+      ],
+      "min": "HIGH",
+      "note": "Grundversorgung oder Sicherheit der Wohnung fehlt."
+    },
+    {
+      "id": "geraet-mit-folgeschaden",
+      "words": [
+        "Kühlschrank",
+        "Tiefkühler",
+        "Gefrierschrank",
+        "Kühlgerät",
+        "Heizung",
+        "Radiator",
+        "Heizkörper",
+        "kein Warmwasser",
+        "Boiler",
+        "WC verstopft",
+        "Toilette verstopft",
+        "Waschmaschine",
+        "Tumbler",
+        "Wäschetrockner",
+        "Geschirrspüler",
+        "Geschirrspülmaschine",
+        "Spülmaschine",
+        "Kochherd",
+        "Herd",
+        "Backofen",
+        "Steamer",
+        "Kochfeld"
+      ],
+      "min": "NORMAL",
+      "note": "Ausfall eines (mitvermieteten) Geräts mit Folgen für die Mieterschaft (verderbende Lebensmittel, Kälte, Hygiene, Wäsche, Kochen). Gilt nicht, wenn nur ein Kleinteil des kleinen Unterhalts betroffen ist.",
+      "unlessAlso": [
+        "kleiner-unterhalt"
+      ]
+    },
+    {
+      "id": "kleiner-unterhalt",
+      "words": [
+        "Glühbirne",
+        "Glühlampe",
+        "Birne",
+        "Pfunzle",
+        "Leuchtmittel",
+        "Steckbirne",
+        "Drehbirne",
+        "LED-Birne",
+        "Dampfabzugfilter",
+        "Dampfabzugsfilter",
+        "Duschschlauch",
+        "Seifenschale",
+        "Regeneriersalz",
+        "Salz vom Geschirrspüler"
+      ],
+      "max": "NORMAL",
+      "note": "Kleiner Unterhalt der Mieterschaft; Tonfall wie «dringend» allein macht ihn nicht dringend."
+    }
+  ]
+}
