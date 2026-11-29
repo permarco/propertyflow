@@ -15,7 +15,7 @@ daran beteiligt sind. Die Abschnitte 1 bis 4 vertiefen den Entwurf für Block 3.
 | ID | Wer kommuniziert? | Wofür? | Stand |
 | --- | --- | --- | --- |
 | **SS-001** | Browser ↔ PropertyFlow-Web | Anliegen einreichen und ergänzen, Fälle ansehen und bearbeiten, Anmeldung und Kontozugriff. | Der [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) erfasst die vorhandenen Browserrouten. Er kennzeichnet die Demo-Verträge für Mitarbeiterschreibzugriffe. |
-| **SS-002** | PropertyFlow → E-Mail-Dienst | Einmalcodes und Benachrichtigungen zu gespeicherten Falländerungen senden. | Einmalcodes per SMTP in der Demo. [Statusmail aus dem Fallprozess](#ss-002--statusmail-aus-dem-fallprozess) spezifiziert. Die Umsetzung steht aus. |
+| **SS-002** | PropertyFlow → E-Mail-Dienst | Einmalcodes und Benachrichtigungen zu gespeicherten Falländerungen senden. | Einmalcodes und [Statusmail aus dem Fallprozess](#ss-002--statusmail-aus-dem-fallprozess) per SMTP umgesetzt; im Dev-Betrieb an Mailpit. |
 | **SS-003** | PropertyFlow ↔ Camunda | Asynchroner Prozessstart nach Intake, synchrone User-Task-Abschlüsse und Nachrichtenkorrelationen im Fallprozess sowie Ausführung der Camunda-Jobs durch PropertyFlow-Worker. | [ADR-002](adr/ADR-002-camunda8-workflow-orchestrierung.md#integrationsprinzipien) hält die Orchestrierung und die Integrationsprinzipien fest. Der [Integrationsvertrag SS-003](#ss-003--camunda-integrationsvertrag) beschreibt die technischen Details. Die Umsetzung steht aus. |
 | **SS-004** | MCP-Client → PropertyFlow | Mit delegiertem Zugriff freigegebene Fallfunktionen ausführen. | [«Fallstand abrufen»](#ss-004--mcp-werkzeug-fallstand-abrufen) läuft in der lokalen Demo. Die produktive OAuth-Delegation steht aus. |
 | **SS-005** | PropertyFlow → LLM-Anbieter | Modell für Dringlichkeit, Empfehlung, Nachrichtenformulierung und optional KI-Rückfragen aufrufen. | [Triage-Port](../ai-usage/ki-service-vertrag.md#aufruf-und-vertrag) als isolierter Prototyp. Die weiteren Modellaufrufe sind in den [Use Cases](../use_cases/README.md#llm-aufrufe-durch-propertyflow) beschrieben. Ihre technischen Verträge sind offen. |
@@ -25,7 +25,8 @@ Weitere dokumentierte Anbindungen sind die Fachdatenbank über JDBC, der
 geplante [E-Mail-Eingang](../use_cases/UC-020-mieteranliegen-per-e-mail-entgegennehmen.md)
 und die Wissensbasis für [Recommendation](module-structure.md#recommendation).
 Die Datenbank ist ein eigener Container. Der sichere Vertrag für eingehende
-E-Mails und die Anbindung der Wissensbasis sind noch offen.
+E-Mails ist noch offen. Die Wissensbasis ist über die Wissenssuche mit pgvector angebunden
+([Block 4](../abgabe/block-4-persistenz.md)).
 
 ### SS-002 · Statusmail aus dem Fallprozess
 
@@ -216,7 +217,8 @@ Die gewählte Aktion sperrt das Konto oder entzieht die Mitarbeiterrolle.
 PropertyFlow speichert die Änderung mit Audit. Bestehende Web-Sitzungen
 und MCP-Delegationen werden beim nächsten Aufruf anhand des aktuellen
 Kontostands und der Rolle geprüft. Die letzte aktive Person mit
-Kontoverwaltungsrecht behält ihren Zugriff. Die Umsetzung steht aus.
+Kontoverwaltungsrecht behält ihren Zugriff. Im Web-Backend umgesetzt; siehe
+[UC-029](../use_cases/UC-029-mitarbeiterzugriff-entziehen.md).
 [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) ·
 [UC-029](../use_cases/UC-029-mitarbeiterzugriff-entziehen.md)
 

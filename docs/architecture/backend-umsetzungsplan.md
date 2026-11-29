@@ -2,6 +2,10 @@
 
 Stand: 14.11.2026 · Ausgangscommit: `dbbe652` plus aktueller Arbeitsbaum.
 
+> **Historischer Plan.** Klassen-, Paket- und Dateinamen in diesem Plan (z. B. `SubmitCaseService`,
+> `src/main/resources/processes`) wurden bei der Umsetzung anders benannt oder nicht angelegt.
+> Den Ist-Stand zeigt die [Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md).
+
 **Status: Vorschlag zur gemeinsamen Umsetzung, keine Freigabe neuer Fachregeln.** Dieser Plan ändert keine ADR, keinen HTTP-Vertrag und keinen Code. Abweichungen und offene Entscheidungen sind unten ausdrücklich bezeichnet. Der Plan wird nach jedem abgenommenen Abschnitt anhand der tatsächlichen Ergebnisse fortgeschrieben.
 
 ## 1. Ziel und Vorgehen

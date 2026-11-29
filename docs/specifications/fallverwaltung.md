@@ -459,7 +459,8 @@ Wiedervorlage setzen/ändern/löschen, externe Wartephase, Abschluss und Wiedere
 sind hiervon getrennte Aktionen. Deren bestehende Regeln bleiben bestehen; noch
 nicht bestätigte zusätzliche Übergänge aus der vorgeschlagenen Aktionsmatrix
 werden durch diese Grundregel ausdrücklich nicht freigegeben. Die BPMN-Anbindung ist für Nachrichten in 0.32/0.33 und für die drei übrigen
-Aktionen im folgenden Vertrag 0.34 festgelegt. Backend-Umsetzung bleibt offen.
+Aktionen im folgenden Vertrag 0.34 festgelegt. Die Backend-Umsetzung liegt vor; siehe
+[Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md) (UC-010, UC-012, UC-013, UC-028).
 
 ### Vorrang einer laufenden Mitarbeiterprüfung
 
@@ -1327,7 +1328,8 @@ keine automatische Rückfrage und kein Systemabschluss aus dieser Wartephase.
 Mitarbeiteraktionen und Prüfbedarf sind an die aktuelle Wartephase, Fallversion,
 Aufgabe und führende Prozessinstanz zu binden. Gleichzeitige Aktionen dürfen nur
 eine wirksame Fortsetzung erzeugen; alte Ereignisse dürfen nach Abschluss oder
-Wiedereröffnung keine Aufgabe reaktivieren. Technische Umsetzung bleibt offen.
+Wiedereröffnung keine Aufgabe reaktivieren. Technisch umgesetzt; Nachweise u. a.
+`CaseWaitCamundaTest` und `WorkflowRestartCamundaTest`.
 
 ## Prüfkriterien
 

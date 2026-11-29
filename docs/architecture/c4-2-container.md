@@ -52,7 +52,7 @@ zeigt die Kommunikationswege innerhalb der Anwendung.
 
 | ID | Zuständiger Teil der PropertyFlow-Anwendung | Aufgabe |
 | --- | --- | --- |
-| **SS-001** | Spring MVC und Thymeleaf | Liefert Web-Erfassung, Fallansichten und Anmeldung über HTTPS im Zielbetrieb. Die KI-Formulierung in UI3 nutzt in der Demo einen Mock. [ADR-003](adr/ADR-003-praesentationsschicht.md#entscheidung) |
+| **SS-001** | Spring MVC und Thymeleaf | Liefert Web-Erfassung, Fallansichten und Anmeldung über HTTPS im Zielbetrieb. Die KI-Formulierung in UI3 nutzt den Spring-AI-Adapter mit Streaming (SSE). [ADR-003](adr/ADR-003-praesentationsschicht.md#entscheidung) |
 | **SS-002** | SMTP-Adapter | Sendet Einmalcodes. Fallbenachrichtigungen folgen nach der fachlichen Speicherung über dauerhafte Versandaufträge. [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe) |
 | **SS-003** | Camunda-Client und Job Worker | Startet Fallprozesse und übermittelt Ereignisse. Der Worker öffnet die Verbindung zu Camunda, übernimmt Jobs, ruft die zuständige Fachfunktion auf und meldet das Ergebnis zurück. [ADR-002](adr/ADR-002-camunda8-workflow-orchestrierung.md#integrationsprinzipien) |
 | **SS-004** | MCP-Adapter | Macht ausgewählte Fachfunktionen über HTTP mit delegiertem OAuth-Zugriff nutzbar. Web und MCP nutzen dieselben Anwendungsdienste. Dort gelten die Regeln für Fallzugriff, Aktion, menschliche Freigabe und Audit. [ADR-005](adr/ADR-005-zugriffsmodell.md#autorisierung-über-mcp) |

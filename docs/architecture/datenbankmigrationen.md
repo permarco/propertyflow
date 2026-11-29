@@ -77,8 +77,8 @@ ist keine fachliche Evaluationsfreigabe.
 
 ## Prüfung und erneuter Testreset
 
-`BackendMigrationPostgresTest` prüft den vollständigen Aufbau von 58 Tabellen,
-die fünf Modulmigrationen und sieben Updates, den initialen Einrichtungsdatensatz sowie einen zweiten
+`BackendMigrationPostgresTest` prüft den vollständigen Aufbau von 60 Tabellen,
+die fünf Modulmigrationen und acht Updates (V6–V13), den initialen Einrichtungsdatensatz sowie einen zweiten
 Start ohne weitere Migrationen. Die PostgreSQL-/Camunda-Regression prüft die
 fachlichen Abläufe auf dem neu aufgebauten Schema.
 

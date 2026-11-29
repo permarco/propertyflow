@@ -1,5 +1,9 @@
 # Ablösung der Frontend-Demo
 
+> **Abgeschlossen.** Die Frontend-Demo wurde am 25.11.2026 entfernt (#50). Die Tabellen dokumentieren
+> den Übergang; dort genannte Demo-Testklassen existieren nicht mehr. Den aktuellen Stand zeigen die
+> [Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md) und die [Testanleitung](../../src/test/README.md).
+
 Auftrag: Browser- und HTTP-Verträge auf das integrierte Backend übertragen; MCP bleibt ein separater Lauf. Die Modellevaluation bleibt zurückgestellt, automatische Abschlüsse gesperrt.
 
 ## Annahmen und Abgrenzung

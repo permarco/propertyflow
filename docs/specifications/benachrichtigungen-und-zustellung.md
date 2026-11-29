@@ -1,6 +1,6 @@
 # Benachrichtigungen und Zustellung
 
-**Status:** Zentrale Spezifikation der vereinbarten E-Mail-Benachrichtigungen; technische Zustellung und Betriebsparameter noch zu konkretisieren.  
+**Status:** Zentrale Spezifikation der vereinbarten E-Mail-Benachrichtigungen. Die technische Zustellung ist im integrierten Backend umgesetzt; produktive Betriebsparameter sind noch zu konkretisieren.  
 **Stand:** 09.10.2026  
 **Geltungsbereich:** Fallanlage, externe Fallkommunikation, sichtbare Status- und Dringlichkeitsänderungen sowie Fallabschluss; PropertyFlow-Services, Versandfunktion und Camunda-Integration.
 
@@ -94,8 +94,9 @@ Eingang zur Prüfung eines aktiven Falls; bei bereits offenem Review dieselbe
 Aufgabe ergänzen. Nach Abschluss nur interner Hinweis. Technischer Retry allein
 ist kein fachlicher Prüfgrund. Ereignis- und Grund-Deduplizierung verhindern eine
 Schleife aus identischer Statusmail und wiederholtem Prüfbedarf. Retry-Abstände,
-Grenzen und Incident-Behandlung bleiben technische Umsetzungspunkte; Backend und
-Versandprozess sind noch nicht implementiert/deployt.
+Grenzen und Incident-Behandlung bleiben technische Umsetzungspunkte. Backend und
+Versandprozess sind umgesetzt (`CaseMailService`, `MailProcessDispatcher`,
+`fallbenachrichtigung-versenden.bpmn`).
 
 Der Versand erfolgt nachgelagert. Ein Mailausfall nimmt weder die Fallannahme noch eine gespeicherte Nachricht oder einen Statuswechsel zurück. Die Ansicht liest weiterhin den fachlichen Stand aus PropertyFlow. Ein Mailauftrag startet keinen zweiten führenden Fallprozess.
 

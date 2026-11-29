@@ -1,8 +1,10 @@
 # Camunda Guidelines für PropertyFlow
 
-**Stand:** 15. November 2026  
+**Stand:** 30. November 2026 (Abschnitt 6 um Timeout-Kette, Worker-Threads und Outbox ergänzt)  
 **Status:** Konsolidierte Projektregeln aus den bestätigten Architektur- und
-Prozessentscheidungen. Kein Nachweis einer implementierten oder abgenommenen Lösung.
+Prozessentscheidungen. Sie gelten für die acht ausführbaren BPMN-Modelle unter
+`src/main/resources/bpmn` und die zugehörigen Job Worker. Eine fachliche Gesamtabnahme
+des Fallprozesses liegt nicht vor.
 
 ## 1. Geltung, Verbindlichkeit und Quellen
 
@@ -306,6 +308,19 @@ Die verbindlichen Einzelregeln stehen in FALL-06 unter B09.1–B09.5.
 - Eine angenommene Aktion ist noch kein Erfolg. Verarbeitung, bestätigte Wirkung,
   Ablehnung und technisch unklarer Ausgang bleiben im UI unterscheidbar.
   Timeout darf keinen neuen logischen Auftrag auslösen.
+- Für jeden Job mit externem oder KI-Aufruf MUSS gelten: Timeout des Aufrufs < Camunda-Job-Timeout
+  (`camunda.client.worker.defaults.timeout` bzw. pro Worker) < Lease der zugehörigen Fachauswertung.
+  Sonst vergibt Camunda den Job erneut, während der erste Lauf noch arbeitet, oder ein zweiter Lauf
+  übernimmt die Auswertung. Wer ein Glied ändert, prüft die beiden anderen.
+  [Entscheid vom 28.11.2026](../abgabe/block-4-persistenz.md#entscheid-projektinhaber-ki-schritte-dürfen-lange-dauern-28112026)
+- Der Camunda-Client verarbeitet Jobs standardmässig mit nur einem Thread. Laufen lange Jobs (z. B. KI-Schritte
+  von mehreren Minuten), MUSS `camunda.client.execution-threads` bewusst gesetzt und in der Konfiguration
+  begründet werden, damit kurze Jobs nicht hinter langen warten.
+- Aufträge an Camunda, den Mailversand und andere externe Systeme MÜSSEN in derselben Datenbanktransaktion
+  wie die auslösende Fachänderung gespeichert werden (Outbox). Ein Dispatcher holt sie mit
+  `FOR UPDATE SKIP LOCKED`, Lease und Fencing (`lease_id`) ab und bestätigt sie erst nach der
+  Antwort des externen Systems. Innerhalb der Fachtransaktion erfolgt kein direkter externer Aufruf.
+  [Block 4, Kapitel 6](../abgabe/block-4-persistenz.md#6-zuverlässige-prozess--und-ereignispersistenz)
 
 ## 7. Darstellung und Zusammenarbeit
 

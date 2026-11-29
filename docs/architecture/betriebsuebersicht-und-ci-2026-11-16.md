@@ -36,7 +36,7 @@ Dokumentierte Betriebsannahmen:
 
 ## Einzige Quelle der BPMN-Modelle
 
-Die sieben BPMN-Dateien liegen unter `src/main/resources/bpmn` und sind dort
+Die BPMN-Dateien (derzeit acht; `gespraech-auswerten.bpmn` kam am 25.11.2026 hinzu) liegen unter `src/main/resources/bpmn` und sind dort
 ausführbar. Der frühere Dev-Deployment-Schritt, der nur eine Laufzeitkopie auf
 `isExecutable=true` setzte, entfällt. Das JAR enthält dieselben Dateien unter
 `BOOT-INF/classes/bpmn`. Die Integrationstests laden diese Ressourcen; die
@@ -86,7 +86,7 @@ Der portable Einstieg `node src/test/browser/run-integrated-regression.mjs`:
 1. prüft freie eigene Ports 5440, 8084, 8086, 26506, 1028 und 8028;
 2. startet über `dev/compose.integration.yaml` einen eigenen Compose-Projektnamen
    mit kurzlebigen Testdatenbanken und Mailpit;
-3. entpackt und deployt die sieben BPMN-Ressourcen aus dem gebauten JAR;
+3. entpackt und deployt alle BPMN-Ressourcen (derzeit acht) aus dem gebauten JAR;
 4. richtet ein synthetisches Verwaltungskonto ein und startet dasselbe Backend-JAR;
 5. prüft Browserdialog, Formulierungsfehler mit manuellem Versand, Operate,
    Konten/Rechte/Linkersatz und danach die Konto-Fallzuordnung nach Backendneustart;

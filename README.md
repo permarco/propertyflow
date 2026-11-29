@@ -139,6 +139,10 @@ architektonische Source of Truth.
 - [docs/project-context.md](docs/project-context.md)
   Versionierter, kompakt an arc42 orientierter KI-Rahmen mit Architektur, Stack, Konventionen, NFRs und Sicherheitsleitplanken
 
+- Übersichten der Ordner: [Architektur](docs/architecture/README.md), [Oberflächen](docs/frontend/README.md),
+  [Use Cases](docs/use_cases/README.md), [Evaluation](docs/evaluation/README.md), [KI-Nutzung](docs/ai-usage/README.md),
+  [Abgaben je Block](docs/abgabe/README.md)
+
 - [Fallzugriff und Sicherheit](docs/specifications/fallzugriff-und-sicherheit.md): Persönlicher Fall-Link, freiwilliges Mieterkonto, Mitarbeiteranmeldung per E-Mail-Einmalcode und Zugriffsmatrix für Web und MCP.
 
 - [Benachrichtigungen und Zustellung](docs/specifications/benachrichtigungen-und-zustellung.md): E-Mail bei sichtbaren Falländerungen, eigenen Nachrichten und Abschluss; Versandpflicht, Wiederholungen und Fehlerbehandlung.

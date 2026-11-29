@@ -1,6 +1,6 @@
 # Use-Case-Umsetzung im integrierten Backend
 
-Stand: 25.11.2026; ursprüngliche Fassung vom 16.11.2026. Diese Übersicht ersetzt die historischen Implementierungsangaben
+Stand: 30.11.2026 (Zeile 018 um die Wissenssuche ergänzt); ursprüngliche Fassung vom 16.11.2026. Diese Übersicht ersetzt die historischen Implementierungsangaben
 in der ursprünglichen Use-Case-Liste. Die fachlichen Anforderungen der einzelnen
 Use Cases bleiben verbindlich. «Umgesetzt» bedeutet nicht automatisch vollständig
 produktiv abgenommen. Die Modellevaluation ist zurückgestellt.
@@ -28,7 +28,7 @@ zugehörigen automatisierten Nachweise ersetzen keine Abnahme im ChatGPT-Workspa
 | 015 | Wiedereröffnen | `CaseReopenService`, persistenter Wiedereröffnungsauftrag | Neue führende Instanz; Integrationstest und Devbeispiel |
 | 016 | Dringlichkeit bewerten | Analyseadapter und `ConversationEvaluationService`; fallbezogene Ergebnisse gespeichert | Worker vorhanden; Dev ohne KI führt zur Mitarbeiterprüfung; keine neue Modellevaluation |
 | 017 | Antwort auswerten | `ConversationEvaluationService`, `TenantReplyService`; Auswertungen und Antwortbedarf gespeichert | Technische PostgreSQL-/Camunda-Prüfungen; keine Aussage über vollständige Modellqualität |
-| 018 | Empfehlung/RAG | `RecommendationService`, freigegebene Dateiquellen; Ergebnisse beim Fall gespeichert | Technisch angebunden; fachlich freigegebener produktiver Wissensbestand und Gesamtabnahme offen |
+| 018 | Empfehlung/RAG | `RecommendationService`, Wissenssuche mit pgvector über freigegebene Quellen (V13, [Block 4](../abgabe/block-4-persistenz.md)); Ergebnisse beim Fall gespeichert | Technisch angebunden; fachlich freigegebener produktiver Wissensbestand und Gesamtabnahme offen |
 | 019 | Benachrichtigen | `CaseMailService`, persistente Aufträge und Zustellzustände; SMTP an Mailpit | Eigener Mailprozess; zusätzliche administrative Ersatzlink-Outbox ohne Camunda; nicht jede Fehlerphase neu geprüft |
 | 020 | E-Mail-Eingang | Nicht implementiert | Sichere Eingangskanal-Spezifikation und Umsetzung offen; Mailpit ist kein implementierter Eingangskanal |
 | 021 | KI-Rückfrage | Freigegebener Fragenkatalog und automatische Fragerunden implementiert | Freie interaktive Vorschläge nicht vollständig umgesetzt; technische Katalogtests vorhanden |

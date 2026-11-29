@@ -6,7 +6,7 @@
 **Use Case Name:** KI-Rückfrage vorschlagen  
 **Primary Actor:** Immobilienbewirtschaftung  
 **Goal:** Für ein unvollständiges Anliegen gezielte Katalogrückfragen zu fehlenden fachlich relevanten Angaben auswählen und bei erfüllten Freigaberegeln automatisch veröffentlichen.<br>
-**Status:** Optionale Erweiterung der Vision. Die fachlichen Regeln für Auswahl, Freigabe und Veröffentlichung sind am 14.11.2026 in [KOM-05](../specifications/fallkommunikation.md#kom-05-automatische-rueckfragen) bestätigt. Die Erweiterung ist noch nicht implementiert; Worker-Vertrag und technische Ausführung folgen separat.
+**Status:** Optionale Erweiterung der Vision. Die fachlichen Regeln für Auswahl, Freigabe und Veröffentlichung sind am 14.11.2026 in [KOM-05](../specifications/fallkommunikation.md#kom-05-automatische-rueckfragen) bestätigt. Der freigegebene Fragenkatalog und automatische Fragerunden sind im integrierten Backend umgesetzt (`AutomaticQuestionService`, Teilprozess «Automatische Abklärung»). Freie interaktive Vorschläge sind nicht vollständig umgesetzt; siehe [Umsetzungsmatrix](umsetzungsstand-2026-11-16.md).
 
 **Fachliche Grundlage:** [Vision](../vision.md#ki-gestützte-rückfragen) · [KOM-05 · Automatische Rückfragen](../specifications/fallkommunikation.md#kom-05-automatische-rueckfragen) · [KOM-02](../specifications/fallkommunikation.md#kom-02-llm-kommunikation-ohne-interne-memos) · [Evaluationsfall zur unvollständigen Meldung](../evaluation/evaluationsgrundlage.md#eval-03--heizungsausfall-und-kontextabhängigkeit)
 
