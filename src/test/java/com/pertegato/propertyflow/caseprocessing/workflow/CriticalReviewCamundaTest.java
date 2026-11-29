@@ -200,7 +200,7 @@ class CriticalReviewCamundaTest {
         assertEquals("STAFF_REVIEW_REQUIRED", status());
         assertEquals("CRITICAL", database.queryForObject("SELECT urgency FROM pf_case", String.class));
         assertEquals(StaffProcessingBpmnConstants.UserTask.REVIEW_TASK, tasks().getFirst().getElementId());
-        assertTrue(reviewStore.reasons(caseId).contains(CRITICAL_REASON));
+        assertTrue(hasCriticalReason());
         assertEquals(0, count("pf_staff_message"));
         assertEquals(0, count("pf_case_closure"));
 
@@ -220,8 +220,13 @@ class CriticalReviewCamundaTest {
         assertEquals(task.taskKey(), Long.toString(decision.taskKey()));
         assertEquals(decision.id(), database.queryForObject(
                 "SELECT considered_decision_id FROM pf_case_review_signal WHERE reason = 'CRITICAL_URGENCY'", UUID.class));
-        assertFalse(reviewStore.reasons(caseId).contains(CRITICAL_REASON));
+        assertFalse(hasCriticalReason());
         assertEquals(0, count("pf_case_closure"));
+    }
+
+    private boolean hasCriticalReason() {
+        return reviewStore.reasons(caseId).stream()
+                .anyMatch(reason -> reason.automatic() && CRITICAL_REASON.equals(reason.text()));
     }
 
     private void evaluateAsCritical() throws Exception {
