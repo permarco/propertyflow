@@ -1,8 +1,8 @@
 # Technische Umsetzung der bisherigen Backend-Abläufe
 
 Stand: 16.11.2026. Implementierter Backend-Abschnitt mit isolierten PostgreSQL-
-und Camunda-8.9.19-Tests. Der Mailprozess ist ausführbar; die sechs übrigen
-Gesamtmodelle bleiben noch nicht ausführbar. Dies ist keine Abnahme des vollständigen Fallprozesses.
+und Camunda-8.9.19-Tests. Damals war nur der Mailprozess ausführbar. **Stand 30.11.2026:** Alle acht
+BPMN-Modelle sind ausführbar; die Angaben zu nicht ausführbaren Modellen unten sind historisch. Dies ist keine Abnahme des vollständigen Fallprozesses.
 
 Die nachfolgenden Versionsangaben V1–V38 bezeichnen die historischen
 Implementierungsschritte. Seit der Konsolidierung vom 16.11.2026 entsteht

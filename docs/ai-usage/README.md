@@ -17,6 +17,7 @@ Datierte Protokolle beschreiben den jeweils geprüften Stand. Sie sind keine pau
 | [Abschlussbewertung und individuelle Mitteilung](abschluss-evaluation-2026-11-16.md) | Echte lokale Modellläufe, gezielte Fehlerkorrekturen, Textsichtung und weiterhin gesperrte automatische Abschlüsse. |
 | [Datenbank-Initialskripte nach Modulen](datenbankmodule-pruefung-2026-11-16.md) | Schemaabgleich, Erhalt der historischen Migrationskette und Neuaufbau der isolierten Testdatenbank. |
 | [Diff-Review: gemeinsame E-Mail-Prüfung](diff-review-1f315c4.md) | Repo-weite Änderung aus Commit `1f315c4`: Rahmen, Ausgangslage, Befunde und Bewertung je Datei. |
+| [Prüfung der Projektdokumentation](doku-pruefung-2026-11-30.md) | Links, Kohärenz, Grafiken, Code-Abgleich und veraltete Angaben; Korrekturen und Guideline-Kandidaten. |
 | [Diff-Review: BPMN-Umbau](diff-review-bpmn-cleanup.md) | Repo-weiter BPMN-Umbau aus PR #46 mit den Vorgaben des Entwicklers: Neuzeichnung, Konstanten, Farben und eigenes LLM-Modell. |
 
 ## Zugehörige Nachweisdateien

@@ -11,6 +11,17 @@ Prüfkriterien und geplante Tests sind noch keine bestandenen Nachweise. Die Dok
 | [Evaluations- und Sicherheitsbasis](evaluationsgrundlage.md) | Qualitative KI-Prüffälle, Akzeptanzkriterien, Vertrauensgrenzen, Guardrails und menschliche Freigaben; ergänzt um die Einordnung der Frontend-Testabdeckung. |
 | [Prüffälle zum Fallprozess](fallprozess-prueffaelle.md) | Geplante Integrationstests für PropertyFlow und Camunda: private Lampe, Lüftungsfilter und unklare Zuständigkeit; einschliesslich erwarteter Zustände und Wiederholungsprüfungen. |
 
+## Prüfberichte und Messungen
+
+| Datei | Inhalt |
+|---|---|
+| [Integrierter Devbetrieb ohne KI](devbetrieb-2026-11-16.md) | Prüfung des Devbetriebs vom 16.11.2026 |
+| [Formulierung und Konsolidierung](ki-formulierung-2026-11-16.md) | Technische Prüfung der KI-Formulierung vom 16.11.2026 |
+| [Konten und Fallzugänge](konten-und-zugriffe-2026-11-16.md) | Technischer Nachweis vom 16.11.2026 |
+| [Findings und technische Regression](regression-2026-11-25.md) | Regression vom 25.11.2026; kein vollständig grüner Gesamtlauf |
+| [Retrieval-Spike](retrieval/retrieval-spike.md) | Semantische Suche: Messungen und Integrationsentscheid (Block 4) |
+| [Nachtlauf KI-Evaluation](nachtlauf/) | Tägliche lokale Läufe von `dev/nightly-evaluation.ps1` (Abschlussbewertung, Mitteilungen, Wissenssuche) |
+
 ## Historische Nachweise aus Block 2
 
 Die folgenden Dateien dokumentieren lokale Demo-Prüfungen vom 12.10.2026. Sie belegen keinen aktuellen Produktivstand. Messbedingungen, Ergebnisse und Grenzen sind im [Block-2-Prüfprotokoll](../ai-usage/block2-oberflaechen-pruefung.md) erläutert.

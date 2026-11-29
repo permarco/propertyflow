@@ -764,6 +764,10 @@ die spätere Umsetzung, kein Nachweis bereits ausgeführter Backend-Tests.
 
 ## Entwurfsstand
 
+> **Historisch (vor dem 16.11.2026).** Dieser Abschnitt beschreibt den nicht ausführbaren
+> Fachentwurf. Massgebend ist der [aktuelle Ressourcenstand](#aktueller-ressourcenstand--16112026):
+> Alle BPMN-Modelle liegen ausführbar unter `src/main/resources/bpmn`.
+
 Der Prozess ist mit `isExecutable="false"` gekennzeichnet. Worker-Typen,
 freigegebene FEEL-Bedingungen, Ergebnisvariablen, Timerkonfiguration und technische
 Nachrichtenkorrelation sind noch nicht implementiert. Die benannten

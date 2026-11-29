@@ -34,6 +34,9 @@ Die Fachspezifikationen und akzeptierten Architekturentscheidungen bleiben massg
   benötigte Literale sind Ausnahmen.
 - Stabile Vertragswerte und längere Prompts sinnvoll benennen. Keine globale
   Konstantensammlung und keine mechanische Auslagerung jedes einzelnen Literals.
+- Deutsche Anzeigetexte für fachliche Enums (Fallstatus, Dringlichkeit, Antwortbedarf) werden an genau einer
+  Stelle im zuständigen Modul definiert und von Web, MCP und Mail gemeinsam verwendet. Keine eigene
+  `switch`-Zuordnung je Kanal.
 
 ## Lombok für Konstruktoren und Datenklassen
 
@@ -110,6 +113,21 @@ Referenzen: [Lombok-Konstruktoren](https://projectlombok.org/features/constructo
 [Getter und Setter](https://projectlombok.org/features/GetterSetter),
 [Maven-Konfiguration](https://projectlombok.org/setup/maven).
 
+## KI-Aufrufe
+
+- Spring AI 2.0.x übernimmt `spring.ai.openai.chat.options.timeout` nicht und bricht sonst nach 60 s ab.
+  Der Timeout eines Modellaufrufs MUSS deshalb in jedem Aufruf aus der fachlichen Property
+  (z. B. `propertyflow.triage.timeout`) gesetzt und durch eine feste Obergrenze im Code begrenzt werden.
+- Nach einem Update von Spring AI ist zu prüfen, ob die Property wieder wirkt; die Regel gilt bis dahin.
+- KI-Aufrufe, deren Ergebnis eine fachliche Wirkung haben kann (Bewertung, Empfehlung, Rückfrage,
+  Abschluss), MÜSSEN ein festes JSON-Schema mit `strict` verwenden (Structured Output). Die Antwort wird
+  serverseitig gegen Schema und Fachregeln validiert, bevor sie wirkt. Eine ungültige oder fehlende Antwort
+  führt zur Mitarbeiterprüfung, nie zu einem stillen Standardwert.
+- Ausnahmen: Freitext-Entwürfe, die ein Mensch bewusst übernimmt (z. B. KI-Formulierung in UI3), und
+  technische Hilfsschritte ohne fachliche Wirkung (z. B. Umformulierung der Suchanfrage).
+
+Quelle: [Block 4, KI-Schritte dürfen lange dauern](../abgabe/block-4-persistenz.md#entscheid-projektinhaber-ki-schritte-dürfen-lange-dauern-28112026).
+
 ## Prozess- und Ergebnisprüfung
 
 - Camunda veranlasst Statusänderungen nach der Fallannahme. Worker müssen Wiederholung,
@@ -118,6 +136,15 @@ Referenzen: [Lombok-Konstruktoren](https://projectlombok.org/features/constructo
   werden serverseitig geprüft; interne Inhalte bleiben aus dem Kommunikationskontext.
 - Neue Geschäftslogik mit aussagekräftigen Tests prüfen. Ein technischer Schematest
   ersetzt keine fachliche Evaluation einer Modellentscheidung.
+- Persistenztests laufen gegen PostgreSQL (Testdatenbank auf Port 5434, `PROPERTYFLOW_TEST_DATABASE_URL`),
+  nie gegen H2: Migrationen und Abfragen nutzen PostgreSQL-spezifische Typen, Konfliktbehandlung und
+  Sperrverfahren. Workflow-Tests nutzen das isolierte Camunda (Port 8085, `PROPERTYFLOW_TEST_CAMUNDA_URL`)
+  und deployen die BPMN-Ressourcen aus dem Klassenpfad.
+- Vergleiche in Tests typgleich formulieren: kein `contains` oder `equals` zwischen einem String und einem
+  Record oder anderen Objekt; bei Listen von Records über das massgebende Feld prüfen
+  (z. B. `stream().anyMatch(reason -> TEXT.equals(reason.text()))`).
+- Eine negative Prüfung (`assertFalse`, `assertNull`, «nicht enthalten») braucht im selben Test eine positive
+  Gegenprobe desselben Ausdrucks, damit sie nicht immer zutrifft.
 - Synthetische Freigaben für automatische Abschlüsse gehören ausschliesslich in
   Tests. Sie dürfen weder als Anwendungskonfiguration noch als produktive Freigabe
   verfügbar sein. Die fachliche Evaluation muss Grundbewertung und individuelle

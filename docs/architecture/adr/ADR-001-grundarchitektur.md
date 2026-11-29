@@ -323,8 +323,8 @@ flowchart LR
 
 `AnalysisModel` ist der interne Java-Port für die Triage. Der Modelladapter
 übersetzt den Aufruf in eine Anfrage über `SS-005`. Die durchgezogene Verbindung
-zur Triage wurde als Prototyp mit lokalem Ollama erprobt. Die Einbindung in den
-Fallprozess steht aus.
+zur Triage wurde als Prototyp mit lokalem Ollama erprobt und ist inzwischen als
+Camunda-Worker in den Fallprozess eingebunden (Umsetzungsstand, keine Änderung der Entscheidung).
 [Triage-Vertrag](../../ai-usage/ki-service-vertrag.md) · [Schnittstelle SS-005](../c4-2-container.md#schnittstellen-in-der-anwendung)
 
 Die geplante KI-Formulierung kann denselben Modellserver nutzen. Sie erhält

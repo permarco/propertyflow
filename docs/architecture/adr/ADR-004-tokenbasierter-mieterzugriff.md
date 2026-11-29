@@ -2,7 +2,7 @@
 
 ## Status
 
-Akzeptiert – dokumentiert die am 09.10.2026 vereinbarte Zugangsentscheidung. Die technische Implementierung und die noch offenen Sicherheitsparameter sind damit nicht als fertig bestätigt.
+Akzeptiert – dokumentiert die am 09.10.2026 vereinbarte Zugangsentscheidung. Umsetzungsstand: Fall-Link, Ersatz und Widerruf sind im integrierten Backend umgesetzt ([UC-008](../../use_cases/UC-008-eigenen-fall-einsehen.md), [UC-024](../../use_cases/UC-024-fall-link-widerrufen-oder-ersetzen.md)); eine produktive Sicherheitsabnahme liegt nicht vor.
 
 **Fachlich konkretisiert am 10.10.2026:** Der persönliche Fall-Link hat keine zeitliche Ablauffrist. **Präzisiert am 13.11.2026:** Beim administrativen Ersatz aktiviert PropertyFlow den neuen Link und sperrt den bisherigen in derselben Datenbanktransaktion. [UC-024](../../use_cases/UC-024-fall-link-widerrufen-oder-ersetzen.md)
 

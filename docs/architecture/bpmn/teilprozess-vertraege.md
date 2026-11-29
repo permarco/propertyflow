@@ -4,8 +4,9 @@
 Mitarbeiterabschluss aus «In Abklärung», direkter Abschluss aus Mieterwarten sowie
 direkte Wiedervorlage aus beiden Phasen sind angebunden. Die aktuelle technische
 Beschreibung und Testnachweise stehen in [initial-workflow-runtime.md](initial-workflow-runtime.md).
-Die älteren Abschnitte dokumentieren den Entwurfsstand. Die sechs Gesamtmodelle bleiben
-bis zur vollständigen Integration nicht ausführbar.
+Die älteren Abschnitte dokumentieren den Entwurfsstand. **Stand 30.11.2026:** Alle acht
+BPMN-Modelle unter `src/main/resources/bpmn` sind ausführbar (`isExecutable="true"`);
+Aussagen zu nicht ausführbaren Modellen in den folgenden Abschnitten sind historisch.
 
 Laufzeitergänzung 16.11.2026: Der QUESTION-Wiedereintritt mit neuer aktueller
 Automatikreferenz sowie die direkte Mitarbeiterübernahme mit dauerhaftem,

@@ -1,6 +1,6 @@
 # Fallkommunikation – fachliche und sicherheitsrelevante Regeln
 
-**Status:** Zentrale Spezifikation der im Projekt festgelegten Kommunikationsregeln; technische Umsetzung noch offen.
+**Status:** Zentrale Spezifikation der im Projekt festgelegten Kommunikationsregeln. Die Regeln sind im integrierten Backend weitgehend technisch umgesetzt; den Stand je Use Case zeigt die [Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md).
 **Stand:** 15.11.2026
 **Geltungsbereich:** Mieteransicht, Backoffice, Backend-Services, Persistenz, Camunda-Worker, E-Mail und LLM-/RAG-Integration, soweit sie Fallkommunikation verarbeiten.
 
@@ -125,7 +125,7 @@ Der Mieter hat keine direkte LLM-Chatsitzung, keinen Chat-Stream und kein Recht,
 
 An den Mieter werden als Kommunikationsnachrichten ausschliesslich vollständige, gespeicherte und veröffentlichte externe Nachrichten ausgegeben. KI-Teilantworten und interne Zwischenergebnisse gehören nicht zur externen Historie. Wiederholungen und KI-Fehler werden durch die Camunda-/Backend-Integration behandelt; gespeicherte Nachrichten bleiben erhalten. Vor Kommunikationsgenerierung gilt KOM-02, vor Ausgabe KOM-01.
 
-Die konkrete Aktualisierung der Darstellung beschreibt [Screen 01](../frontend/ansicht-01-mieter-fallansicht.md). Für die in [Vision](../vision.md) optional vorgesehenen KI-Rückfragen sind die Veröffentlichungsregeln in [KOM-05](#kom-05-automatische-rueckfragen) festgelegt. Die technische Umsetzung steht aus; die Einordnung als optionale Erweiterung bleibt bestehen.
+Die konkrete Aktualisierung der Darstellung beschreibt [Screen 01](../frontend/ansicht-01-mieter-fallansicht.md). Für die in [Vision](../vision.md) optional vorgesehenen KI-Rückfragen sind die Veröffentlichungsregeln in [KOM-05](#kom-05-automatische-rueckfragen) festgelegt. Katalogrückfragen und automatische Fragerunden sind technisch umgesetzt (`AutomaticQuestionService`); freie interaktive Vorschläge bleiben eine optionale Erweiterung.
 
 ### Mieternachricht während Wiedervorlage
 
@@ -183,7 +183,7 @@ Ein tatsächlicher Analysefehler bleibt vom Versionskonflikt getrennt. Ein rein
 technischer Speicher-/Bereitstellungsfehler verwendet technische Wiederholung,
 nicht `TENANT_EVALUATION_STALE`. Bereits erfolgreiche Wiederholungen bleiben
 idempotent; fehlende interne Zustellung wird versionsgeprüft nachgeliefert.
-Worker, Synchronisation und Warteverfahren sind noch nicht implementiert.
+Worker, Synchronisation und Warteverfahren sind im integrierten Backend umgesetzt (`ConversationEvaluationService`, `TenantReplyService`; Nachweis u. a. `TenantReplyCamundaTest`).
 Prüfnachweis: KOM-AK-25.
 
 ### Neue Mieternachricht während automatischer Analyse

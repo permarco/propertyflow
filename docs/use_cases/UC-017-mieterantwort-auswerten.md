@@ -7,7 +7,7 @@
 **Primary Actor:** Camunda-Fallprozess  
 **Supporting Actor:** PropertyFlow-Worker und zuständige Anwendungsdienste  
 **Goal:** Für jede offene Rückfrage feststellen, ob die neue Mieternachricht sie eindeutig beantwortet.  
-**Status:** Die fachlichen Regeln sind vereinbart. Die automatische inhaltliche Auswertung und ihre Camunda-Anbindung gehören zum Zielbild.
+**Status:** Im integrierten Backend technisch umgesetzt: `ConversationEvaluationService` und `TenantReplyService` werten Mieterantworten im Camunda-Teilprozess «Gespräch auswerten» aus und speichern Auswertung und Antwortbedarf. Eine Aussage über die vollständige Modellqualität ist damit nicht verbunden. [Umsetzungsmatrix](umsetzungsstand-2026-11-16.md)
 
 ## Use-Case-Diagramm
 

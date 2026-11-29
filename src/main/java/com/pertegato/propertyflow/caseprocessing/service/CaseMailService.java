@@ -172,7 +172,7 @@ public class CaseMailService {
             case "WAITING_FOR_TENANT" -> "Wartet auf Mieterantwort";
             case "STAFF_REVIEW_REQUIRED" -> "Mitarbeiterprüfung erforderlich";
             case "IN_PROGRESS" -> "In Bearbeitung";
-            case "WAITING_FOR_EXTERNAL" -> "Wartet auf externe Bearbeitung";
+            case "WAITING_FOR_EXTERNAL" -> "Wartet auf externe Rückmeldung";
             case "WAITING_FOR_FOLLOW_UP" -> "Wartet auf Wiedervorlage";
             default -> throw new WorkflowRejectedException("STATUS_HAS_NO_MAIL_NOTIFICATION");
         };

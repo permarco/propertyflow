@@ -1,6 +1,6 @@
 # Bestandsliste zur Ablösung der Frontend-Demo
 
-> Historische Ablöseplanung. Der aktuelle UI-/Teststand und die bewusst erhaltene MCP-Abhängigkeit stehen in der [Übertragungsmatrix vom 16.11.2026](frontend-demo-ablosung-2026-11-16.md). Die nachstehenden Zeilen dokumentieren den damaligen Ausgangsbestand.
+> Historische Ablöseplanung. Der aktuelle UI-/Teststand und die bewusst erhaltene MCP-Abhängigkeit stehen in der [Übertragungsmatrix vom 16.11.2026](frontend-demo-ablosung-2026-11-16.md). Die nachstehenden Zeilen dokumentieren den damaligen Ausgangsbestand. Die Demo wurde am 25.11.2026 vollständig entfernt (#50); die genannten Demo-Dateien existieren nicht mehr.
 
 
 Stand 14.11.2026 · Commit `dbbe652` mit aktuellem Arbeitsbaum und Index. Der MCP-Zwischenstand ist teilweise gestagt. Die Einordnung berücksichtigt diese Dateien. Die Prüfkriterien beschreiben die Abnahme des jeweiligen Ersatzes. Für diese Bestandsliste wurden keine Anwendungstests ausgeführt.

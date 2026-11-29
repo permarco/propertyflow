@@ -7,7 +7,7 @@
 **Primary Actor:** Mieterin oder Mieter als Empfänger  
 **Supporting Actors:** Camunda-Fallprozess für Statusmails und E-Mail-Dienst\
 **Goal:** Über eine gespeicherte, für den Mieter sichtbare Änderung informiert werden und die zugehörige Fallansicht öffnen können.  
-**Status:** Fachlich vereinbart. Der produktive Versand von Fallbenachrichtigungen steht aus.
+**Status:** Im integrierten Backend technisch umgesetzt: `CaseMailService` mit persistenten Versandaufträgen und Zustellzuständen sowie eigenem Camunda-Mailprozess; im Dev-Betrieb SMTP an Mailpit. Nicht jede Fehlerphase ist neu geprüft. [Umsetzungsmatrix](umsetzungsstand-2026-11-16.md)
 
 **Fachliche Grundlage:** [Benachrichtigungen und Zustellung](../specifications/benachrichtigungen-und-zustellung.md) · [Persönlicher Fall-Link](../architecture/adr/ADR-004-tokenbasierter-mieterzugriff.md)
 
