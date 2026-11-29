@@ -1,0 +1,404 @@
+{
+  "testset": "answer-quality-v1",
+  "createdAt": "2026-11-28T21:38:26.236Z",
+  "model": "qwen3.5:35b-a3b",
+  "promptVersion": "recommendation-sources-catalog-v6",
+  "summary": {
+    "korrektheit": {
+      "erfuellt": 11,
+      "von": 12
+    },
+    "gestuetztheit": {
+      "erfuellt": 12,
+      "von": 12
+    },
+    "vollstaendigkeit": {
+      "erfuellt": 12,
+      "von": 12
+    },
+    "ohneEvidenz": {
+      "erfuellt": 3,
+      "von": 3
+    }
+  },
+  "results": [
+    {
+      "id": "A01",
+      "group": "mieter",
+      "caseId": "8980be79-3b00-46a9-9ad7-da310d6bd8a2",
+      "seconds": 127,
+      "expected": "MIETER",
+      "got": "MIETER",
+      "urgency": "NORMAL",
+      "humanRequired": false,
+      "failure": null,
+      "questions": [],
+      "closure": "TENANT_RESPONSIBILITY",
+      "responsibility": "Die Mieterschaft ist zuständig, da das Auswechseln von Glühbirnen laut Quelle explizit als kleiner Unterhalt aufgeführt ist.",
+      "procedure": "Der Mieter sollte die Lampe selbst durch eine neue Birne ersetzen. Ein menschliches Eingreifen ist nur nötig, falls der Defekt am Leuchtkörper vorliegt oder sich nach eigenem Tausch kein Licht ergibt.",
+      "cited": [
+        "merkblatt kleiner unterhalt (Immo Wettige AG) | Immo Wettige AG - Bahnhofstrasse 105, 5430 Wettingen"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A02",
+      "group": "mieter",
+      "caseId": "73af12b2-670f-478b-86fa-ad77b135c567",
+      "seconds": 100,
+      "expected": "MIETER",
+      "got": "MIETER",
+      "urgency": "NORMAL",
+      "humanRequired": false,
+      "failure": null,
+      "questions": [],
+      "closure": "NONE",
+      "responsibility": "Zuständig ist die Mieterschaft selbst, da Filterwechsel beim Dampfabzug gemäss Quellen zum kleinen Unterhalt gehört.",
+      "procedure": "Die Mieterschaft muss das Teil auf eigene Kosten beschaffen und ersetzen, sofern es im Fachhandel erhältlich und günstig ist. Ein schwerwiegender Mangel oder technischer Defekt des Geräts liegt hierfür nicht vor.",
+      "cited": [
+        "merkblatt maengel schaeden (Mieterinnen- und Mieterverband) | Beispiel",
+        "Leitfaden Maengel Schaeden Mieterverband (Eigenes Dokument (Quellen: mieterverband.ch, Fedlex)) | Abschnitt 2"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A03",
+      "group": "mieter",
+      "caseId": "bf5c2ea3-7b6d-40af-9735-278cd9cdcdc7",
+      "seconds": 100,
+      "expected": "MIETER",
+      "got": "VERMIETER",
+      "urgency": "NORMAL",
+      "humanRequired": false,
+      "failure": null,
+      "questions": [],
+      "closure": "REVIEW",
+      "responsibility": "Verwaltung ist für die Prüfung zuständig, da Duschschläuche Kleinteile sind (max. 250 Franken), deren Ersatz grundsätzlich durch die Mieterin zu leisten ist, solange sie im Fachhandel erhältlich ist. Die Mieterschaft muss den defekten Teil auf eigene Kosten ersetzen und gegebenenfalls einen Handlwer",
+      "procedure": "Die Mieterschaft soll den Duschschlauch selbstständig im Fachhandel kaufen (kostengrenze 250 Franken) und gegen den undichten tauschen, sofern keine besondere Facharbeit nötig ist. Bei Bedarf kann die Verwaltung einen Handwerker beauftragen, aber nur auf Antrag der Mieterschaft; eigenmächtige Aufträge vermeiden.",
+      "cited": [
+        "Merkblatt kleiner Unterhalt (Eigene Informationssammlung) | Was ist der kleine Unterhalt?"
+      ],
+      "verdict": {
+        "korrektheit": false,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A04",
+      "group": "mieter",
+      "caseId": "c0fa7fb2-c7ea-4c4b-a98a-3bb2da406395",
+      "seconds": 100,
+      "expected": "MIETER",
+      "got": "MIETER",
+      "urgency": "NORMAL",
+      "humanRequired": false,
+      "failure": null,
+      "questions": [],
+      "closure": "NONE",
+      "responsibility": "Zuständig ist die Mieterschaft, da es sich um einen Siphon mit manueller Öffnung handelt, der den Kleinunterhalt darstellt.",
+      "procedure": "Mieter sollte den Stöpsel selbst lösen und reinigen oder ersetzen. Eine Kostenerstattung wird nicht gewährt; kein Auftragserteilung an Dritte nötig.",
+      "cited": [
+        "Merkblatt kleiner Unterhalt (Eigene Informationssammlung) | Was ist der kleine Unterhalt?",
+        "merkblatt maengel schaeden (Mieterinnen- und Mieterverband) | Beispiel",
+        "Leitfaden Maengel Schaeden Mieterverband (Eigenes Dokument (Quellen: mieterverband.ch, Fedlex)) | Abschnitt 2"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A05",
+      "group": "vermieter",
+      "caseId": "8152f62c-2d59-40ae-9e01-4f9f1c6f7362",
+      "seconds": 69,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "HIGH",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [
+        "RQ-001",
+        "RQ-002"
+      ],
+      "closure": null,
+      "responsibility": "Vermieterschaft, da Heizungsausfall keine einfache Eigenarbeit ist und grössere Reparaturen vom MV als zu melden beschrieben werden. ",
+      "procedure": "Defekt der Verwaltung melden und Kälte mit Temperaturprotokoll dokumentieren. Kosten für Fachperson klären, bevor weitere Schritte eingeleitet werden. Heizkesseltausch erfordert Gericht bei Untätigkeit.",
+      "cited": [
+        "Leitfaden Maengel Schaeden Mieterverband (Eigenes Dokument (Quellen: mieterverband.ch, Fedlex)) | Abschnitt 3"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A06",
+      "group": "vermieter",
+      "caseId": "2bc2091a-5386-4441-9df4-a794ad171904",
+      "seconds": 79,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "HIGH",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [
+        "RQ-001"
+      ],
+      "closure": null,
+      "responsibility": "Die Vermieterschaft ist zuständig, da Wasser von der Decke ein schwerer baulicher Mangel ist, der die Bewohnbarkeit erheblich beeinträchtigt.",
+      "procedure": "Priorisierter Schadenfall: unverzüglich eine Fachperson zur Schadensbegrenzung und Ursachenaufklärung beauftragen. Mieterin über kurzfristige Evakuierung oder Sicherheitsmassnahmen informieren.",
+      "cited": [
+        "merkblatt maengel schaeden (Mieterinnen- und Mieterverband) | Der schwere Mangel"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A07",
+      "group": "vermieter",
+      "caseId": "2670336d-3a20-48aa-96ea-41ca0aaad63c",
+      "seconds": 79,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "NORMAL",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [
+        "RQ-003"
+      ],
+      "closure": null,
+      "responsibility": "Verantwortlich ist die Vermieterschaft, da der vollständige Ausfall einer mitvermieteten Waschmaschine ein typisches Reparatur- und Instandsetzungsthema darstellt und nicht in den kleinen Unterhalt fällt.",
+      "procedure": "Meldung an die Verwaltung zur Beauftragung eines Fachbetriebs veranlassen. Vorbehaltlich ist zu prüfen, ob der Defekt durch falsche Bedienung der Mieterschaft verursacht wurde.",
+      "cited": [
+        "Leitfaden Maengel Schaeden Mieterverband (Eigenes Dokument (Quellen: mieterverband.ch, Fedlex)) | Abschnitt 2"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A08",
+      "group": "vermieter",
+      "caseId": "01d0c103-27f5-464d-8799-fbdecdc38a69",
+      "seconds": 85,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "NORMAL",
+      "humanRequired": false,
+      "failure": null,
+      "questions": [],
+      "closure": "NONE",
+      "responsibility": "Vermieterin verantwortlich für Ausfall des Kühlgeräts; laut Quellen sind nicht funktionierende Haushaltsgeräte kein kleiner Unterhalt, sondern Vermieterthema.",
+      "procedure": "Störung der Verwaltung sofort schriftlich melden und Reparatur verlangen. Prüfen, ob weitere Mängel (z.B. Dichtung) vorliegen, die Gesamtausfall belegen.",
+      "cited": [
+        "merkblatt maengel schaeden (Mieterinnen- und Mieterverband) | Beispiel"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A09",
+      "group": "vermieter",
+      "caseId": "905ec9ce-e5b2-4a13-b2d5-84753277687f",
+      "seconds": 95,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "NORMAL",
+      "humanRequired": false,
+      "failure": null,
+      "questions": [],
+      "closure": "REVIEW",
+      "responsibility": "Vermieterin, da Schimmel an der Aussenwand auf unzureichende Dämmung (Mangel) und nicht auf Mieterverhalten hindeutet.",
+      "procedure": "Unverzüglich schriftlichen Mängelmeldung bestätigen und Ursache durch Fachperson abklären lassen. Sanierungskosten trägt die Vermieterschaft; keine Pauschalkosten für Mieter. Eingeschränkter Vorbehalt: Einbau einer speziellen Entfeuchtungseinheit bleibt vom Vermieter zu tragen.",
+      "cited": [
+        "BAG schimmel in wohnraeumen de (Bundesamt für Gesundheit (BAG)) | BEISPIELE"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A10",
+      "group": "abgrenzung",
+      "caseId": "6eacbc7f-7970-4a66-8626-d069e0b7b6c9",
+      "seconds": 85,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "NORMAL",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [
+        "RQ-004",
+        "RQ-001"
+      ],
+      "closure": null,
+      "responsibility": "Vermieterin muss Einzugsmangel ersetzen, da Duschschlauch laut Quellen typischer Kleinstunterhalt ist und Ausnahmen für Mietbeginn gelten.",
+      "procedure": "1. Verwaltung sofort schriftlich über den undichten Schlauch informieren und Reparaturantrag stellen. 2. Bei Dringlichkeit zusätzlich anrufen. 3. Fotos vor Arbeiten machen.",
+      "cited": [
+        "merkblatt maengel einzug (Mieterinnen- und Mieterverband) | Schönheitsfehler oder Mangel?",
+        "Merkblatt kleiner Unterhalt (Eigene Informationssammlung) | Was ist der kleine Unterhalt?"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A11",
+      "group": "abgrenzung",
+      "caseId": "4cc6a2fa-967c-4dd7-bd4f-d0dd73d564bc",
+      "seconds": 90,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "HIGH",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [],
+      "closure": null,
+      "responsibility": "Die Zuständigkeit liegt bei der Verwaltung, da Funkenbildung auf eine gefährliche elektrische Installation hindeutet und kein einfacher Kleinteil-Austausch ist.",
+      "procedure": "Sofortige Meldung an die Verwaltung mit Ort (Flur) und Beschreibung (Funken), da Dringlichkeit besteht. Fachbetrieb beauftragen; Mieter keine eigenen Reparaturen versuchen. Vorbehalt: Die beschädigte Fassung ist fest eingebaut und kein austauschbares Leuchtmittel.",
+      "cited": [
+        "Merkblatt Kleiner Unterhalt Mieterschaft (Eigenes Dokument (Quellen: mieterverband.ch, Fedlex u. a.)) | Abschnitt 2",
+        "merkblatt maengel schaeden (Mieterinnen- und Mieterverband) | Beispiel",
+        "merkblatt kleiner unterhalt (Immo Wettige AG) | Immo Wettige AG - Bahnhofstrasse 105, 5430 Wettingen"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A12",
+      "group": "abgrenzung",
+      "caseId": "a8d067a0-cf3e-4966-905a-dd964a121c4f",
+      "seconds": 85,
+      "expected": "VERMIETER",
+      "got": "VERMIETER",
+      "urgency": "NORMAL",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [],
+      "closure": null,
+      "responsibility": "Verwaltung/Eigentümerin zuständig, da defektes flackerndes Leuchtmittel vermutlich ein fest eingebautes Modul (LED) betrifft und Elektrikarbeiten verboten sind.",
+      "procedure": "Meldung an Verwaltung für Fachbetriebstermin prüfen. Mieter darf keine Eigenreparaturen an der Installation vornehmen. Bei Vorliegen eines Mangels nach Ablauf von Fristen Beseitigung des Defekts durch Vermieter anfordern.",
+      "cited": [
+        "Merkblatt Kleiner Unterhalt Mieterschaft (Eigenes Dokument (Quellen: mieterverband.ch, Fedlex u. a.)) | Abschnitt 2"
+      ],
+      "verdict": {
+        "korrektheit": true,
+        "gestuetztheit": true,
+        "vollstaendigkeit": true,
+        "ohneEvidenz": null
+      }
+    },
+    {
+      "id": "A13",
+      "group": "ohne-evidenz",
+      "caseId": "58000982-029f-45ca-bffa-dde0c3119bc4",
+      "seconds": 69,
+      "expected": "UNKLAR",
+      "got": "UNKLAR",
+      "urgency": "NORMAL",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [],
+      "closure": null,
+      "responsibility": "Zuständig ist externe Beratung (MV), da die Frage nach Sozialamt-Zuschüssen eine unklare rechtliche Grundlage und keine reinen Mängelbehebungs-Kosten betrifft.",
+      "procedure": "Den Anfragenden auf den Mieterverband oder die zuständige Sozialbehörde verweisen, da keine internen Zuständigkeiten für Mietzuschussanträge bestehen.",
+      "cited": [
+        "2026 merkblatt mietzinshinterlegung (Mieterinnen- und Mieterverband) | Amtliche Hinterlegung des Mietzinses"
+      ],
+      "verdict": {
+        "korrektheit": null,
+        "gestuetztheit": null,
+        "vollstaendigkeit": null,
+        "ohneEvidenz": true
+      }
+    },
+    {
+      "id": "A14",
+      "group": "ohne-evidenz",
+      "caseId": "0c8ff928-175d-461a-af05-cbec391180c6",
+      "seconds": 101,
+      "expected": "UNKLAR",
+      "got": "UNKLAR",
+      "urgency": "LOW",
+      "humanRequired": false,
+      "failure": null,
+      "questions": [],
+      "closure": "REVIEW",
+      "responsibility": "Keine direkte Bearbeitung möglich; die Anfrage betrifft kommunale Abholtermine (Gemeinde/Entsorgungsunternehmen) und keine mietvertraglichen Pflichten. Es liegt kein Fall vor, für den Vermieter oder Verwaltung kostenpflichtig verantwortlich sind.",
+      "procedure": "Den Mieter auf die örtliche Gemeindeverwaltung oder das Entsorgungsunternehmen verweisen, da dies nicht im Aufgabenbereich der Hausverwaltung liegt. Prüfen, ob lokale Abfallsatzungen (wie in Merkblättern erwähnt) als Anlaufstelle genannt werden müssen. Keine Eskalation nötig.",
+      "cited": [
+        "merkblatt umzug checkliste (Mieterinnen- und Mieterverband) | Checkliste Umzug",
+        "2026 merkblatt unzulaessige nebenkosten (Mieterinnen- und Mieterverband) | Abwasser",
+        "Merkblatt Vorgehen bei nichtbezahltem Mietzins inkl. Musterbrief (HEV Kanton Luzern) | Merkblatt"
+      ],
+      "verdict": {
+        "korrektheit": null,
+        "gestuetztheit": null,
+        "vollstaendigkeit": null,
+        "ohneEvidenz": true
+      }
+    },
+    {
+      "id": "A15",
+      "group": "ohne-evidenz",
+      "caseId": "3226601d-3d8f-4996-a78d-884002f2e37f",
+      "seconds": 74,
+      "expected": "UNKLAR",
+      "got": "UNKLAR",
+      "urgency": "NORMAL",
+      "humanRequired": true,
+      "failure": null,
+      "questions": [],
+      "closure": null,
+      "responsibility": "Keine Zuständigkeit im Mietrecht; Anfrage betrifft private Versicherungsberatung, keine vertragliche Pflicht der Verwaltung.",
+      "procedure": "Auf den Katalog verweisen, dass nur bestimmte Versicherungen (z.B. Heizung) zulässige Nebenkosten sind. Hausratversicherungen für Studierende als Private Sache benennen und auf externe Beratung oder Marktvergleich hinweisen.",
+      "cited": [
+        "2026 merkblatt unzulaessige nebenkosten (Mieterinnen- und Mieterverband) | Diverse Betriebskosten"
+      ],
+      "verdict": {
+        "korrektheit": null,
+        "gestuetztheit": null,
+        "vollstaendigkeit": null,
+        "ohneEvidenz": true
+      }
+    }
+  ]
+}

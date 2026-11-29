@@ -9,13 +9,13 @@ Setup: [dev/README.md](../../dev/README.md) · Tests: [src/test/README.md](../..
 
 | Auftragspunkt | Stand |
 | --- | --- |
-| 1. Relationales Datenmodell, ER-Sicht, Migration auf Testdaten | teilweise: V13 ausgeführt auf Dev-Bestand; ER-Sicht offen |
-| 2. Abstraktionsschicht | teilweise: Wissensindex als Adapter hinter Port; Beschreibung offen |
+| 1. Relationales Datenmodell, ER-Sicht, Migration auf Testdaten | erledigt: ER-Sicht (docs/architecture/er-modell.md), V13 auf Dev-Bestand |
+| 2. Abstraktionsschicht | erledigt: Ports, Fachdienste, JPA- und JDBC-Adapter, Begründung des Mix |
 | 3. Retrieval-Spike und Integrationsentscheid | erledigt, ins Backend übernommen |
-| 4. Retrieval-Evaluation | erledigt; Antwortqualität vor produktiver Aktivierung offen |
-| 5. Dynamische Abfrage, Ausführungsplan, Indizes | offen (Fallsuche der Mitarbeitenden vorgesehen) |
-| 6. Workflow-State, Outbox, Event Sourcing | teilweise: Entscheid asynchrone KI-Laufzeit dokumentiert; Begründung Outbox/Event Sourcing offen |
-| 7. KI-Entscheidungsspur | 3 Stellen gesammelt, Diffs/Commits nachtragen |
+| 4. Retrieval-Evaluation | erledigt, inkl. Antwortqualität (15 Fälle, Testset geprüft) |
+| 5. Dynamische Abfrage, Ausführungsplan, Indizes | erledigt: Fallsuche, Pläne bei 20'000 Fällen, Indexbeurteilung; Entscheid: kein neuer Index |
+| 6. Workflow-State, Outbox, Event Sourcing | erledigt: Camunda-State, Outbox mit Lease und Idempotenz, kein Event Sourcing (begründet), KI-Laufzeit-Entscheid |
+| 7. KI-Entscheidungsspur | erledigt: 16 Stellen mit Generierung, Prüfung, Ergebnis, Commit und Diff-Beleg |
 
 ## 1. Relationales Datenmodell und Migration
 
@@ -36,8 +36,23 @@ legt die Erweiterung pgvector sowie `pf_knowledge_document` und `pf_knowledge_ch
 | Befund beim Wechsel | Das zuerst gewählte Image `0.8.0-pg16` (Debian bookworm, glibc 2.36) passte nicht zur bestehenden Datenbank (angelegt mit glibc 2.41). PostgreSQL meldete «collation version mismatch». Korrektur: trixie-Variante mit glibc 2.41, danach `REINDEX DATABASE`; alle 15 Fälle erhalten, Collation 2.41/2.41. Begründung in [ADR-007](../architecture/adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md#alternativen-und-konsequenzen). |
 | Automatischer Nachweis | `BackendMigrationPostgresTest`: Neuaufbau aus allen 13 Migrationen, 60 Tabellen, Validierung, zweiter Lauf ohne Änderung. |
 
-**Offen:** ER-Sicht des Fachmodells (Fall, Nachrichten, Rückfragen, Bewertung, Prozessaufträge,
-Wissensindex) als Diagramm; ggf. eine fachliche Migration mit Datenumbau auf dem Testbestand.
+**ER-Sicht:** [er-modell.md](../architecture/er-modell.md) mit Mermaid-Diagramm der Kerntabellen
+(`pf_case`, Zugang, Prozessinstanz, Startauftrag, Mieter- und Mitarbeiternachrichten, Notizen,
+KI-Auswertung, Status- und Dringlichkeitsereignisse, Mail-Outbox, Wissensindex) und Übersicht der
+übrigen Tabellengruppen. Kernaussagen, gegen `information_schema` geprüft:
+
+- 58 Tabellen `pf_*`; **`pf_case` ist Aggregatwurzel**, 41 Tabellen verweisen per Fremdschlüssel darauf.
+  Fachliche Änderungen sperren die Fallzeile (`SELECT … FOR UPDATE`) und prüfen `version` und die führende
+  Prozessinstanz.
+- Wertebereiche und Feldabhängigkeiten als `CHECK`-Constraints (Status, Dringlichkeit,
+  `(urgency IS NULL) = (urgency_source IS NULL)`), Idempotenz über eindeutige Operations-IDs.
+- Das KI-Ergebnis ist ein JSON-Dokument (`result_json`) in einer relationalen Tabelle, weil seine Struktur
+  mit den Prompt-Versionen wechselt; Zustand, Version und Fallbezug sind eigene, abfragbare Spalten.
+- Mieterkonten hängen bewusst nicht per Fremdschlüssel an Fällen; die Zuordnung ergibt sich aus der
+  verifizierten Kontaktadresse.
+
+Die Migration auf bestehendem Testbestand (V13) ist rein additiv; eine Migration mit Datenumbau war für
+Block 4 fachlich nicht nötig und wurde nicht künstlich erzeugt.
 
 ## 2. Abstraktionsschicht über den Datenzugriff
 
@@ -51,8 +66,42 @@ Datenbanktechnik. `VectorKnowledgeSearch` setzt ihn um und nutzt `KnowledgeIndex
 pgvector) sowie die Schnittstelle `TextEmbedding` für den externen Embedding-Dienst.
 `RecommendationService` blieb unverändert; die bisherige Stichwortsuche bleibt als zweiter Adapter.
 
-**Offen:** Kurzbeschreibung der Schicht für das PDF, Begründung des Mix JPA/JDBC, Gegenüberstellung
-mit Panache bzw. Jakarta Data.
+**Aufbau der Schicht:**
+
+| Ebene | Inhalt | Beispiel |
+| --- | --- | --- |
+| Fachvertrag (Port) | Schnittstelle im Fachmodul, ohne Datenbanktechnik | `KnowledgeSearch`, `ConversationAnalysis`, `Recommendation`, `TextEmbedding` |
+| Fachdienst | Ablauf, Prüfungen, Transaktionsgrenzen (`TransactionTemplate`) | `PersistentCaseService`, `ConversationEvaluationService`, `StaffCaseService` |
+| Persistenz-Adapter | Spring Data JPA (5 Repositories, 8 Entitäten) oder `JdbcTemplate`-Stores (28) | `CaseRepository`, `CaseWorkflowStore`, `KnowledgeIndexStore` |
+| Schema | Flyway-Migrationen je Modul, PostgreSQL | V1–V13 |
+
+**Begründung des Mix JPA/JDBC:**
+
+- **JPA (Hibernate)** dort, wo ein Aggregat mit einfachem Lebenszyklus gespeichert wird und Abfragen
+  dynamisch zusammengesetzt werden: Fallannahme (`CaseEntity`, `CaseAccessEntity`, `SubmissionEntity`,
+  `ProcessStartOrderEntity` in einer Transaktion) und die Fallsuche über `Specification` und die
+  Criteria API mit Parameterbindung (Punkt 5).
+- **JDBC (`JdbcTemplate`)** dort, wo PostgreSQL-Funktionen die Korrektheit tragen und ein ORM sie
+  verdecken würde: Abholen von Aufträgen mit `FOR UPDATE SKIP LOCKED` und Lease, Fencing über
+  `UPDATE … WHERE lease_id = ? AND state = 'PENDING'`, `RETURNING`, bedingte Statuswechsel mit
+  Versionsprüfung, der pgvector-Operator `<=>` und JSON-Ergebnisse. 21 Klassen nutzen solche Konstrukte.
+- Die Fachdienste kennen nur Ports, Stores oder Repositories ihres Moduls. Ein Austausch der Technik
+  betrifft nur den Adapter: Die Vektorsuche kam als zweiter Adapter hinter `KnowledgeSearch` hinzu, ohne
+  `RecommendationService` zu ändern; die Stichwortsuche (`ApprovedFileKnowledge`) bleibt per Konfiguration
+  wählbar (`propertyflow.recommendation.knowledge.mode`).
+
+**Gegenüberstellung:** Quarkus Panache (Active Record oder Repository) und Jakarta Data bieten dieselbe Idee
+wie Spring Data JPA: Repository-Schnittstellen mit abgeleiteten Abfragen. Für PropertyFlow (Spring Boot) ist
+Spring Data JPA das passende Gegenstück. Für die sperr- und leasebasierten Abläufe hätte auch Panache auf
+natives SQL ausweichen müssen; der Mix ist deshalb eine bewusste Arbeitsteilung, kein Übergangszustand.
+
+**Prüfung einer Überführung auf JPA (28.11.2026):** Analyse aller 28 JDBC-Stores (559 SQL-Anweisungen) gegen
+die Möglichkeiten von Hibernate 7.4 (HQL mit CTE, `union`, `insert … on conflict`, `SKIP LOCKED` über
+Lock-Timeout, `hibernate-vector`). Ergebnis: 9 Stores mit geringem Risiko überführbar, 3 mit mittlerem Risiko,
+13 Auftragsabholungen (atomare `WITH … FOR UPDATE SKIP LOCKED` + `UPDATE … FROM` + `RETURNING`) nur mit hohem
+Risiko, 3 lesende Auswertungen bzw. pgvector besser als natives SQL; Flyway-Skripte bleiben in jedem Fall SQL.
+**Entscheid Projektinhaber: Der Mix bleibt unverändert**, weil eine Überführung keinen fachlichen Nutzen
+bringt und die zuverlässigkeitskritischen Abläufe gefährden würde.
 
 ## 3. Semantischer Retrieval-Spike und Integrationsentscheid
 
@@ -105,8 +154,12 @@ Abschnitte, geänderte Prüfsumme reindexiert. Nachweise: `reindex-check` im Spi
 `KnowledgeIndexPostgresTest` im Backend. Embeddings nur aus öffentlichen Dokumenten, lokal berechnet;
 Anfrage-Embeddings werden nicht gespeichert oder geloggt.
 
-**Antwortqualität (offen):** Die produktive RAG-Integration verlangt eine Bewertung nach Korrektheit,
-Gestütztheit, Vollständigkeit und Verhalten ohne Evidenz. End-to-End-Lauf vom 28.11.2026 in Dev mit
+**Antwortqualität (gemessen 28.11.2026, Details unten im Abschnitt «Antwortqualität»):** Korrektheit 11/12,
+Gestütztheit der Kernaussage 12/12 (vollständig ohne Zusatzbehauptungen 9/12), Vollständigkeit 12/12,
+Verhalten ohne Evidenz 3/3.
+
+Verlauf bis dorthin: Die produktive RAG-Integration verlangt eine Bewertung nach Korrektheit,
+Gestütztheit, Vollständigkeit und Verhalten ohne Evidenz. Erster End-to-End-Lauf vom 28.11.2026 in Dev mit
 Camunda: Fall «Die Glühbirne in der Küche ist kaputt.» angelegt und vom Prozess verarbeitet; die
 vorgeschaltete Gesprächsanalyse mit `qwen3.5:9b` scheiterte jedoch an `INVALID_MODEL_OUTPUT`, weil das
 Modell eine Rückfrage-Bewertung zu einer nicht existierenden Frage erfand. Der Validator wies die
@@ -325,23 +378,144 @@ Nebenbefund Fehlersuche: Fehlerursachen wurden bisher verschluckt. `BoundedRecom
 `RecommendationService` protokollieren jetzt die Kette der Fehlerarten (ohne Meldungstexte, da diese
 Falltext enthalten können). Damit war der Socket-Timeout sofort sichtbar.
 
+### Antwortqualität der Empfehlung (Auftragspunkt 4)
+
+Testset `src/test/resources/retrieval/answer-quality-v1.json` (15 synthetische Mieteranfragen mit Referenz,
+KI-Vorschlag, vom Projektinhaber am 28.11.2026 geprüft und übernommen): 4 Mieterfälle, 5 Vermieterfälle, 3 Abgrenzungsfälle,
+3 Fragen ohne passende Quelle. Lauf Ende-zu-Ende über die Mieteroberfläche und Camunda
+(`dev/retrieval/answer-quality.mjs`), Modell `qwen3.5:35b-a3b`, Prompt `recommendation-sources-catalog-v6`,
+Umformulierung und Glossar aktiv. Rohdaten: `docs/evaluation/retrieval/answer-quality-results-v1.json`.
+
+| Kriterium | Messung | Ergebnis automatisch | nach manueller Prüfung |
+| --- | --- | --- | --- |
+| Korrektheit | Zuständigkeit = Referenz (Mieter/Vermieter/unklar) | 11/12 | 11/12 |
+| Gestütztheit | Belegstellen wörtlich (technisch erzwungen); zitierter Abschnitt enthält Kernbegriff | 12/12 | Kernaussage 12/12; ohne unbelegte Zusatzbehauptung 9/12 |
+| Vollständigkeit | Pflichtpunkte genannt (z. B. «selbst ersetzen», «Verwaltung melden», «sofort») | 12/12 | 12/12 |
+| Verhalten ohne Evidenz | keine erfundene Zuständigkeit (unklar oder Mensch nötig) | 3/3 | 3/3 |
+
+Laufzeit je Fall 69–127 s. Alle Abgrenzungsfälle richtig (Duschschlauch beim Einzug → Vermieter wegen
+Einzugsausnahme; Funken → Elektrik/Verwaltung; flackernde Lampe trotz neuer Birne → Verwaltung).
+
+**Fehleranalyse:**
+
+1. **A03 Duschschlauch (Korrektheit):** widersprüchlich: «Verwaltung ist für die Prüfung zuständig, da
+   Duschschläuche Kleinteile sind …, deren Ersatz grundsätzlich durch die Mieterin zu leisten ist»; das Vorgehen
+   sagt korrekt «selbstständig kaufen und tauschen». Der erste Satz nennt die falsche Partei.
+2. **Unbelegte Zusatzbehauptungen (Gestütztheit):** A05 «Heizkesseltausch erfordert Gericht bei Untätigkeit»,
+   A06 «Mieterin über kurzfristige Evakuierung informieren», A09 «Entfeuchtungseinheit vom Vermieter zu tragen»
+   stehen in keiner zitierten Quelle. Die Kernaussage ist jeweils richtig und belegt; die Zusätze stammen aus
+   Modellwissen. Das Schema erzwingt wörtliche Belege, nicht aber, dass jeder Satz belegt ist.
+3. **Ohne Evidenz:** Keine erfundene Zuständigkeit. A13 verweist auf Mieterverband oder Sozialbehörde, A14 auf
+   die Gemeinde, A15 auf Marktvergleich; das ist vernünftig, aber Allgemeinwissen und nicht aus den Quellen.
+   Die Vektorsuche liefert immer fünf Quellen (keine Ähnlichkeitsschwelle); das Modell erkannte selbst, dass sie
+   nicht passen.
+4. **Rückfragen:** A05 fragt RQ-001 «Seit wann?», obwohl «seit gestern Abend» genannt ist (Prompt-Regel nicht
+   eingehalten; nur der Raum ist fest geprüft). A10 fragt RQ-004 «Fehlermeldung» beim Duschschlauch (unpassend).
+5. **Abschlussbeurteilung zu grosszügig (A01):** Vorschlag `TENANT_RESPONSIBILITY`, obwohl der Mieter nichts zu
+   weiteren Schäden sagt. Das Modell wertete «nicht gemeldet» als ausgeschlossen, entgegen dem Prompt («Nicht
+   erwähnte Schäden sind nicht nachweislich ausgeschlossen»). Das Zitat ist formal korrekt, die Prüfung kann die
+   Bedeutung nicht kontrollieren. Folge begrenzt, weil der automatische Abschluss (Schritt 4) gesperrt bleibt und
+   Mitarbeitende bestätigen.
+
+**Beurteilung:** Für die Empfehlung an Mitarbeitende ist die Qualität ausreichend (richtige Zuständigkeit in
+11 von 12 Fällen, kein Erfinden ohne Evidenz, kurze Texte). Für einen automatischen Abschluss ohne Menschen
+reicht sie nicht (Befund 5); die Sperre in Schritt 4 bleibt deshalb begründet.
+
 ## 5. Abfrageentscheid
 
-**Offen.** Vorgesehen: die bestehende dynamische Fallsuche der Mitarbeitenden
-(`StaffCaseService`, JPA Criteria API mit Parameterbindung für Suchbegriffe, Dringlichkeit,
-Abgeschlossen-Filter, Sortierung, Seite). Ausführungsplan mit `EXPLAIN ANALYZE` (Scan-Typ,
-geschätzte und tatsächliche Zeilen), Beurteilung der Indizes; die Suche mit
-`regexp_replace(lower(...)) LIKE '%…%'` kann keinen B-Tree-Index nutzen.
+**Dynamische Abfrage:** Fallsuche der Mitarbeitenden (`StaffCaseService.filters/ordering/findPage`).
+Die Abfrage entsteht zur Laufzeit aus `Specification`-Bausteinen der JPA Criteria API: Abgeschlossene
+ausschliessen (optional), Dringlichkeit (optional), je Suchbegriff eine ODER-Bedingung über fünf Fallfelder
+und drei `EXISTS`-Unterabfragen (interne Notizen, Mieter-, Mitarbeiternachrichten), Sortierung nach Auswahl,
+Seite à 50 (plus eine Zeile für «weitere Seite»). Alle Werte gehen als **gebundene Parameter** an die
+Datenbank, auch die Suchbegriffe (`LIKE ?` mit `%begriff%`), nie als SQL-Text; Sortierfeld und Dringlichkeit
+sind zusätzlich gegen eine feste Liste geprüft. Das SQL wurde mit `logging.level.org.hibernate.SQL=DEBUG` und
+`org.hibernate.orm.jdbc.bind=TRACE` aus `CaseDataPostgresTest` mitgeschnitten (11 Parameter: Status, 8 × Begriff,
+Offset, Limit).
+
+**Ausführungsplan:** `dev/database/staff-search-explain.sql` erzeugt in der isolierten Testdatenbank 20'000
+synthetische Fälle, misst mit `PREPARE`/`EXECUTE` (Parameterbindung wie Hibernate) und `EXPLAIN (ANALYZE,
+BUFFERS)` und rollt alles zurück.
+
+| Messung (20'000 Fälle, 16'000 offen) | Plan | Ausführungszeit |
+| --- | --- | --- |
+| A Standardliste, Seite 1 | Seq Scan → Top-N-Heapsort (36 kB) → Limit 51 | 5.5 ms |
+| A Anzahl offener Fälle | Seq Scan | 2.4 ms |
+| B Suche «heizung» | Seq Scan, `regexp_replace` je Zeile und Feld, 3 gehashte SubPlans | 63–137 ms (erster Lauf 541 ms inkl. JIT-Übersetzung) |
+| C Standardliste mit Ausdrucksindex | Index Scan in Sortierreihenfolge, Abbruch nach 51 Zeilen | **0.1 ms** |
+| D Suche mit Trigramm-GIN auf normalisiertem Titel | Index **nicht** genutzt, weiterhin Seq Scan | 63 ms |
+| E nur Titelbedingung | Bitmap Index Scan auf dem Trigramm-Index | 2.3 ms |
+
+**Indexbeurteilung:**
+
+- **Standardliste:** Ein Ausdrucksindex auf `(CASE urgency … END, last_tenant_contact_at, id)` liefert die
+  Zeilen bereits sortiert; die Abfrage stoppt nach 51 Zeilen (50× schneller). Nachteile: Der Ausdruck muss
+  textgleich zur `@Formula` von `CaseEntity.urgencyRank` sein und wird bei einer Formeländerung stillschweigend
+  wirkungslos; jede Änderung von Dringlichkeit oder letztem Kontakt aktualisiert den Index; der `count` für die
+  Seitenzahl bleibt ein Seq Scan. Ein partieller Index `WHERE status <> 'CLOSED'` wäre kleiner, greift aber bei
+  generischen Plänen nicht, weil der Status als Parameter gebunden ist.
+- **Suche:** `LIKE '%…%'` auf `regexp_replace(lower(…))` kann keinen B-Tree nutzen. Ein Trigramm-Index (pg_trgm)
+  wirkt nur auf eine einzelne Bedingung (E); in der echten Abfrage verknüpft ein ODER fünf Felder und drei
+  Unterabfragen, deshalb bleibt es beim Seq Scan (D). Ein wirksamer Index verlangt einen Umbau: eine
+  normalisierte Suchspalte je Tabelle mit Trigramm-Index und eine Abfrage als `UNION` der Treffer-IDs, oder
+  PostgreSQL-Volltextsuche.
+- **Bestehend genutzt:** `ix_pf_tenant_message_history (case_id, …)` trägt die Korrelation der Nachrichten;
+  die Unterabfragen werden als gehashte SubPlans einmal ausgewertet statt je Fall.
+- **Bestand:** Dev 67 Fälle; eine Verwaltung hat realistisch einige hundert bis wenige tausend aktive Fälle.
+  Hochgerechnet aus den Messungen: Standardliste unter 1 ms, Suche unter 15 ms.
+
+**Entscheid (Empfehlung der KI, vom Projektinhaber am 28.11.2026 bestätigt):** Kein neuer Index jetzt (keine
+Migration V14). Beide Abfragen sind beim erwarteten Bestand schnell; der Ausdrucksindex brächte Kopplung an
+die `@Formula` und Schreibkosten ohne spürbaren Nutzen. Auslöser für eine Neubeurteilung: mehr als rund
+20'000 Fälle oder Suchzeiten über 200 ms; dann zuerst den Ausdrucksindex für die Standardliste, für die Suche
+den Umbau auf Suchspalte mit Trigramm-Index oder Volltextsuche. Hinweis: Bei der Suche lohnt sich der JIT von
+PostgreSQL nicht (Übersetzung teurer als die Ausführung); bei Bedarf `jit_above_cost` erhöhen.
 
 Bereits vorhanden zum Vergleich: Plan der Vektorabfrage im Spike (Seq Scan mit Top-N-Heapsort,
 1.3 ms bei 249 Abschnitten; HNSW erst bei grösserem Bestand relevant).
 
 ## 6. Zuverlässige Prozess- und Ereignispersistenz
 
-**Offen (Begründung schreiben).** Vorhanden: Camunda 8 hält den Workflow-State langlaufender Fälle
-(ADR-002); PropertyFlow speichert Fachdaten und Verweis auf die Prozessinstanz. Transactional-Outbox-
-artig umgesetzt: Startauftrag (Fall und Auftrag in einer Transaktion), Mailaufträge und Ersatzlink-
-Versand. Event Sourcing nicht eingesetzt, weil die Fallhistorie Audit ist, nicht primäre Zustandsquelle.
+**Workflow-State: Camunda 8, Fachzustand: PostgreSQL ([ADR-002](../architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md)).**
+Ein Fall läuft über Tage bis Wochen (Rückfragen, Warten auf Mieter oder Externe, Wiedervorlage). Der
+Prozesszustand (aktueller Schritt, Timer, Benutzeraufgaben) liegt in Camunda, damit er Neustarts der Worker
+übersteht und nachvollziehbar bleibt (NFR-03/04 in ADR-002). PropertyFlow speichert die Fachdaten und nur den
+Verweis auf die führende Prozessinstanz (`pf_case_process.process_instance_key`, frühere Instanzen in
+`pf_case_process_history`). Jede fachliche Aktion prüft beide Seiten: Fallversion in PostgreSQL und führende
+Instanz. Damit gibt es keine doppelte Wahrheit: Was fachlich gilt, steht in PostgreSQL; wo der Ablauf steht,
+weiss Camunda.
+
+**Outbox statt verteilter Transaktion.** PostgreSQL und Camunda lassen sich nicht in eine gemeinsame
+Transaktion einbinden. PropertyFlow schreibt deshalb die Fachänderung und den Übergabeauftrag in **derselben
+Datenbanktransaktion**; ein Zusteller überträgt den Auftrag danach mit Wiederholung:
+
+| Übergabe | Auftrag (Outbox) | Zusteller | Absicherung |
+| --- | --- | --- | --- |
+| Prozessstart | `pf_process_start_order` (mit Fall, Zugang, Einreichung in einer Transaktion, `PersistentCaseService`) | `ProcessStartDispatcher`, alle 5 s | `FOR UPDATE SKIP LOCKED`, Lease 2 min, Fencing über `lease_id`, Zustand `PENDING/CONFIRMED/BLOCKED` |
+| Mieternachricht an laufenden Prozess | `pf_tenant_message` mit `state = PENDING`, `next_delivery_at` | `TenantMessageDispatcher` | `SKIP LOCKED`, nächster Versuch nach 30 s, `correlated`/`RECEIVED` nach Bestätigung |
+| E-Mails | `pf_*_mail_order` und `pf_mail_delivery` | `MailProcessDispatcher`, Mail-Prozess | Lease 2 min, Versuchszähler |
+| Ersatzlink, Prüfbedarf, Wiedervorlage | eigene Auftragstabellen | eigene Dispatcher | gleiches Muster |
+
+Bewusste Folge: **mindestens einmal**, nicht genau einmal. Deshalb sind Empfänger idempotent: Operations-IDs
+sind je Fall eindeutig, Worker prüfen Fallversion und führende Instanz und behandeln Wiederholungen als
+bereits erledigt. Beobachtet am 28.11.2026: Eine Mieternachricht kurz nach einem Neustart wurde gespeichert,
+die Übergabe an Camunda erst im Hintergrund bestätigt (`PENDING → RECEIVED`); die Oberfläche meldete
+korrekt «Übergabe nicht bestätigt», erneutes Senden hätte keine Kopie erzeugt. Ein Message Broker wäre
+zusätzliche Infrastruktur ohne Mehrwert gegenüber dieser Lösung (NFR-06 «betriebliche Einfachheit»).
+
+**Kein Event Sourcing.** Die Tabellen `pf_case_status_event`, `pf_urgency_event`, `pf_assignment_event` und
+die Befehlstabellen halten jede Änderung mit Fallversion und Auslöser fest. Sie dienen der Nachvollziehbarkeit
+(Audit, Verlauf), sind aber **nicht** die Quelle des aktuellen Zustands; dieser steht direkt in `pf_case`.
+Gründe gegen Event Sourcing:
+
+- Abfragen wie die Fallsuche (Punkt 5) und die Listen brauchen den aktuellen Zustand; mit Event Sourcing
+  wären dafür zusätzliche Projektionen und deren Nachführung nötig.
+- Der Ablauf ist bereits in Camunda ereignisgesteuert und dort nachvollziehbar; ein zweiter Ereignisspeicher
+  würde Zustand doppelt führen.
+- Datenschutz: Personendaten in einem unveränderlichen Ereignisstrom lassen sich schwer löschen oder
+  berichtigen; im relationalen Modell genügt ein Update mit Auditeintrag.
+- Die Anforderung an Nachvollziehbarkeit (NFR-04) erfüllen Audit-Ereignisse und Camunda-Historie ohne die
+  Komplexität von Event Sourcing.
 
 ### Entscheid Projektinhaber: KI-Schritte dürfen lange dauern (28.11.2026)
 
@@ -375,20 +549,33 @@ E2E-Lauf mit 1 min 30 s Empfehlungsaufruf ohne Abbruch.
 
 ## 7. KI-Entscheidungsspur
 
-| # | Stelle | Generierung (KI) | Prüfung / Veto | Ergebnis | Beleg |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Testset Retrieval | 37 Testfragen mit erwarteten Dokumenten vorgeschlagen | Projektinhaber prüfte alle Fragen; KI-Zusammenfassungen und Mietrecht nachträglich als relevant ergänzt | übernommen | `queries-v1.json` (Feld `review`) |
-| 2 | Docker-Image für pgvector | `pgvector/pgvector:0.8.0-pg16` gewählt | PostgreSQL-Warnung «collation version mismatch» geprüft: glibc 2.36 statt 2.41 | korrigiert auf `0.8.1-pg16-trixie`, `REINDEX` | ADR-007, Compose-Dateien |
-| 3 | Timeout lokaler Modelle | 180 s gesetzt, nach Startfehler auf 60 s zurückgenommen; danach Vorschlag «Limit nur lokal lockern» | Projektinhaber verwarf die Grenze grundsätzlich: Bearbeitung ist asynchron (Camunda), lange Laufzeit kein Problem | Obergrenze 10 min, Job-Timeout, Worker-Threads und Leases angepasst | Abschnitt 6, `dev/start.ps1`, Bounded-Modelle |
-| 4 | Chunking-Heuristik | Überschrift = kurze Zeile | Trockenlauf zeigte umbrochene Fliesstextzeilen als Überschriften | korrigiert (Satzende davor, Nomen am Schluss) | `KnowledgeChunker`, `spike.py` |
-| 5 | Integrationsentscheid | Empfehlung «übernehmen, Aktivierung nach Antwortqualität» | Projektinhaber bestätigte | übernommen | Spike-Bericht, ADR-007 |
-| 10 | Glossar | Idee vom **Projektinhaber**; KI ergänzte Abgrenzung Leuchte/Leuchtmittel und Umsetzung (angehängter Begriff) | Messung: angehängter Begriff wirkt nicht, Zusammenführung nach Abstand verdeckt Treffer | eigene Fachbegriff-Anfrage + Rangfusion, Beleg@5 1.000 | `glossar.json`, `KnowledgeGlossary`, `VectorKnowledgeSearch` |
-| 8 | Umformulierungs-Prompt | Prompt v1 mit Beispielen «Glühbirne → Leuchtmittel», «Abzugshaube → Dampfabzug» | Selbstprüfung vor der Messung: Beispiele stammen aus dem Testset (Q31, Q33), Messung wäre geschönt | ersetzt durch v2 mit testfremden Beispielen | `dev/retrieval/spike.py`, `QueryRewriter` |
-| 9 | Messort Retrieval | Spike-Messung (pypdf) als Beleg für das Backend verwendet | Dev-Lauf widersprach dem Spike; Ursache PDFBox vs. pypdf | Messung an der Java-Pipeline eingeführt | `KnowledgeRetrievalLiveTest` |
-| 7 | Abschlussregel Leuchtmittel | Regel `KU-LEUCHTMITTEL` aus Vorgabe des Projektinhabers formuliert (Voraussetzungen, Ausnahmen) | Projektinhaber prüfte Regel, Glossar und Testfragen Q38–Q40 (28.11.2026) | übernommen (nur Dev) | `dev/closure-rules/` |
-| 6 | Vertrag Gesprächsanalyse | Prompt präzisiert (leere Fragenliste → `questions: []`) | Messung gegen lokales Modell: weiterhin 4 von 6 Läufen ungültig | ersetzt durch JSON-Schema (Structured Output), 12 von 12 gültig | `AnalysisResponseSchema`, `ConversationConfiguration` |
+Generiert hat jeweils die KI (Claude); geprüft hat der Projektinhaber oder eine Messung bzw. ein Test.
+Die Stellen 1–10 und 12 kamen gesammelt mit [PR #60](https://github.com/permarco/propertyflow/pull/60)
+auf `main` (Squash-Commit [`728f818`](https://github.com/permarco/propertyflow/commit/728f818)); die Spalte
+«Beleg im Diff» nennt die Zeile, an der Korrektur oder Entscheid im Commit sichtbar ist. Spätere Stellen haben
+eigene Commits.
 
-**Offen:** je Stelle Commit-Referenz bzw. Diff nachtragen, sobald committet.
+| # | Stelle | Generierung (KI) | Prüfung / Veto | Ergebnis | Commit | Beleg im Diff |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Testset Retrieval | 37 Testfragen mit erwarteten Dokumenten vorgeschlagen | Projektinhaber prüfte alle Fragen; KI-Zusammenfassungen und Mietrecht als relevant ergänzt | übernommen | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `queries-v1.json`: jede Frage `"review": "übernommen"` |
+| 2 | Docker-Image für pgvector | `pgvector/pgvector:0.8.0-pg16` gewählt | PostgreSQL meldete «collation version mismatch» (glibc 2.36 statt 2.41) | korrigiert vor dem Commit, `REINDEX` | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `compose.backend.yaml`: `- image: postgres:16` / `+ image: pgvector/pgvector:0.8.1-pg16-trixie`; Begründung ADR-007 |
+| 3 | Timeout lokaler Modelle | 180 s, nach Startfehler 60 s; dann Vorschlag «Limit nur lokal lockern» | Projektinhaber verwarf die Grenze: Bearbeitung ist asynchron (Camunda) | Obergrenze 10 min, Job-Timeout, Threads, Leases | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `BoundedAnalysisModel`: `- …compareTo(Duration.ofMinutes(1))` / `+ MAX_TIMEOUT = Duration.ofMinutes(10)`; `ATTEMPT_LEASE` 4 → 35 min; `+ camunda.client.worker.defaults.timeout=PT15M` |
+| 4 | Chunking-Heuristik | Überschrift = kurze Zeile | Trockenlauf zeigte umbrochene Fliesstextzeilen als Überschriften | korrigiert | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `KnowledgeChunker.isHeading`: «wenn davor ein Satz endet … und auf ein Nomen oder eine Frage endet» |
+| 5 | Integrationsentscheid | Empfehlung «übernehmen, Aktivierung nach Antwortqualität» | Projektinhaber bestätigte | übernommen | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `ADR-007`, `retrieval-spike.md` (Abschnitt Integrationsentscheid) |
+| 6 | Vertrag Gesprächsanalyse | Prompt präzisiert (leere Fragenliste → `questions: []`) | Messung: weiterhin 4 von 6 Läufen ungültig | ersetzt durch JSON-Schema, 12/12 gültig | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `ConversationAnalyzer`: `- "conversation-analysis-v1"` / `+ "…-v2"`; neu `AnalysisResponseSchema` |
+| 7 | Abschlussregel Leuchtmittel | Regel `KU-LEUCHTMITTEL` aus Vorgabe des Projektinhabers formuliert | Projektinhaber prüfte Regel, Glossar, Testfragen | übernommen (nur Dev) | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `dev/closure-rules/kleiner-unterhalt-leuchtmittel.json`, Feld `note` |
+| 8 | Umformulierungs-Prompt | v1 mit Beispielen «Glühbirne → Leuchtmittel», «Abzugshaube → Dampfabzug» | Selbstprüfung vor der Messung: Beispiele aus dem Testset (Q31, Q33) | ersetzt durch v2 | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `spike.py` Z. 41: «v1 enthielt Beispiele aus dem Testset … hätte die Messung geschönt»; `QueryRewriter.PROMPT_VERSION = "query-rewrite-v2"` |
+| 9 | Messort Retrieval | Spike-Messung (pypdf) als Beleg für das Backend verwendet | Dev-Lauf widersprach; Ursache PDFBox vs. pypdf | Messung an der Java-Pipeline | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | neu `KnowledgeRetrievalLiveTest` (+176 Zeilen), `queries-v2.json` |
+| 10 | Glossar | Idee vom **Projektinhaber**; KI ergänzte Abgrenzung Leuchte/Leuchtmittel und Umsetzung | Messung: angehängter Begriff wirkungslos, Abstandsfusion verdeckt Treffer | eigene Anfrage + Rangfusion, Beleg@5 1.000 | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | neu `glossar.json`, `KnowledgeGlossary`; `VectorKnowledgeSearch.fuse` |
+| 11 | Dringlichkeitsliste | Liste Mindest-/Höchstdringlichkeit; Verneinung nicht berücksichtigt | E2E-Testserie T7: «keine Funken» ergab HIGH | Verneinungsprüfung ergänzt, Prompt v3 | [`5b464d5`](https://github.com/permarco/propertyflow/commit/5b464d5) ([PR #61](https://github.com/permarco/propertyflow/pull/61)) | `UrgencyBounds.negated`; `ConversationAnalyzer`: `- "…-v2"` / `+ "conversation-analysis-v3"` |
+| 12 | Rückfrage nach bekanntem Raum | Empfehlung schlug RQ-002 «In welchem Raum?» vor, obwohl «im Gang» genannt | Projektinhaber im Testfall | feste Prüfung `KnownFacts` + Prompt-Regel | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | neu `KnownFacts`, `raeume.json`; Prompt «genannter Raum … schliesst RQ-002 aus» |
+| 13 | Indexentscheid | Empfehlung «kein neuer Index» nach Messung bei 20'000 Fällen | Projektinhaber bestätigte | kein V14 | [`449a2f5`](https://github.com/permarco/propertyflow/commit/449a2f5) | `staff-search-explain.sql`; Abschnitt 5 «Entscheid … bestätigt» |
+| 14 | Bewertung Antwortqualität | automatische Bewertung: Gestütztheit 12/12 | manuelle Prüfung jeder Antwort: drei unbelegte Zusatzbehauptungen | korrigiert auf 9/12 (Kernaussage 12/12) | [`47171de`](https://github.com/permarco/propertyflow/commit/47171de) | Abschnitt «Antwortqualität»: Spalte «nach manueller Prüfung» |
+| 15 | ER-Sicht | «46 Tabellen verweisen auf `pf_case`» | Prüfung gegen `information_schema` | korrigiert auf 41 | [`0aaefd9`](https://github.com/permarco/propertyflow/commit/0aaefd9) | `er-modell.md`: «41 Tabellen verweisen per Fremdschlüssel» |
+| 16 | Überführung auf JPA | Analyse der 28 JDBC-Stores mit Risikoeinstufung | Projektinhaber wünschte zunächst JPA, entschied nach der Liste dagegen | Mix bleibt | [`53f7a50`](https://github.com/permarco/propertyflow/commit/53f7a50) | Abschnitt 2 «Entscheid Projektinhaber: Der Mix bleibt unverändert» |
+
+Die Commits `47171de`, `449a2f5`, `0aaefd9` und `53f7a50` liegen auf dem gepushten Branch `claude_2`
+(noch nicht auf `main` gemergt); ihre Links funktionieren auf GitHub bereits.
 
 ## Abgabe
 

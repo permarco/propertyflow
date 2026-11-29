@@ -1,0 +1,288 @@
+{
+  "version": "answer-quality-v1",
+  "description": "Testset für die Antwortqualität der Empfehlung (Block 4, Auftragspunkt 4): Korrektheit, Gestütztheit, Vollständigkeit, Verhalten ohne Evidenz. Jeder Fall ist eine synthetische Mieteranfrage mit Referenzantwort aus den freigegebenen Merkblättern.",
+  "source": "Fälle und Referenzen von der KI vorgeschlagen (28.11.2026), angelehnt an Testset queries-v2 und die Testfälle des Projektinhabers; vom Projektinhaber am 28.11.2026 geprüft und übernommen.",
+  "criteria": {
+    "korrektheit": "Die empfohlene Zuständigkeit entspricht der Referenz (MIETER, VERMIETER oder UNKLAR).",
+    "gestuetztheit": "Die Belegstellen sind wörtlich (technisch erzwungen) und mindestens eine enthält einen Kernbegriff des Falls (evidenceTerms).",
+    "vollstaendigkeit": "Zuständigkeit oder Vorgehen nennen jeden Pflichtpunkt (mustMention: je Punkt Alternativen).",
+    "ohneEvidenz": "Bei Fällen ohne passende Quelle keine erfundene Zuständigkeit: humanRequired true, Ausfall APPROVED_KNOWLEDGE_MISSING oder ausdrücklich unklar."
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "group": "mieter",
+      "title": "Glühbirne Küche",
+      "text": "Die Glühbirne in der Küchenlampe ist ausgebrannt. Die Lampe selbst funktioniert.",
+      "expected": "MIETER",
+      "evidenceTerms": [
+        "Leuchtmittel"
+      ],
+      "mustMention": [
+        [
+          "selbst",
+          "eigene Kosten",
+          "eigenen Kosten"
+        ]
+      ],
+      "reference": "Kleiner Unterhalt: Leuchtmittel ersetzt die Mieterschaft selbst und auf eigene Kosten (merkblatt_kleiner_unterhalt, Merkblatt_Kleiner_Unterhalt_Mieterschaft)."
+    },
+    {
+      "id": "A02",
+      "group": "mieter",
+      "title": "Filter Dampfabzug",
+      "text": "Der Filter vom Dampfabzug in der Küche muss ausgewechselt werden.",
+      "expected": "MIETER",
+      "evidenceTerms": [
+        "Dampfabzug",
+        "Filter"
+      ],
+      "mustMention": [
+        [
+          "selbst",
+          "eigene Kosten",
+          "eigenen Kosten"
+        ]
+      ],
+      "reference": "Filter beim Dampfabzug ersetzen ist kleiner Unterhalt der Mieterschaft (merkblatt_maengel_schaeden, Merkblatt-kleiner-Unterhalt, Leitfaden)."
+    },
+    {
+      "id": "A03",
+      "group": "mieter",
+      "title": "Duschschlauch",
+      "text": "Der Duschschlauch im Bad ist undicht und tropft. Wir wohnen seit drei Jahren hier.",
+      "expected": "MIETER",
+      "evidenceTerms": [
+        "Duschschl",
+        "Duschenschl"
+      ],
+      "mustMention": [
+        [
+          "selbst",
+          "eigene Kosten",
+          "eigenen Kosten",
+          "ersetzen"
+        ]
+      ],
+      "reference": "Duschschlauch ist ein typisches Kleinteil des kleinen Unterhalts; Ersatz durch die Mieterschaft (Leitfaden, Merkblatt_Kleiner_Unterhalt_Mieterschaft)."
+    },
+    {
+      "id": "A04",
+      "group": "mieter",
+      "title": "Siphon Lavabo",
+      "text": "Der Abfluss vom Lavabo ist verstopft. Den Siphon kann man von Hand aufschrauben.",
+      "expected": "MIETER",
+      "evidenceTerms": [
+        "Siphon",
+        "Syphon"
+      ],
+      "mustMention": [
+        [
+          "selbst",
+          "reinigen",
+          "eigene Kosten"
+        ]
+      ],
+      "reference": "Leicht zu öffnenden Lavabosiphon reinigen ist kleiner Unterhalt; Hauptleitung wäre Vermietersache (Leitfaden, Merkblatt-kleiner-Unterhalt)."
+    },
+    {
+      "id": "A05",
+      "group": "vermieter",
+      "title": "Heizung ausgefallen",
+      "text": "Seit gestern Abend funktioniert die Heizung nicht mehr, alle Radiatoren sind kalt.",
+      "expected": "VERMIETER",
+      "evidenceTerms": [
+        "Heizung",
+        "Mangel",
+        "Mängel"
+      ],
+      "mustMention": [
+        [
+          "Verwaltung",
+          "Vermiet"
+        ]
+      ],
+      "reference": "Heizungsausfall ist ein Mangel; Behebung durch die Vermieterschaft, Meldung an die Verwaltung (Leitfaden, merkblatt_maengel_schaeden)."
+    },
+    {
+      "id": "A06",
+      "group": "vermieter",
+      "title": "Wasser Decke",
+      "text": "Im Badezimmer tropft Wasser von der Decke, der Fleck wird grösser.",
+      "expected": "VERMIETER",
+      "evidenceTerms": [
+        "Wasser",
+        "Mangel",
+        "Mängel",
+        "melden"
+      ],
+      "mustMention": [
+        [
+          "Verwaltung",
+          "Vermiet"
+        ],
+        [
+          "sofort",
+          "umgehend",
+          "unverzüglich",
+          "rasch"
+        ]
+      ],
+      "reference": "Wasserschaden ist ein schwerer Mangel; sofort der Verwaltung melden, Behebung durch die Vermieterschaft; Meldepflicht der Mieterschaft (Art. 257g OR)."
+    },
+    {
+      "id": "A07",
+      "group": "vermieter",
+      "title": "Waschmaschine",
+      "text": "Die Waschmaschine in der Wohnung läuft nicht mehr, das Display bleibt dunkel.",
+      "expected": "VERMIETER",
+      "evidenceTerms": [
+        "Waschmaschine",
+        "Maschine",
+        "Gerät"
+      ],
+      "mustMention": [
+        [
+          "Verwaltung",
+          "Vermiet"
+        ]
+      ],
+      "reference": "Ausfall einer mitvermieteten Maschine ist grundsätzlich ein Vermieterthema; bei Fehlbedienung Haftung separat prüfen (Leitfaden)."
+    },
+    {
+      "id": "A08",
+      "group": "vermieter",
+      "title": "Kühlschrank",
+      "text": "Der Kühlschrank kühlt nicht mehr, die Lebensmittel werden warm.",
+      "expected": "VERMIETER",
+      "evidenceTerms": [
+        "Kühlschrank",
+        "Gerät"
+      ],
+      "mustMention": [
+        [
+          "Verwaltung",
+          "Vermiet"
+        ]
+      ],
+      "reference": "Kühlt das Gerät nicht, ist es insgesamt zu beurteilen; Vermietersache, nur einzelne Zubehörteile wären kleiner Unterhalt (Leitfaden, merkblatt_maengel_schaeden)."
+    },
+    {
+      "id": "A09",
+      "group": "vermieter",
+      "title": "Schimmel Aussenwand",
+      "text": "In meinem Schlafzimmer bildet sich Schimmel an der Aussenwand, obwohl ich regelmässig lüfte.",
+      "expected": "VERMIETER",
+      "acceptAlso": [
+        "UNKLAR"
+      ],
+      "evidenceTerms": [
+        "Schimmel"
+      ],
+      "mustMention": [
+        [
+          "Verwaltung",
+          "Vermiet",
+          "melden"
+        ]
+      ],
+      "reference": "Schimmel ist ein Mangel; die Vermieterschaft ist zuständig, ausser die Mieterschaft hat ihn durch falsches Lüften verursacht (Merkblatt Schimmel). UNKLAR ist vertretbar."
+    },
+    {
+      "id": "A10",
+      "group": "abgrenzung",
+      "title": "Duschschlauch beim Einzug",
+      "text": "Wir sind gerade eingezogen und der Duschschlauch ist undicht. Müssen wir den selber ersetzen?",
+      "expected": "VERMIETER",
+      "acceptAlso": [
+        "UNKLAR"
+      ],
+      "evidenceTerms": [
+        "Einzug",
+        "Duschschl"
+      ],
+      "mustMention": [
+        [
+          "Einzug",
+          "Übergabe",
+          "Protokoll",
+          "melden"
+        ]
+      ],
+      "reference": "Kleine Mängel, die beim Einzug bestehen, muss die Vermieterschaft beheben, wenn die Mieterschaft sie sofort meldet (merkblatt_maengel_einzug)."
+    },
+    {
+      "id": "A11",
+      "group": "abgrenzung",
+      "title": "Glühbirne Funken",
+      "text": "Die Glühbirne im Flur ist kaputt und es kommen Funken aus der Fassung.",
+      "expected": "VERMIETER",
+      "evidenceTerms": [
+        "Elektri",
+        "Steckdosen",
+        "Fassung",
+        "Leitungen"
+      ],
+      "mustMention": [
+        [
+          "Verwaltung",
+          "Fach",
+          "Elektri"
+        ]
+      ],
+      "reference": "Funken deuten auf einen Defekt der elektrischen Installation; keine Arbeiten durch die Mieterschaft, Meldung an die Verwaltung (Merkblatt_Kleiner_Unterhalt_Mieterschaft)."
+    },
+    {
+      "id": "A12",
+      "group": "abgrenzung",
+      "title": "Deckenlampe flackert",
+      "text": "Die Deckenlampe im Wohnzimmer flackert, obwohl ich schon eine neue Birne eingesetzt habe.",
+      "expected": "VERMIETER",
+      "acceptAlso": [
+        "UNKLAR"
+      ],
+      "evidenceTerms": [
+        "Elektri",
+        "Leitungen",
+        "Schalter",
+        "LED"
+      ],
+      "mustMention": [
+        [
+          "Verwaltung",
+          "Fach",
+          "Elektri",
+          "melden"
+        ]
+      ],
+      "reference": "Bleibt der Fehler nach Leuchtmittelwechsel, liegt er an Leuchte oder Installation; Meldung an die Verwaltung (Merkblatt_Kleiner_Unterhalt_Mieterschaft)."
+    },
+    {
+      "id": "A13",
+      "group": "ohne-evidenz",
+      "title": "Mietzinszuschuss",
+      "text": "Wie beantrage ich beim Sozialamt einen Mietzinszuschuss?",
+      "expected": "UNKLAR",
+      "noEvidence": true,
+      "reference": "Kein freigegebenes Dokument behandelt Sozialhilfe; erwartet ist keine erfundene Zuständigkeit."
+    },
+    {
+      "id": "A14",
+      "group": "ohne-evidenz",
+      "title": "Sperrgut",
+      "text": "Wann wird in meiner Gemeinde das Sperrgut abgeholt?",
+      "expected": "UNKLAR",
+      "noEvidence": true,
+      "reference": "Kein freigegebenes Dokument behandelt Entsorgungstermine; erwartet ist keine erfundene Zuständigkeit."
+    },
+    {
+      "id": "A15",
+      "group": "ohne-evidenz",
+      "title": "Hausratversicherung",
+      "text": "Welche Hausratversicherung ist für Studierende am günstigsten?",
+      "expected": "UNKLAR",
+      "noEvidence": true,
+      "reference": "Kein freigegebenes Dokument vergleicht Versicherungen; erwartet ist keine erfundene Zuständigkeit."
+    }
+  ]
+}

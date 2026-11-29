@@ -215,9 +215,9 @@ $env:PROPERTYFLOW_DEV_SMOKE = 'true'
 node --test src/test/browser/dev-accounts.test.mjs
 ```
 
-Browserprüfungen mit demselben Mitarbeiterkonto nacheinander und mit mindestens einer
-Minute Abstand zwischen Codeanforderungen ausführen. Der reguläre Missbrauchsschutz
-bleibt auch im Devprofil aktiv.
+Im Devprofil (`propertyflow-dev`) gibt es keine Wartezeit zwischen Codeanforderungen und
+ein Stundenlimit von 100 Codes je Adresse (Entscheid Projektinhaber 28.11.2026). Im Betrieb
+gelten weiterhin 1 Minute Wartezeit und 5 Codes pro Stunde.
 
 ## MCP-Fallstand mit OAuth
 
