@@ -15,7 +15,7 @@ Setup: [dev/README.md](../../dev/README.md) · Tests: [src/test/README.md](../..
 | 4. Retrieval-Evaluation | erledigt, inkl. Antwortqualität (15 Fälle, Testset geprüft) |
 | 5. Dynamische Abfrage, Ausführungsplan, Indizes | erledigt: Fallsuche, Pläne bei 20'000 Fällen, Indexbeurteilung; Entscheid: kein neuer Index |
 | 6. Workflow-State, Outbox, Event Sourcing | erledigt: Camunda-State, Outbox mit Lease und Idempotenz, kein Event Sourcing (begründet), KI-Laufzeit-Entscheid |
-| 7. KI-Entscheidungsspur | 3 Stellen gesammelt, Diffs/Commits nachtragen |
+| 7. KI-Entscheidungsspur | erledigt: 16 Stellen mit Generierung, Prüfung, Ergebnis, Commit und Diff-Beleg |
 
 ## 1. Relationales Datenmodell und Migration
 
@@ -549,20 +549,33 @@ E2E-Lauf mit 1 min 30 s Empfehlungsaufruf ohne Abbruch.
 
 ## 7. KI-Entscheidungsspur
 
-| # | Stelle | Generierung (KI) | Prüfung / Veto | Ergebnis | Beleg |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Testset Retrieval | 37 Testfragen mit erwarteten Dokumenten vorgeschlagen | Projektinhaber prüfte alle Fragen; KI-Zusammenfassungen und Mietrecht nachträglich als relevant ergänzt | übernommen | `queries-v1.json` (Feld `review`) |
-| 2 | Docker-Image für pgvector | `pgvector/pgvector:0.8.0-pg16` gewählt | PostgreSQL-Warnung «collation version mismatch» geprüft: glibc 2.36 statt 2.41 | korrigiert auf `0.8.1-pg16-trixie`, `REINDEX` | ADR-007, Compose-Dateien |
-| 3 | Timeout lokaler Modelle | 180 s gesetzt, nach Startfehler auf 60 s zurückgenommen; danach Vorschlag «Limit nur lokal lockern» | Projektinhaber verwarf die Grenze grundsätzlich: Bearbeitung ist asynchron (Camunda), lange Laufzeit kein Problem | Obergrenze 10 min, Job-Timeout, Worker-Threads und Leases angepasst | Abschnitt 6, `dev/start.ps1`, Bounded-Modelle |
-| 4 | Chunking-Heuristik | Überschrift = kurze Zeile | Trockenlauf zeigte umbrochene Fliesstextzeilen als Überschriften | korrigiert (Satzende davor, Nomen am Schluss) | `KnowledgeChunker`, `spike.py` |
-| 5 | Integrationsentscheid | Empfehlung «übernehmen, Aktivierung nach Antwortqualität» | Projektinhaber bestätigte | übernommen | Spike-Bericht, ADR-007 |
-| 10 | Glossar | Idee vom **Projektinhaber**; KI ergänzte Abgrenzung Leuchte/Leuchtmittel und Umsetzung (angehängter Begriff) | Messung: angehängter Begriff wirkt nicht, Zusammenführung nach Abstand verdeckt Treffer | eigene Fachbegriff-Anfrage + Rangfusion, Beleg@5 1.000 | `glossar.json`, `KnowledgeGlossary`, `VectorKnowledgeSearch` |
-| 8 | Umformulierungs-Prompt | Prompt v1 mit Beispielen «Glühbirne → Leuchtmittel», «Abzugshaube → Dampfabzug» | Selbstprüfung vor der Messung: Beispiele stammen aus dem Testset (Q31, Q33), Messung wäre geschönt | ersetzt durch v2 mit testfremden Beispielen | `dev/retrieval/spike.py`, `QueryRewriter` |
-| 9 | Messort Retrieval | Spike-Messung (pypdf) als Beleg für das Backend verwendet | Dev-Lauf widersprach dem Spike; Ursache PDFBox vs. pypdf | Messung an der Java-Pipeline eingeführt | `KnowledgeRetrievalLiveTest` |
-| 7 | Abschlussregel Leuchtmittel | Regel `KU-LEUCHTMITTEL` aus Vorgabe des Projektinhabers formuliert (Voraussetzungen, Ausnahmen) | Projektinhaber prüfte Regel, Glossar und Testfragen Q38–Q40 (28.11.2026) | übernommen (nur Dev) | `dev/closure-rules/` |
-| 6 | Vertrag Gesprächsanalyse | Prompt präzisiert (leere Fragenliste → `questions: []`) | Messung gegen lokales Modell: weiterhin 4 von 6 Läufen ungültig | ersetzt durch JSON-Schema (Structured Output), 12 von 12 gültig | `AnalysisResponseSchema`, `ConversationConfiguration` |
+Generiert hat jeweils die KI (Claude); geprüft hat der Projektinhaber oder eine Messung bzw. ein Test.
+Die Stellen 1–10 und 12 kamen gesammelt mit [PR #60](https://github.com/permarco/propertyflow/pull/60)
+auf `main` (Squash-Commit [`728f818`](https://github.com/permarco/propertyflow/commit/728f818)); die Spalte
+«Beleg im Diff» nennt die Zeile, an der Korrektur oder Entscheid im Commit sichtbar ist. Spätere Stellen haben
+eigene Commits.
 
-**Offen:** je Stelle Commit-Referenz bzw. Diff nachtragen, sobald committet.
+| # | Stelle | Generierung (KI) | Prüfung / Veto | Ergebnis | Commit | Beleg im Diff |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Testset Retrieval | 37 Testfragen mit erwarteten Dokumenten vorgeschlagen | Projektinhaber prüfte alle Fragen; KI-Zusammenfassungen und Mietrecht als relevant ergänzt | übernommen | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `queries-v1.json`: jede Frage `"review": "übernommen"` |
+| 2 | Docker-Image für pgvector | `pgvector/pgvector:0.8.0-pg16` gewählt | PostgreSQL meldete «collation version mismatch» (glibc 2.36 statt 2.41) | korrigiert vor dem Commit, `REINDEX` | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `compose.backend.yaml`: `- image: postgres:16` / `+ image: pgvector/pgvector:0.8.1-pg16-trixie`; Begründung ADR-007 |
+| 3 | Timeout lokaler Modelle | 180 s, nach Startfehler 60 s; dann Vorschlag «Limit nur lokal lockern» | Projektinhaber verwarf die Grenze: Bearbeitung ist asynchron (Camunda) | Obergrenze 10 min, Job-Timeout, Threads, Leases | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `BoundedAnalysisModel`: `- …compareTo(Duration.ofMinutes(1))` / `+ MAX_TIMEOUT = Duration.ofMinutes(10)`; `ATTEMPT_LEASE` 4 → 35 min; `+ camunda.client.worker.defaults.timeout=PT15M` |
+| 4 | Chunking-Heuristik | Überschrift = kurze Zeile | Trockenlauf zeigte umbrochene Fliesstextzeilen als Überschriften | korrigiert | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `KnowledgeChunker.isHeading`: «wenn davor ein Satz endet … und auf ein Nomen oder eine Frage endet» |
+| 5 | Integrationsentscheid | Empfehlung «übernehmen, Aktivierung nach Antwortqualität» | Projektinhaber bestätigte | übernommen | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `ADR-007`, `retrieval-spike.md` (Abschnitt Integrationsentscheid) |
+| 6 | Vertrag Gesprächsanalyse | Prompt präzisiert (leere Fragenliste → `questions: []`) | Messung: weiterhin 4 von 6 Läufen ungültig | ersetzt durch JSON-Schema, 12/12 gültig | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `ConversationAnalyzer`: `- "conversation-analysis-v1"` / `+ "…-v2"`; neu `AnalysisResponseSchema` |
+| 7 | Abschlussregel Leuchtmittel | Regel `KU-LEUCHTMITTEL` aus Vorgabe des Projektinhabers formuliert | Projektinhaber prüfte Regel, Glossar, Testfragen | übernommen (nur Dev) | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `dev/closure-rules/kleiner-unterhalt-leuchtmittel.json`, Feld `note` |
+| 8 | Umformulierungs-Prompt | v1 mit Beispielen «Glühbirne → Leuchtmittel», «Abzugshaube → Dampfabzug» | Selbstprüfung vor der Messung: Beispiele aus dem Testset (Q31, Q33) | ersetzt durch v2 | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | `spike.py` Z. 41: «v1 enthielt Beispiele aus dem Testset … hätte die Messung geschönt»; `QueryRewriter.PROMPT_VERSION = "query-rewrite-v2"` |
+| 9 | Messort Retrieval | Spike-Messung (pypdf) als Beleg für das Backend verwendet | Dev-Lauf widersprach; Ursache PDFBox vs. pypdf | Messung an der Java-Pipeline | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | neu `KnowledgeRetrievalLiveTest` (+176 Zeilen), `queries-v2.json` |
+| 10 | Glossar | Idee vom **Projektinhaber**; KI ergänzte Abgrenzung Leuchte/Leuchtmittel und Umsetzung | Messung: angehängter Begriff wirkungslos, Abstandsfusion verdeckt Treffer | eigene Anfrage + Rangfusion, Beleg@5 1.000 | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | neu `glossar.json`, `KnowledgeGlossary`; `VectorKnowledgeSearch.fuse` |
+| 11 | Dringlichkeitsliste | Liste Mindest-/Höchstdringlichkeit; Verneinung nicht berücksichtigt | E2E-Testserie T7: «keine Funken» ergab HIGH | Verneinungsprüfung ergänzt, Prompt v3 | [`5b464d5`](https://github.com/permarco/propertyflow/commit/5b464d5) ([PR #61](https://github.com/permarco/propertyflow/pull/61)) | `UrgencyBounds.negated`; `ConversationAnalyzer`: `- "…-v2"` / `+ "conversation-analysis-v3"` |
+| 12 | Rückfrage nach bekanntem Raum | Empfehlung schlug RQ-002 «In welchem Raum?» vor, obwohl «im Gang» genannt | Projektinhaber im Testfall | feste Prüfung `KnownFacts` + Prompt-Regel | [`728f818`](https://github.com/permarco/propertyflow/commit/728f818) | neu `KnownFacts`, `raeume.json`; Prompt «genannter Raum … schliesst RQ-002 aus» |
+| 13 | Indexentscheid | Empfehlung «kein neuer Index» nach Messung bei 20'000 Fällen | Projektinhaber bestätigte | kein V14 | [`449a2f5`](https://github.com/permarco/propertyflow/commit/449a2f5) | `staff-search-explain.sql`; Abschnitt 5 «Entscheid … bestätigt» |
+| 14 | Bewertung Antwortqualität | automatische Bewertung: Gestütztheit 12/12 | manuelle Prüfung jeder Antwort: drei unbelegte Zusatzbehauptungen | korrigiert auf 9/12 (Kernaussage 12/12) | [`47171de`](https://github.com/permarco/propertyflow/commit/47171de) | Abschnitt «Antwortqualität»: Spalte «nach manueller Prüfung» |
+| 15 | ER-Sicht | «46 Tabellen verweisen auf `pf_case`» | Prüfung gegen `information_schema` | korrigiert auf 41 | [`0aaefd9`](https://github.com/permarco/propertyflow/commit/0aaefd9) | `er-modell.md`: «41 Tabellen verweisen per Fremdschlüssel» |
+| 16 | Überführung auf JPA | Analyse der 28 JDBC-Stores mit Risikoeinstufung | Projektinhaber wünschte zunächst JPA, entschied nach der Liste dagegen | Mix bleibt | [`53f7a50`](https://github.com/permarco/propertyflow/commit/53f7a50) | Abschnitt 2 «Entscheid Projektinhaber: Der Mix bleibt unverändert» |
+
+Die Commits `47171de`, `449a2f5`, `0aaefd9` und `53f7a50` liegen auf dem gepushten Branch `claude_2`
+(noch nicht auf `main` gemergt); ihre Links funktionieren auf GitHub bereits.
 
 ## Abgabe
 
