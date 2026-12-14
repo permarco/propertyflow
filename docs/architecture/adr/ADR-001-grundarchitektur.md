@@ -303,7 +303,7 @@ flowchart LR
     subgraph PF["PropertyFlow · eine Spring-Boot-Anwendung"]
         TRIAGE["Triage<br/>Dringlichkeit bewerten"]
         FORMULIERUNG["Fallbearbeitung<br/>Nachricht formulieren"]
-        TRIAGE_ADAPTER["Triage-Modelladapter<br/>SpringAiAnalysisModel"]
+        TRIAGE_ADAPTER["Triage-Modelladapter<br/>Spring AI · strukturierte Ausgabe"]
         TEXT_ADAPTER["Modelladapter für<br/>Formulierung · geplant"]
 
         TRIAGE -->|"AnalysisModel"| TRIAGE_ADAPTER

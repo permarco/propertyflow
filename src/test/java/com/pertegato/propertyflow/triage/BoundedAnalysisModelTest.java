@@ -1,21 +1,20 @@
 package com.pertegato.propertyflow.triage;
 
 import com.pertegato.propertyflow.triage.ai.BoundedAnalysisModel;
-import com.pertegato.propertyflow.triage.service.AnalyzeTool;
 import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoundedAnalysisModelTest {
 
     @Test
-    void timeoutBecomesTypedFailureAndCancelsProviderWithoutLeakingItsMessage() throws Exception {
+    void timeoutBecomesFixedErrorAndCancelsProviderWithoutLeakingItsMessage() throws Exception {
         CountDownLatch interrupted = new CountDownLatch(1);
         try (BoundedAnalysisModel model = new BoundedAnalysisModel(text -> {
             try {
@@ -27,8 +26,9 @@ class BoundedAnalysisModelTest {
                 throw new IllegalStateException("secret provider detail");
             }
         }, Duration.ofMillis(100))) {
-            AnalyzeTool.Response response = assertTimeout(Duration.ofSeconds(2), () -> new AnalyzeTool(model).analyze(new AnalyzeTool.Request("Kalt")));
-            assertEquals(AnalyzeTool.ErrorCode.MODEL_UNAVAILABLE, assertInstanceOf(AnalyzeTool.Failure.class, response).code());
+            IllegalStateException error = assertTimeout(Duration.ofSeconds(2),
+                    () -> assertThrows(IllegalStateException.class, () -> model.analyze("Kalt")));
+            assertEquals("MODEL_UNAVAILABLE", error.getMessage());
             assertTrue(interrupted.await(1, TimeUnit.SECONDS));
         }
     }

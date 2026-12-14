@@ -242,9 +242,9 @@ Geschäftsregeln (`BR`) und Akzeptanzkriterien (`AK`) beginnen mit der Nummer ih
 
 ## KI-gestützte Entwicklung
 
-Der [KI-Service-Baustein](docs/ai-usage/ki-service-vertrag.md) kapselt einen
-Spring-AI-Aufruf als internes Analyse-Tool mit Eingabevalidierung, typisierten
-Erfolgs-/Fehlerantworten und einem opt-in Live-Test gegen lokales Ollama.
+Der [ursprüngliche KI-Service-Baustein](docs/ai-usage/ki-service-vertrag.md) dokumentiert den ersten,
+inzwischen entfernten Triage-Prototyp mit Eingabevalidierung, typisierten
+Erfolgs-/Fehlerantworten und einem Live-Test gegen lokales Ollama.
 
 Für die Entwicklung werden GitHub Copilot, OpenAI Codex und Claude Code
 eingesetzt. Die [Diff-Reviews](docs/ai-usage/README.md) dokumentieren, welche

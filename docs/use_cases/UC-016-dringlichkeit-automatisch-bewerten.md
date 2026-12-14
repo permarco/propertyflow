@@ -7,7 +7,7 @@
 **Primary Actor:** Camunda-Fallprozess  
 **Supporting Actor:** PropertyFlow-Worker und Modellanbieter  
 **Goal:** Nach der Fallannahme oder einer neuen Mieternachricht eine nachvollziehbare Systembewertung der Dringlichkeit erhalten.  
-**Status:** Der Triage-Java-Vertrag und der Modelladapter sind als isolierter Prototyp vorhanden. Die Anbindung an den Fallprozess und die dauerhafte Übernahme der Ergebnisse sind geplant. [Triage-Vertrag](../ai-usage/ki-service-vertrag.md)
+**Status:** Umgesetzt. Die Bewertung läuft im Camunda-Fallprozess über `ConversationEvaluationService` und `ConversationAnalyzer`; die Ergebnisse werden fallbezogen gespeichert. Ohne verfügbare KI geht der Fall in die Mitarbeiterprüfung. Siehe [Umsetzungsstand](umsetzungsstand-2026-11-16.md). Der ursprüngliche [Triage-Prototyp](../ai-usage/ki-service-vertrag.md) wurde am 14.12.2026 entfernt.
 
 ## Use-Case-Diagramm
 

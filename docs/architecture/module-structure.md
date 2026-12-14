@@ -352,15 +352,15 @@ bereits erfolgen, während der Camunda-Start noch aussteht.
 
 ### Erstbewertung · Job Worker und Triage
 
-**Entwurf für die Integration.** Der Java-Vertrag der Triage ist als Prototyp
-vorhanden. Der Job Worker und die Übernahme der Bewertung in den Fall sind
-geplant. [Triage-Vertrag](../ai-usage/ki-service-vertrag.md#aufruf-und-vertrag) ·
+**Umgesetzt (Stand 14.12.2026).** Der Job Worker `AutomaticEvaluationWorkers` ruft
+`ConversationEvaluationService` auf; dieser lässt das Gespräch von `ConversationAnalyzer` über den Port
+`AnalysisModel` auswerten. [Historischer Triage-Prototyp](../ai-usage/ki-service-vertrag.md) ·
 [Asynchrone Erstbewertung](schnittstellenentwurf-block-3.md#4-architekturentscheid-für-artefakt-5)
 
 | Aufruf | Kommunikation | Eingabe und Ergebnis |
 | --- | --- | --- |
 | Fallannahme → Camunda über `SS-003` | Asynchron zur Einreichung | Der Starter übergibt den bei der [Fallanlage](#fallanlage--intake-und-case-processing) gespeicherten Startauftrag im Hintergrund mit der Case-ID an Camunda. |
-| Job Worker → Triage | Synchroner Java-Aufruf in PropertyFlow | Der Worker erhält die Case-ID aus dem Job, bezieht den für die Bewertung nötigen Anliegenstext über den zuständigen Anwendungsdienst und ruft `AnalyzeTool.analyze(Request)` auf. Der [Triage-Vertrag](../ai-usage/ki-service-vertrag.md#aufruf-und-vertrag) unterstützt die volle Beschreibungslänge gemäss [FALL-02](../specifications/fallverwaltung.md#fall-02-erfolgreiche-annahme). Triage liefert eine validierte Dringlichkeitsstufe oder einen typisierten Fehler. |
+| Job Worker → Triage | Synchroner Java-Aufruf in PropertyFlow | Der Worker erhält die Case-ID aus dem Job, bezieht den für die Bewertung nötigen Anliegenstext über den zuständigen Anwendungsdienst und lässt ihn über `ConversationEvaluationService` von `ConversationAnalyzer` auswerten. Das Ergebnis ist eine schemageprüfte Auswertung mit Dringlichkeit oder ein Fehlercode, der zur Mitarbeiterprüfung führt. |
 | Triage → `AnalysisModel` | Synchroner Java-Aufruf im Modul `triage` | Der Port erhält den minimierten Anliegenstext. Sein Adapter ruft den Modellanbieter über `SS-005` auf und liefert die Modellausgabe zur Validierung an Triage zurück. |
 
 Der synchrone Modellaufruf belegt während der Wartezeit einen Worker-Platz.

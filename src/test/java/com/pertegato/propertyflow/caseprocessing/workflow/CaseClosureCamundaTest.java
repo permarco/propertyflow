@@ -19,7 +19,7 @@ import com.pertegato.propertyflow.caseprocessing.service.CaseClosureService.Clos
 import com.pertegato.propertyflow.caseprocessing.service.CaseWorkflowService;
 import com.pertegato.propertyflow.caseprocessing.service.StaffDecisionService;
 import com.pertegato.propertyflow.caseprocessing.service.StaffReviewService;
-import com.pertegato.propertyflow.triage.service.AnalyzeTool.AnalysisModel;
+import com.pertegato.propertyflow.triage.service.AnalysisModel;
 import io.camunda.client.CamundaClient;
 import io.camunda.client.api.response.ActivatedJob;
 import io.camunda.client.api.search.enums.UserTaskState;
