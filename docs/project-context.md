@@ -93,7 +93,11 @@ eindeutig festgelegt sind.
 - Architekturentscheidungen werden über ADRs dokumentiert.
 - Datenbankschemaänderungen werden mit Flyway versioniert.
 - Bereits angewendete Flyway-Migrationen werden nicht nachträglich verändert.
-- Backend-Initialskripte sind nach Modulen aufgeteilt. Nach dem freigegebenen Hard Reset ohne Sicherung ist die Legacy-Kette entfernt; additive Updates V6–V12 sind vorhanden. Neue Migrationen erhalten die nächste freie Versionsnummer; massgeblich ist das versionierte Migrationsverzeichnis. Siehe [Datenbankmigrationen](architecture/datenbankmigrationen.md).
+- Das [Initialschema](../src/main/resources/db/backend-migration/README.md) ist auf fünf Module verteilt.
+  Alle Module verwenden eine gemeinsame Versionsfolge.
+  Die [nächste freie Version](architecture/datenbankmigrationen.md#weitere-schemaänderungen)
+  ergibt sich aus den SQL-Dateien im [Migrationsverzeichnis](../src/main/resources/db/backend-migration/updates/).
+  Die frühere Migrationskette wurde beim freigegebenen Hard Reset entfernt.
 - Kleine, fokussierte Änderungen und automatisierte Tests werden bevorzugt.
 
 ## 3. Kontext und Systemgrenzen
