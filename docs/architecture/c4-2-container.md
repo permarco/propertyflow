@@ -17,7 +17,7 @@ flowchart TB
     WEB["Browser<br/>Webzugang"]
     CHAT["LLM-Chat<br/>mit MCP-Client"]
 
-    subgraph PF["Systemgrenze · PropertyFlow"]
+    subgraph PF["PropertyFlow"]
         APP["Anwendung<br/>Spring Boot und Thymeleaf<br/>Anfragen und Fallbearbeitung"]
         DB[("Fachdatenbank<br/>PostgreSQL<br/>Fälle, Konten und Folgeaufträge")]
 

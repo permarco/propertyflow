@@ -11,8 +11,8 @@ flowchart TB
     WEB["Browser"]
     CHAT["LLM-Chat<br/>mit MCP-Client"]
 
-    subgraph PF["Systemgrenze · PropertyFlow"]
-        subgraph APP["PropertyFlow-Anwendung · Spring Boot"]
+    subgraph PF["PropertyFlow"]
+        subgraph APP["Spring Boot"]
             MVC["Web-Adapter<br/>Spring MVC und Thymeleaf"]
             MCP["MCP-Adapter"]
 
