@@ -387,6 +387,23 @@ dann im Mitarbeiterdetail die Empfehlung mit Zuständigkeit und zitierten Quelle
 Seit V13 verwendet die PropertyFlow-PostgreSQL das Image `pgvector/pgvector:0.8.1-pg16-trixie`.
 Das bestehende Datenverzeichnis bleibt gültig, weil die Hauptversion 16 gleich bleibt.
 
+### KI-Aufrufe nachvollziehen
+
+```powershell
+pwsh -File dev/start.ps1 -LocalAi -LogAi
+```
+
+`-LogAi` schreibt für jeden Modellaufruf den gesendeten Prompt (Systemanweisung und Fallkontext)
+und die rohe Modellantwort in `.propertyflow-local/application.log`. Grundlage sind die
+Spring-AI-Observations `spring.ai.chat.observations.log-prompt` und `log-completion`. Mitlesen:
+
+```powershell
+Get-Content .propertyflow-local/application.log -Wait | Select-String 'Prompt Content|Completion'
+```
+
+Das Log enthält Mietertexte im Klartext. Der Schalter ist nur für die lokale Entwicklung mit
+synthetischen Fällen gedacht und wird im Betrieb nicht gesetzt.
+
 ## Isolierte CI-Prüfung
 
 Die manuelle Demo läuft im integrierten Backend mit PostgreSQL, Camunda und Mailpit.

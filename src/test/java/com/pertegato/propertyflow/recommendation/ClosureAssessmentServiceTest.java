@@ -186,6 +186,52 @@ class ClosureAssessmentServiceTest {
         assertFalse(rules.assess(messages("TENANT")).proposed());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"Mein Küchenwecker ist defekt. Ob er fest eingebaut ist, weiss ich nicht.",
+            "Ich weiß nicht, wem er gehört.", "Vielleicht ist der Wecker privat.", "Ob ein Schaden besteht, ist unklar."})
+    void uncertainEvidenceTurnsARuleProposalIntoReviewWithoutTechnicalFailure(String text) {
+        Rule rule = new Rule("SYNTHETIC-ONLY", "1", "Fiktiver Testgegenstand", Map.of("object", "Testgegenstand bestätigt"),
+                Map.of("damage", "Keine weitere Beschädigung"));
+        List<String> criteria = List.of("SCOPE", "WHOLE_CASE_COVERED", "NO_CONTRADICTION", "PREREQUISITE:object", "EXCLUSION_ABSENT:damage");
+        Result result = service(output("TENANT_RESPONSIBILITY", criteria, rule.id(), rule.version(), text), List.of(rule))
+                .assess(List.of(new Message(MESSAGE, "TENANT", text, 0)));
+        assertEquals(Outcome.REVIEW, result.outcome());
+        assertEquals(null, result.failure());
+        assertFalse(result.proposed());
+        assertTrue(result.proofs().isEmpty());
+        assertTrue(result.explanation().startsWith("Automatische Belegprüfung: Ein Beleg drückt Unwissen"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Es geht wieder.", "Jetzt geht es wieder!", "Das funktioniert inzwischen wieder.", "Sie läuft."})
+    void resolutionWithoutNamedProblemTurnsIntoReview(String text) {
+        Result result = service(output("RESOLVED", CRITERIA, null, null, text), List.of())
+                .assess(List.of(new Message(MESSAGE, "TENANT", text, 0)));
+        assertEquals(Outcome.REVIEW, result.outcome());
+        assertEquals(null, result.failure());
+        assertTrue(result.explanation().startsWith("Automatische Belegprüfung: Die Behebung ist keinem bestimmten Problem"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen. Alles erledigt.",
+            "Die Heizung geht wieder. Ich brauche keine Hilfe mehr.", "Alles erledigt."})
+    void namedOrWholeCaseConfirmationStaysAProposal(String text) {
+        Result result = service(output("RESOLVED", CRITERIA, null, null, text), List.of())
+                .assess(List.of(new Message(MESSAGE, "TENANT", text, 0)));
+        assertTrue(result.proposed(), text);
+    }
+
+    @Test
+    void oneNamedResolutionNextToAnUnspecificOneIsNotTreatedAsUnspecific() {
+        UUID second = UUID.randomUUID();
+        List<Message> history = List.of(new Message(MESSAGE, "TENANT", "Die Klingel funktioniert wieder.", 0),
+                new Message(second, "TENANT", "Es geht wieder.", 1));
+        List<Map<String, String>> proofs = new ArrayList<>();
+        proofs.add(Map.of("criterion", "PROBLEM_RESOLVED", "messageId", MESSAGE.toString(), "quote", "Die Klingel funktioniert wieder."));
+        CRITERIA.forEach(criterion -> proofs.add(Map.of("criterion", criterion, "messageId", second.toString(), "quote", "Es geht wieder.")));
+        assertTrue(service(output(proofs), List.of()).assess(history).proposed());
+    }
+
     private ClosureAssessmentService service(String output, List<Rule> rules) {
         return new ClosureAssessmentService(input -> output, "test", () -> rules);
     }
@@ -200,8 +246,12 @@ class ClosureAssessmentServiceTest {
     }
 
     private String output(String outcome, List<String> criteria, String rule, String version) {
+        return output(outcome, criteria, rule, version, TEXT);
+    }
+
+    private String output(String outcome, List<String> criteria, String rule, String version, String quote) {
         return JsonMapper.builder().build().writeValueAsString(new Output(outcome, rule, version,
-                criteria.stream().map(criterion -> Map.of("criterion", criterion, "messageId", MESSAGE.toString(), "quote", TEXT)).toList(),
+                criteria.stream().map(criterion -> Map.of("criterion", criterion, "messageId", MESSAGE.toString(), "quote", quote)).toList(),
                 "Testvorschlag, keine semantische Modellevaluation.", ClosureAssessmentService.PROMPT_VERSION));
     }
 
