@@ -139,6 +139,23 @@ Nach Speicherung ist die Annahme unabhängig von Camunda-/Modell-/Mail-Erreichba
 
 **HTTP-Randfall – zwischen Chat A und Chat B am 14.11.2026 abgestimmt:** Der aktuelle Vertrag verspricht dieselbe Weiterleitung nur bei weiterhin gültigem Link. Für widerrufenen/ersetzten ursprünglichen Link oder nicht mehr zulässigen Zugriff dieses Retry-Kontexts definieren wir `REPLAY_ACCESS_UNAVAILABLE`: kein neuer Fall, kein Ersatzlink und keine Herausgabe eines neuen Geheimnisses. Festgelegte HTTP-Abbildung: 409 mit neutralem Hinweis „Die Einreichung wurde bereits angenommen; der bisherige Zugang ist nicht mehr verfügbar.“ Chat A ergänzt diesen zusätzlichen 409-Grund koordiniert in OpenAPI, bevor dieser Randfall als abgenommen gilt. Dies ist eine neue Konkretisierung, nicht bereits nachgewiesenes Demo-Verhalten. Keine Umgehung des Widerrufs durch Zugriff auf die verschlüsselte Versandkopie.
 
+Wenn die Bestätigung ausbleibt, kann der Client dieselbe Anfrage erneut
+senden. Der Schlüssel verbindet `operationId` mit dem serverseitig
+ermittelten Konto- oder Gastkontext. Wurde der ursprüngliche Link
+inzwischen ersetzt, erhält der Client bei der Wiederholung keinen Ersatzlink.
+
+```mermaid
+flowchart TB
+    SCHLUESSEL{"Schlüssel bereits<br/>gespeichert?"}
+    SCHLUESSEL -->|Nein| NEU["Fall und Folgeaufträge<br/>gemeinsam speichern"]
+    NEU -->|Commit bestätigt| ERFOLG["CaseAccepted<br/>Case-ID und Token für<br/>die Weiterleitung"]
+    SCHLUESSEL -->|Ja| GLEICH{"Inhalt identisch?"}
+    GLEICH -->|Nein| KONFLIKT["409<br/>IDEMPOTENCY_CONFLICT"]
+    GLEICH -->|Ja| LINK{"Ursprünglicher Zugang<br/>weiter zulässig?"}
+    LINK -->|Ja| ERFOLG
+    LINK -->|Nein| SPERRE["409<br/>REPLAY_ACCESS_UNAVAILABLE"]
+```
+
 ## 5. Leseergebnisse
 
 Getrennte Projektionen verhindern, dass der Controller interne Felder nachträglich aus einer umfassenden Entity entfernen muss.

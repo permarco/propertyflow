@@ -175,6 +175,21 @@ Veröffentlichte externe Nachrichten und gespeicherte interne Memos sind für Mi
 
 Wirksame Dringlichkeitsänderungen bleiben mit altem/neuem Wert, Zeitpunkt und Quelle nachvollziehbar. Der Mieter sieht die freigegebene Historie mit «System» oder «Immobilienverwaltung» in UI1. Interne Mitarbeiteridentitäten, Prüfgründe und Freigaben werden dadurch nicht mieteröffentlich.
 
+Die Auswahl «Intern» bestimmt, welche Aktion das Eingabefeld anbietet.
+Die folgenden Wege setzen eine erfolgreiche serverseitige Prüfung und
+Speicherung voraus.
+
+```mermaid
+flowchart TB
+    WAHL["Gemeinsames Textfeld"] -->|Intern eingeschaltet| MEMO["Memo speichern"]
+    WAHL -->|Intern ausgeschaltet| SENDEN["Nachricht senden"]
+    MEMO --> INTERN["Nur intern sichtbar<br/>Keine E-Mail"]
+    SENDEN -->|Antwort erforderlich| FRAGE["Rückfrage<br/>Antwortbedarf setzen"]
+    SENDEN -->|Keine Antwort erforderlich| INFO["Information<br/>Bisherige Fragen<br/>bleiben offen"]
+    FRAGE --> EXTERN["Im Fall veröffentlichen<br/>und E-Mail beauftragen"]
+    INFO --> EXTERN
+```
+
 ### Leere Eingabe
 
 **Bestätigt am 10.10.2026:** Bei leerem oder ausschliesslich aus Leerzeichen bestehendem Text sind «Nachricht senden», «Memo speichern» und «Mit KI formulieren» deaktiviert. Die Prüfung wird auch serverseitig durchgesetzt: Eine leere Eingabe erzeugt weder eine Nachricht noch ein Memo und startet keinen KI-Formulierungsversuch. Die weiteren bestätigten Voraussetzungen für die jeweilige Aktion gelten weiterhin.

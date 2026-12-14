@@ -25,6 +25,46 @@ nach [FALL-10](../../specifications/fallverwaltung.md#fall-10-automatisierung-un
 Die [Spezifikation der MCP-Werkzeuge](../../specifications/mcp-werkzeuge.md)
 definiert Aktionen, Verträge, Ablauf und Prüffälle für Mieter und Bewirtschaftung.
 
+### Ablauf der Bestätigung
+
+Das Diagramm zeigt die beschlossene Bestätigung auf der PropertyFlow-Seite.
+Die Bindung gilt für die gespeicherte Aktion und ihre Daten; eine Änderung
+benötigt einen neuen Bestätigungsvorgang.
+
+```mermaid
+sequenceDiagram
+    actor U as Angemeldete Person
+    participant C as MCP-Client
+    participant P as PropertyFlow
+    participant F as Fachdienst
+
+    C->>P: Schreibaktion mit Ziel<br/>und Daten vorbereiten
+    P->>P: Konto, Delegation,<br/>Rechte und Eingaben prüfen
+    P->>P: Befristeten Bestätigungsvorgang<br/>speichern
+    P-->>C: Bestätigung anfordern<br/>(Elicitation mit URL)
+    C-->>U: Bestätigungsseite anbieten
+    U->>P: Seite öffnen
+    P-->>U: Gebundene Aktion, Daten<br/>und Folgen anzeigen
+    Note over U,P: Öffnen führt die Aktion nicht aus
+    U->>P: Aktion ausdrücklich bestätigen
+    P->>P: CSRF, Identität, Delegation, Rechte<br/>und aktuellen Fachzustand erneut prüfen
+    alt Bestätigung und Voraussetzungen gültig
+        P->>F: Gebundenen Fachbefehl<br/>mit Wiederholungsschutz ausführen
+        F-->>P: Ergebnis des Fachbefehls
+        P-->>U: Ergebnis anzeigen
+    else Vorgang oder Voraussetzungen ungültig
+        P-->>U: Aktion ohne neue fachliche Wirkung ablehnen
+    end
+    P->>P: Aktion und Ergebnis ohne<br/>vertrauliche Inhalte auditieren
+    C->>P: Ergebnis des Vorgangs abrufen
+    P-->>C: Belegten Ausgang zurückgeben
+```
+
+Ohne ausdrückliche Bestätigung erfolgt keine Ausführung. Ein erneuter Aufruf
+desselben Vorgangs darf keine zusätzliche fachliche Wirkung erzeugen.
+Die MCP-Bestätigung ersetzt keine vorgeschriebene Mitarbeiterentscheidung
+für kritische Aktionen.
+
 ## Alternativen und Konsequenzen
 
 Ein Formular im Chat wäre mit Form-Mode-Elicitation möglich. PropertyFlow

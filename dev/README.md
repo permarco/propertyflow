@@ -52,6 +52,28 @@ Ist Port 8081 durch einen anderen Start belegt, diesen gezielt beenden. Für ge�
 Java-Code den eigenen Backendprozess stoppen und ohne `-SkipBuild` neu starten.
 Logs: `.propertyflow-local/application.log` und `application-error.log`.
 
+## Lokale Dienste und Datenbanken
+
+Im Browser sind drei Oberflächen erreichbar. Die Pfeile zeigen, über
+welche Verbindungen die lokalen Dienste zusammenarbeiten.
+
+```mermaid
+flowchart TB
+    WEB["Browser"] -->|8080| C["Camunda 8<br/>Operate und Tasklist"]
+    WEB -->|8081| PF["PropertyFlow"]
+    WEB -->|8025| MAIL["Mailpit"]
+    PF -->|Client und Worker| C
+    PF -->|JDBC · 5433| DATA[("PostgreSQL<br/>Fälle und Konten")]
+    PF -->|SMTP · 1025| MAIL
+    C --> INDEX[("Eigene PostgreSQL-DB<br/>Suche und Web-Apps")]
+    C --> ENGINE[("Camunda-Volumes<br/>Prozesszustand")]
+
+    classDef primary fill:#164e73,stroke:#60a5fa,color:#ffffff
+    classDef secondary fill:#334155,stroke:#94a3b8,color:#ffffff
+    class PF,DATA primary
+    class C,MAIL,INDEX,ENGINE,WEB secondary
+```
+
 ## Prozessstand im Camunda-Web-Interface
 
 1. Im Mitarbeiterbereich einen Fall öffnen.

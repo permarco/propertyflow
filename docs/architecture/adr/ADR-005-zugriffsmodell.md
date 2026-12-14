@@ -51,6 +51,40 @@ Web und MCP rufen dieselben fachlichen Anwendungsdienste auf. Bei jedem MCP-Aufr
 
 Das Audit erfasst bei Schreibversuchen den Benutzer, den Kanal und bei MCP den Client, die Aktion, die Fallreferenz, den Zeitpunkt und das Ergebnis. Persönliche Fall-Links, Anmeldecodes und Zugriffsgeheimnisse gelangen weder ins Audit noch in Modellkontexte oder Camunda-Variablen.
 
+### Zugangswege zu bestehenden Fällen
+
+Das Diagramm fasst den Entscheidungsentwurf zusammen. Es zeigt die Prüfung
+des Fallzugriffs; die vollständigen Rechte stehen in der obigen Matrix.
+
+```mermaid
+flowchart TB
+    LINK["Persönlicher Fall-Link im Browser"]
+    WEB["Angemeldetes Konto im Web"]
+    MCP["MCP-Client im Auftrag eines Kontos"]
+
+    TOKEN["Token und Fallzuordnung<br/>bei jeder Anfrage prüfen"]
+    DELEGATION["OAuth-Zugriff und<br/>delegierte Aktion prüfen"]
+    ACCOUNT["Aktuelles Konto und Rolle prüfen"]
+    OWN["Verifizierte Konto-Adresse stimmt mit<br/>aktueller Fall-Kontaktadresse überein"]
+    TENANT["Mieterzugriff<br/>freigegebene Falldaten und externe Nachrichten"]
+    STAFF["Mitarbeiterzugriff<br/>freigegebene Fälle und interne Informationen"]
+
+    LINK --> TOKEN
+    TOKEN -->|"Genau ein zugeordneter Fall"| TENANT
+    WEB --> ACCOUNT
+    MCP --> DELEGATION
+    DELEGATION --> ACCOUNT
+    ACCOUNT -->|"Mieter"| OWN
+    OWN -->|"Passende Fälle"| TENANT
+    ACCOUNT -->|"Mitarbeiter"| STAFF
+```
+
+Die Pfeile setzen erfolgreiche Prüfungen voraus. Web und MCP verwenden
+dieselben Anwendungsdienste. Schreibaktionen benötigen zusätzlich die
+jeweilige Fach- und Prozessfreigabe; kritische Aktionen erfordern die
+berechtigte menschliche Entscheidung nach FALL-10. Der Fall-Link berechtigt
+nicht zum MCP-Zugriff.
+
 ## Preis und Alternativen
 
 Mitarbeiterkonten ermöglichen die persönliche Zuordnung von Änderungen. Kontobereitstellung und Sperrung kommen als Betriebsaufgaben hinzu. Der freiwillige Kontozugang hält den Einstieg für Mieter niedrigschwellig. PropertyFlow muss dafür zwei Zugangswege je Fall prüfen und deren Widerruf nachvollziehbar behandeln.

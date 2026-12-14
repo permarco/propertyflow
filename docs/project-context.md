@@ -213,6 +213,29 @@ Details:
 - Ein Mieteranliegen wird persistent gespeichert, bevor eine KI-Analyse
   durchgeführt wird.
 
+Nach dem Speichern laufen die Rückmeldung im Browser, der Start des
+Fallprozesses und der Versand der Bestätigung unabhängig voneinander.
+
+```mermaid
+flowchart TB
+    COMMIT[("«Eingegangen»<br/>Fall, Startauftrag und<br/>Versandauftrag gespeichert")]
+    COMMIT --> UI["Im Browser bestätigen<br/>und Case-ID anzeigen"]
+    COMMIT --> START["Fallprozess starten"]
+    START --> AKTIV["Instanz zugeordnet<br/>Fall ist aktiv"]
+    COMMIT --> MAIL["Versandprozess starten"]
+    MAIL --> VERSAND["Mail-Worker übergibt<br/>Bestätigung per SMTP"]
+
+    classDef primary fill:#164e73,stroke:#60a5fa,color:#ffffff
+    classDef secondary fill:#334155,stroke:#94a3b8,color:#ffffff
+    class COMMIT primary
+    class UI,START,AKTIV,MAIL,VERSAND secondary
+```
+
+Die [Fallannahme](specifications/fallverwaltung.md#fall-02-erfolgreiche-annahme)
+bleibt bei einem Camunda-Ausfall möglich. Der
+[Versandauftrag](specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe)
+bleibt auch nach einem Fallabschluss erhalten.
+
 ### 6.4 Workflow-Orchestrierung
 
 - Der [BPMN-Fachentwurf](architecture/bpmn/README.md) ist seit Stand 0.9 in

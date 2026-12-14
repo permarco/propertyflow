@@ -63,6 +63,26 @@ Abschlüsse unter Mitarbeiterverantwortung benötigen keine bestandene Modelleva
 die fachlichen Abschlussbedingungen und die individuelle Abschlussmitteilung bleiben
 verbindlich.
 
+Für einen gespeicherten Fall hängt der manuelle Weg davon ab, ob Camunda
+die Bearbeitung steuern kann. Das Beispiel zeigt die Abklärung bei einem
+KI-Ausfall.
+
+```mermaid
+flowchart TB
+    START{"Fallprozess zugeordnet<br/>und Camunda erreichbar?"}
+    START -->|Nein| LESEN["Für Berechtigte lesbar<br/>Bearbeitung gesperrt"]
+    START -->|Ja| FEHLER["Automatische Abklärung<br/>ohne verwertbares Ergebnis"]
+    FEHLER --> OFFEN{"Prüfaufgabe<br/>bereits offen?"}
+    OFFEN -->|Ja| ERGAENZEN["Grund bei offener<br/>Prüfung ergänzen"]
+    OFFEN -->|Nein| NEU["Mitarbeiterprüfung mit<br/>Grund eröffnen"]
+    NEU --> MANUELL["Mitarbeiter entscheidet<br/>über das weitere Vorgehen"]
+    ERGAENZEN --> MANUELL
+```
+
+Fällt nur die Formulierungshilfe aus, bleibt die Eingabe erhalten.
+Mitarbeitende können den Text selbst fertigstellen und senden, wenn
+der Prozess diese Aktion freigibt.
+
 ## KI-AK: Abnahmekriterien
 
 | ID | Nachweis |

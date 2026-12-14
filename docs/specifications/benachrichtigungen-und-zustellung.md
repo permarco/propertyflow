@@ -99,6 +99,36 @@ Versandprozess sind noch nicht implementiert/deployt.
 
 Der Versand erfolgt nachgelagert. Ein Mailausfall nimmt weder die Fallannahme noch eine gespeicherte Nachricht oder einen Statuswechsel zurück. Die Ansicht liest weiterhin den fachlichen Stand aus PropertyFlow. Ein Mailauftrag startet keinen zweiten führenden Fallprozess.
 
+Am Beispiel einer veröffentlichten Antwort zeigt sich, wann PropertyFlow
+die Versanddaten lädt. Eine vor dem ersten Versuch korrigierte Adresse
+gilt bereits für diesen Auftrag.
+
+```mermaid
+sequenceDiagram
+    participant P as PropertyFlow
+    participant C as Camunda
+    participant W as Mail-Worker
+    participant S as Maildienst
+
+    P->>P: Antwort und Mailpflicht<br/>dauerhaft speichern
+    Note over P,C: Die Antwort ist im<br/>Fall sichtbar.
+    P->>C: Versandprozess mit<br/>mailOrderRef starten
+    W->>C: Versandjob abrufen
+    C-->>W: Auftragsreferenz
+    W->>P: Aktuelle Adresse und<br/>gültigen Link laden
+    P-->>W: Versanddaten zum Ereignis
+    W->>S: Kurzhinweis und Link übergeben
+    alt Maildienst bestätigt die Annahme
+        S-->>W: Angenommen
+        W->>P: Übergabe vermerken
+    else Ausgang nach Übergabe unklar
+        W->>P: Unklaren Ausgang festhalten
+    end
+```
+
+Die Bestätigung des Maildiensts belegt die Übergabe. Ob die E-Mail im
+Posteingang ankommt und gelesen wird, bleibt offen.
+
 ## BEN-04: Wiederholungen und Zustellnachweis
 
 | Zustand beziehungsweise Situation | Erforderliches Verhalten |

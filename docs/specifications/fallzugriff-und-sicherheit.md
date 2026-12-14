@@ -136,6 +136,18 @@ konkrete Aktion erforderlichen Rechte. Die bei der Annahme geprüfte persönlich
 Benutzer-ID bleibt dem Auftrag zugeordnet; eine frühere Freigabe ersetzt die
 erneute Rechteprüfung nicht.
 
+Zwischen Annahme und Ausführung können sich die Rechte ändern. Das
+Beispiel zeigt, wann ein bereits angenommener Auftrag weiterlaufen darf.
+
+```mermaid
+flowchart TB
+    AUFTRAG["Auftrag angenommen<br/>Mitarbeiter-ID gespeichert"]
+    AUFTRAG --> AUS{"Rechte bei Ausführung<br/>noch gültig?"}
+    AUS -->|Konto gesperrt oder Recht entzogen| ABLEHNEN["Auftrag ablehnen und<br/>Grund festhalten"]
+    AUS -->|Ja, auch nach Logout| PRUEFEN["Fallstand und zugehörigen<br/>Prozessschritt prüfen"]
+    PRUEFEN -->|Alle Prüfungen bestanden| WIRKUNG["Aktion einmalig ausführen"]
+```
+
 - Ist das Konto inzwischen gesperrt oder ein erforderliches Recht entzogen,
   wird der noch nicht ausgeführte Auftrag abgelehnt. Er bewirkt keine fachliche
   Änderung. Ablehnungsgrund und Ergebnis werden am Auftrag protokolliert.

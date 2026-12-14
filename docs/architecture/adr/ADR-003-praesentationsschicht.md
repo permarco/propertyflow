@@ -55,6 +55,30 @@ Damit wird bewusst ein hybrider Ansatz aus SSR und gezielter
 clientseitiger Interaktivität gewählt, ohne die gesamte Anwendung als
 CSR-/SPA-Anwendung umzusetzen.
 
+### Zusammenspiel von Server und Browser
+
+Die Seite wird serverseitig gerendert. Vanilla JavaScript ergänzt die
+Aktualisierung gespeicherter Falldaten und die interaktive KI-Formulierung.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant M as Spring MVC<br/>und Thymeleaf
+    participant S as Fachdienste
+
+    B->>M: Seite aufrufen<br/>oder Formular senden
+    M->>S: Anwendungsfall aufrufen
+    S-->>M: Ergebnis
+    M-->>B: Serverseitig erzeugtes HTML
+    opt Gezielte Interaktion mit Vanilla JavaScript
+        B->>M: Falldaten abrufen<br/>oder KI-Formulierung starten
+        M->>S: Fachfunktion aufrufen
+        S-->>M: Falldaten oder KI-Textteile
+        M-->>B: Daten oder Stream
+        B->>B: Betroffenen Seitenbereich<br/>aktualisieren
+    end
+```
+
 ## Entscheidungsgründe
 
 ### Framework-Wahl und Architekturgesetz (Ergänzung vom 12.10.2026)
@@ -192,6 +216,37 @@ clientseitige Interaktivität benötigt.
   einen wirksamen Abbruch und einen definierten Fehlerpfad besitzen.
 - Generierter Frontend-Code wird durch automatisierte Tests und manuelle
   Qualitätsprüfung verifiziert.
+
+### Zustände eines Formulierungsversuchs
+
+Das Diagramm zeigt einen KI-Formulierungsversuch in der Mitarbeiteransicht. Ein
+vollständiger Vorschlag muss weiterhin bewusst übernommen, geprüft und
+gesendet werden. Abbruch und Fehler lassen die Mitarbeitereingabe erhalten;
+der Abbruch beendet nicht den Camunda-Fallprozess.
+[Bedienung in UI3](../../frontend/ansicht-03-mitarbeiter-falldetail.md#4-automatische-verarbeitung-und-ki-formulierungshilfe)
+
+```mermaid
+stateDiagram-v2
+    state "Bereit" as ready
+    state "Wartet (waiting)" as waiting
+    state "Streaming (streaming)" as streaming
+    state "Vollständig (completed)" as completed
+    state "Abgebrochen (aborted)" as aborted
+    state "Fehlgeschlagen (error)" as error
+
+    [*] --> ready
+    ready --> waiting: Mit KI formulieren
+    waiting --> streaming: Erste Textteile
+    streaming --> completed: Ausgabe vollständig
+    waiting --> aborted: Abbruch
+    streaming --> aborted: Abbruch
+    waiting --> error: Fehler
+    streaming --> error: Fehler
+```
+
+Während Warten und Streaming läuft höchstens ein Versuch je Fallansicht.
+Nach vollständiger Ausgabe, Abbruch oder Fehler kann ein neuer Versuch
+gestartet werden. Er setzt eine externe Nachricht und die zulässige Aktion voraus.
 
 ## Folgen für die weitere Umsetzung
 
