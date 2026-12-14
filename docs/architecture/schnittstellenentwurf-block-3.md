@@ -15,7 +15,7 @@ daran beteiligt sind. Die Abschnitte 1 bis 4 vertiefen den Entwurf für Block 3.
 | ID | Wer kommuniziert? | Wofür? | Stand |
 | --- | --- | --- | --- |
 | **SS-001** | Browser ↔ PropertyFlow-Web | Anliegen einreichen und ergänzen, Fälle ansehen und bearbeiten, Anmeldung und Kontozugriff. | Der [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) erfasst die vorhandenen Browserrouten. Er kennzeichnet die Demo-Verträge für Mitarbeiterschreibzugriffe. |
-| **SS-002** | PropertyFlow → E-Mail-Dienst | Einmalcodes und Benachrichtigungen zu gespeicherten Falländerungen senden. | Einmalcodes und [Statusmail aus dem Fallprozess](#ss-002--statusmail-aus-dem-fallprozess) per SMTP umgesetzt; im Dev-Betrieb an Mailpit. |
+| **SS-002** | PropertyFlow → E-Mail-Dienst | Einmalcodes und Benachrichtigungen zu gespeicherten Falländerungen senden. | Einmalcodes und [Fallbenachrichtigungen](#ss-002--versand-von-fallbenachrichtigungen) per SMTP, im Dev-Betrieb an Mailpit. |
 | **SS-003** | PropertyFlow ↔ Camunda | Asynchroner Prozessstart nach Intake, synchrone User-Task-Abschlüsse und Nachrichtenkorrelationen im Fallprozess sowie Ausführung der Camunda-Jobs durch PropertyFlow-Worker. | [ADR-002](adr/ADR-002-camunda8-workflow-orchestrierung.md#integrationsprinzipien) hält die Orchestrierung und die Integrationsprinzipien fest. Der [Integrationsvertrag SS-003](#ss-003--camunda-integrationsvertrag) beschreibt die technischen Details. Die Umsetzung steht aus. |
 | **SS-004** | MCP-Client → PropertyFlow | Mit delegiertem Zugriff freigegebene Fallfunktionen ausführen. | [«Fallstand abrufen»](#ss-004--mcp-werkzeug-fallstand-abrufen) läuft in der lokalen Demo. Die produktive OAuth-Delegation steht aus. |
 | **SS-005** | PropertyFlow → LLM-Anbieter | Modell für Dringlichkeit, Empfehlung, Nachrichtenformulierung und optional KI-Rückfragen aufrufen. | [Triage-Port](../ai-usage/ki-service-vertrag.md#aufruf-und-vertrag) als isolierter Prototyp. Die weiteren Modellaufrufe sind in den [Use Cases](../use_cases/README.md#llm-aufrufe-durch-propertyflow) beschrieben. Ihre technischen Verträge sind offen. |
@@ -52,17 +52,38 @@ weder ein zweiter Fall noch weitere Start- oder Versandaufträge.
 [FALL-03](../specifications/fallverwaltung.md#fall-03-wiederholung-und-doppelte-einreichung) ·
 [OpenAPI-Vertrag](openapi/propertyflow-web.yaml)
 
-### SS-002 · Statusmail aus dem Fallprozess
+### SS-002 · Versand von Fallbenachrichtigungen
 
-Bei einem sichtbaren Statuswechsel speichert der Status-Worker den neuen Status und den Verlaufseintrag in PropertyFlow. Nach dem Datenbank-Commit gibt er die Referenz des gespeicherten Wechsels an Camunda zurück. Bei erneuter Ausführung desselben Jobs verwendet er die gespeicherte Referenz. Der Fallprozess führt danach den Send Task für die Statusmail aus. Bei unverändertem Status überspringt der Prozess diesen Task.
+Bei einem benachrichtigungspflichtigen Statuswechsel speichert PropertyFlow
+den neuen Status, den Verlaufseintrag und die Mailpflicht gemeinsam. Bleibt der
+Status unverändert oder wechselt er zu «Abgeschlossen», entsteht kein
+Auftrag für eine Statusmail. [BEN-01](../specifications/benachrichtigungen-und-zustellung.md#ben-01-auslöser-und-ausschlüsse)
 
-Der wiederverwendbare Mail-Worker in PropertyFlow erhält die Referenz und den Benachrichtigungstyp. Beim Versand lädt er über den zuständigen Anwendungsdienst aus der Falldatenbank den ursprünglichen Statuswechsel, die aktuell bestätigte Fall-Kontaktadresse und den gültigen persönlichen Fall-Link. Bei einer geprüften Adresskorrektur desselben Mieters verwendet er die neue Adresse. Die Rückmeldung des E-Mail-Dienstes erfasst PropertyFlow gemäss BEN-04. [BEN-02](../specifications/benachrichtigungen-und-zustellung.md#ben-02-empfänger-inhalt-und-persönlicher-link) · [BEN-04](../specifications/benachrichtigungen-und-zustellung.md#ben-04-wiederholungen-und-zustellnachweis)
+Nach dem Commit startet `MailProcessDispatcher` den eigenständigen Camunda-Prozess
+[Fallbenachrichtigung versenden](../../src/main/resources/bpmn/fallbenachrichtigung-versenden.bpmn).
+Als Startvariable übergibt er nur die Auftragsreferenz `mailOrderRef`.
+Der Versandprozess prüft den Auftrag. Ein Send Task ist für Status- und
+Dringlichkeitsänderungen zuständig, der andere für die Fallannahme und
+Nachrichten. Bereits erledigte Aufträge überspringt der Prozess.
+Der Fallprozess wartet nicht auf SMTP. Offene Versandaufträge bleiben
+auch nach dem Fallabschluss bestehen. [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe)
+
+Der Mail-Worker lädt über den Anwendungsdienst das ursprüngliche Ereignis,
+die aktuell bestätigte Fall-Kontaktadresse und den gültigen persönlichen Fall-Link.
+Bei einer geprüften Adresskorrektur desselben Mieters vor dem Versand verwendet er
+die neue Adresse. [BEN-02](../specifications/benachrichtigungen-und-zustellung.md#ben-02-empfänger-inhalt-und-persönlicher-link)
 
 Nach einem bestätigten Linkersatz verwendet der Mail-Worker für ausstehende Statusmails den neuen Link. [UC-024](../use_cases/UC-024-fall-link-widerrufen-oder-ersetzen.md#business-rules-und-prüfkriterien)
 
 An der externen Schnittstelle SS-002 übergibt der SMTP-Adapter dem E-Mail-Dienst die fertige Nachricht mit Empfänger, Betreff und Text. PropertyFlow unterscheidet bestätigte Annahme durch den Maildienst, fehlgeschlagene Übergabe und unklaren Ausgang, etwa bei einem Verbindungsabbruch nach möglicher Annahme. [C4-Containeransicht](c4-2-container.md#schnittstellen-in-der-anwendung) · [BEN-04](../specifications/benachrichtigungen-und-zustellung.md#ben-04-wiederholungen-und-zustellnachweis)
 
-**Dauerhaft abgelehnte Statusmail.** Der Mail-Worker speichert die Ablehnung zum Versandauftrag in PropertyFlow. Nach dem Commit schliesst er den Job des Send Tasks über SS-003 mit dem fachlichen Ergebnis «Klärung nötig» ab. Bei erneut zugestelltem Job verwendet er die gespeicherte Ablehnung für die Rückmeldung. Bei einem aktiven Fall eröffnet Camunda die Mitarbeiterprüfung. Der Status-Worker speichert «Mitarbeiterprüfung erforderlich» mit dem internen Prüfgrund «E-Mail-Versand klären». Bei einem abgeschlossenen Fall bleibt das Versandproblem als interner Hinweis erhalten. [UC-019](../use_cases/UC-019-fallbenachrichtigung-zustellen.md) · [FALL-05](../specifications/fallverwaltung.md#fall-05-fachlicher-lebenszyklus)
+**Dauerhafte Ablehnung oder unklarer Ausgang.** Der Mail-Worker speichert
+das Ergebnis zum Auftrag. Nach dem Commit meldet er über SS-003 den BPMN-Fehler
+`MAIL_CLARIFICATION_REQUIRED`. Das Fehlerereignis am Send Task führt im
+Versandprozess zu «Versandproblem festhalten». Für einen aktiven Fall speichert
+PropertyFlow einen Prüfbedarf und übergibt dessen Referenz `reviewSignalRef`
+separat an den führenden Fallprozess. Für einen abgeschlossenen Fall bleibt
+nur ein interner Hinweis. [UC-019](../use_cases/UC-019-fallbenachrichtigung-zustellen.md#sequenzdiagramm--statusmail) · [FALL-05](../specifications/fallverwaltung.md#fall-05-fachlicher-lebenszyklus)
 
 In Version 1 umfasst dieser Ablauf die direkte dauerhafte Ablehnung während der Übergabe an den E-Mail-Dienst. Für Rückläufer, die erst nach bestätigter Annahme eintreffen, bleiben Entgegennahme, Zuordnung zum Versandauftrag und Übergabe an Camunda offen. [BEN-04](../specifications/benachrichtigungen-und-zustellung.md#ben-04-wiederholungen-und-zustellnachweis)
 
@@ -96,7 +117,7 @@ Für die Web-Aktion «Bearbeitung fortsetzen» verwendet der Browser `POST /mita
 
 **Wiedervorlage verwalten.** Über `POST /mitarbeiter/faelle/{id}/wiedervorlage` übergibt PropertyFlow Setzen, Ändern und Löschen synchron an den zugeordneten Fallprozess. Camunda führt den Timer und veranlasst die Änderung. `200` folgt auf die bestätigte Aktion und die dauerhafte Speicherung von Terminstand, Status und internem Änderungsnachweis. Die Tagesberechnung, Uhrzeit, Zeitzone und Empfangsstellen im BPMN bleiben zu konkretisieren. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-013](../use_cases/UC-013-wiedervorlage-verwalten.md) · [FALL-11](../specifications/fallverwaltung.md#fall-11-wiedervorlage)
 
-**Fall abschliessen.** Über `POST /mitarbeiter/faelle/{id}/abschliessen` übergibt PropertyFlow den geprüften Mitarbeiterentscheid synchron an den zugeordneten Fallprozess. Camunda veranlasst den Abschluss und beendet den Timer einer offenen Wiedervorlage. `200` folgt, sobald der Worker «Abgeschlossen» samt Abschlussnachweis dauerhaft gespeichert hat. Der Abschluss beendet offenen Antwortbedarf und sperrt neue Nachrichten und Memos. Der E-Mail-Versand folgt nachgelagert. Die Empfangsstelle im BPMN und der Abgleich mit dem gespeicherten Abschluss bleiben festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-014](../use_cases/UC-014-fall-abschliessen.md) · [BEN-05](../specifications/benachrichtigungen-und-zustellung.md#ben-05-fallabschluss-und-sicherheit)
+**Fall abschliessen.** Über `POST /mitarbeiter/faelle/{id}/abschliessen` übergibt PropertyFlow den geprüften Mitarbeiterentscheid synchron an den zugeordneten Fallprozess. Camunda veranlasst den Abschluss und beendet den Timer einer offenen Wiedervorlage. `200` folgt, sobald der Worker «Abgeschlossen» samt Abschlussnachweis dauerhaft gespeichert hat. Der Abschluss beendet offenen Antwortbedarf und sperrt neue Nachrichten und Memos. Der Abschluss selbst löst keine E-Mail aus. Bereits gespeicherte Versandaufträge bleiben bestehen. Die Empfangsstelle im BPMN und der Abgleich mit dem gespeicherten Abschluss bleiben festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-014](../use_cases/UC-014-fall-abschliessen.md) · [BEN-05](../specifications/benachrichtigungen-und-zustellung.md#ben-05-fallabschluss-und-sicherheit)
 
 **Fall wiedereröffnen.** Über `POST /mitarbeiter/faelle/{id}/wiedereroeffnen` fordert ein berechtigter Mitarbeiter die Wiedereröffnung eines abgeschlossenen Falls an. Camunda veranlasst den neuen Status. `200` folgt erst auf die dauerhafte Speicherung von «In Bearbeitung» oder «Mitarbeiterprüfung erforderlich» samt Nachweis der Wiedereröffnung. Case-ID und Historie bleiben erhalten. Wie der Prozess bei einer bereits beendeten Camunda-Instanz fortgesetzt wird, bleibt im BPMN-Entwurf festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-015](../use_cases/UC-015-fall-wiedereroeffnen.md)
 
@@ -149,7 +170,7 @@ Nach dem Speichern übergibt PropertyFlow den Nachrichteneingang zusammen mit de
 | Web oder MCP → Camunda über SS-003 | PropertyFlow wartet bei berechtigten Mitarbeiteraktionen auf den bestätigten Abschluss der konkreten User Task oder auf die bestätigte Korrelation der im BPMN-Modell vorgesehenen Nachricht. Camunda veranlasst die Statuswechsel. Vor Prozessstart und bei Camunda-Ausfall sind fachliche Bearbeitungsaktionen gesperrt. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow) |
 | Fallkommunikation → Prozessübergabe | Nach dem Speichern wartet PropertyFlow im Browseraufruf synchron auf die bestätigte Korrelation mit dem laufenden Fallprozess. Bei laufender Wiedervorlage hebt Camunda sie auf und veranlasst sofort die Mitarbeiterprüfung. Neubewertung und Prüfung offener Rückfragen folgen den Freigaben des Fallprozesses. [UC-009](../use_cases/UC-009-mieteranliegen-ergaenzen.md) · [FALL-11](../specifications/fallverwaltung.md#fall-11-wiedervorlage) · [KOM-03](../specifications/fallkommunikation.md#kom-03-asynchrone-fallkommunikation) · [SS-003](#ss-003--camunda-integrationsvertrag) |
 | Mitarbeiter-Falldetail → Formulierungshilfe | Über SS-001 startet der Browser den Formulierungsversuch und liest den Vorschlag als Server-Sent Events. Der Browser kann den Versuch mit seiner Versuchs-ID auch vor dem ersten Textstück abbrechen. Der Modelladapter über SS-005 und die Umsetzung stehen aus. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-004](../use_cases/UC-004-ki-analyse-durchfuehren.md) |
-| Gespeicherte Falländerung → Versandfunktion | Bei einem sichtbaren Statuswechsel beauftragt der Fallprozess den Mail-Worker über einen Send Task. Der Worker lädt die Versanddaten über den zuständigen PropertyFlow-Anwendungsdienst. Die Übergabe für weitere Auslöser ist offen. [SS-002](#ss-002--statusmail-aus-dem-fallprozess) · [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe) |
+| Gespeicherte Falländerung → Versandfunktion | PropertyFlow speichert die Mailpflicht mit dem Ereignis. Der Versandstarter übergibt `mailOrderRef` an den unabhängigen Versandprozess. Dieser beauftragt den Mail-Worker. [SS-002](#ss-002--versand-von-fallbenachrichtigungen) · [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe) |
 
 ## 1. Fachlicher Schnitt
 
@@ -345,11 +366,6 @@ Ein synchroner Aufruf bis zur fertigen Bewertung würde die Quittung an die Verf
 
 ## Ergänzung 15.11.2026: SS-002 und Camunda-Mailbeauftragung
 
-Die Send-Task-Vorgabe wird durch `fallbenachrichtigung-versenden.bpmn` konkretisiert:
-fachlicher Commit mit Mailpflicht → dauerhafter Starter → eigenständige Camunda-
-Versandinstanz → Mail-Worker → SMTP (lokal Mailpit). Der Fallprozess wartet nicht
-auf SMTP; sein Ende darf den Versand nicht abbrechen. Die ältere Formulierung
-«Fallprozess beauftragt über Send Task» meint damit die ereignisbezogene Beauftragung,
-nicht einen blockierenden Sendeschritt vor jedem weiteren Fallschritt.
-BEN-03 gilt nun für alle Fallbenachrichtigungen aus BEN-01; technische Java-/HTTP-
-Verträge und Wiederholungsparameter werden hierdurch nicht implementiert.
+Die Vereinbarung vom 15.11.2026 gilt für alle Fallbenachrichtigungen gemäss
+BEN-01. Der Ablauf ist in [SS-002](#ss-002--versand-von-fallbenachrichtigungen)
+und [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe) beschrieben.
