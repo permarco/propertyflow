@@ -49,8 +49,19 @@ try {
     $problems += "Ollama unter $OllamaUrl nicht erreichbar."
 }
 $dbPort = ([uri]($DatabaseUrl -replace '^jdbc:', '')).Port
-if (-not (Test-NetConnection 127.0.0.1 -Port $dbPort -InformationLevel Quiet -WarningAction SilentlyContinue)) {
-    $problems += "Testdatenbank auf Port $dbPort nicht erreichbar (docker compose der Testdatenbank starten)."
+function Test-Database { Test-NetConnection 127.0.0.1 -Port $dbPort -InformationLevel Quiet -WarningAction SilentlyContinue }
+if (-not (Test-Database)) {
+    # Die Testdatenbank ist kurzlebig (tmpfs) und darf deshalb selbst gestartet werden.
+    # Docker Desktop selbst wird nicht gestartet: das bleibt eine Einstellung des Rechners.
+    docker info *> $null
+    if ($LASTEXITCODE -ne 0) {
+        $problems += 'Docker läuft nicht; die Testdatenbank kann nicht gestartet werden (Docker Desktop starten oder «Beim Anmelden starten» aktivieren).'
+    } else {
+        docker compose -f (Join-Path $root 'dev/compose.backend-test.yaml') up -d --wait *> $null
+        if (-not (Test-Database)) {
+            $problems += "Testdatenbank auf Port $dbPort trotz Start über dev/compose.backend-test.yaml nicht erreichbar."
+        }
+    }
 }
 if (-not $SkipRetrieval -and -not (Get-ChildItem src/test/resources/retrieval/corpus -Filter *.pdf -ErrorAction SilentlyContinue)) {
     $problems += 'Lokaler Retrieval-Korpus fehlt (src/test/resources/retrieval/corpus).'
@@ -70,7 +81,9 @@ $env:PROPERTYFLOW_RUN_CLOSURE_EVALUATION = 'true'
 $env:PROPERTYFLOW_EVALUATION_BASE_URL = "$OllamaUrl/v1"
 $env:PROPERTYFLOW_EVALUATION_MODEL = $Model
 $env:PROPERTYFLOW_EVALUATION_MODEL_REVISION = $chat.digest
-$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$(Join-Path $root 'target')"
+$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$(Join-Path $root 'target') -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8"
+# Ausgabe von Maven/JVM als UTF-8 lesen, damit Umlaute im Bericht erhalten bleiben.
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 foreach ($name in $tests) {
     Get-ChildItem target/surefire-reports -Filter "TEST-*.$name.xml" -ErrorAction SilentlyContinue | Remove-Item -Force
