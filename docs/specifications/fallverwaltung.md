@@ -1331,6 +1331,7 @@ separat erfassbar und kein Pflichtfeld. Es beendet die Wartephase nicht.
 | Mitarbeiter bestätigt Abschluss | «Abgeschlossen» nach FALL-07/FALL-10; ohne Nachrichtenpflicht. |
 | Neuer zwingender Prüfbedarf | «Mitarbeiterprüfung erforderlich»; bewusste Mitarbeiterentscheidung nötig. |
 | Mitarbeiter veröffentlicht Rückfrage mit Mieterantwortbedarf | Nachricht und offenen Antwortbedarf speichern; externe Wartephase und dieselbe Aufgabe bleiben bestehen. |
+| Mitarbeiter hebt den Antwortbedarf einer Rückfrage auf | Auch bei der letzten offenen Rückfrage bleiben Status und Warteaufgabe unverändert. [FALL-05](#status-nach-manuellem-aufheben-des-antwortbedarfs) |
 | Externe Rückmeldung oder internes Memo allein | Keine Statusänderung; Mitarbeiter entscheidet über die Fortsetzung. |
 | Neue Mieternachricht ohne neuen zwingenden Prüfbedarf | Nachricht verarbeiten; externe Wartephase bleibt bestehen. |
 
@@ -1708,6 +1709,8 @@ Geplante Prüffälle; noch kein ausgeführter Laufzeitnachweis:
 
 - Rückfrage mit Antwortbedarf veröffentlichen: Nachricht und Antwortbedarf sind
   gespeichert; Status, Schlüssel und offene externe Warteaufgabe bleiben erhalten.
+- Danach den letzten offenen Antwortbedarf aufheben. Der Status bleibt «Wartet auf externe Rückmeldung».
+  Die offene Warteaufgabe hat weiterhin denselben Schlüssel.
 - Reine Information senden: kein neuer Antwortbedarf und keine Statusänderung.
 - Mieter antwortet ohne neuen zwingenden Prüfbedarf: externe Wartephase bleibt.
   Neuer zwingender Prüfbedarf führt über den bestehenden Weg zur Mitarbeiterprüfung.
