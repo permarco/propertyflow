@@ -178,6 +178,26 @@ Jede Mieternachricht über MCP verwendet den [gemeinsamen Bestätigungsablauf](#
    Fallreferenz, Zeitpunkt und Ergebnis fest. Nachrichtentexte, Zugangstokens
    und Einmalcodes bleiben aus dem Audit.
 
+### Rückmeldung nach dem Bestätigen
+
+Die folgende Unterscheidung gilt für eine Mieternachricht, die der Dienst
+bereits nachweislich gespeichert hat.
+
+```mermaid
+stateDiagram-v2
+    state "Nachricht gespeichert" as gespeichert
+    state "Verarbeitung läuft noch" as ausstehend
+    state "Nachricht gesendet" as fertig
+
+    gespeichert --> fertig: Camunda hat die Übergabe bestätigt
+    gespeichert --> ausstehend: Bestätigung steht noch aus
+    ausstehend --> fertig: Bestätigung trifft später ein
+```
+
+Solange die Bestätigung aussteht, kann der Client den Stand desselben
+Vorgangs abfragen. Er löst keinen weiteren Versand aus.
+[Bestätigung und Ergebnis einer Schreibaktion](#bestätigung-und-ergebnis-einer-schreibaktion)
+
 ## Erste Werkzeuge für die Bewirtschaftung
 
 PropertyFlow prüft bei jedem Aufruf die aktuelle Mitarbeiterrolle und die für

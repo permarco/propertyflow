@@ -222,6 +222,20 @@ Die ursprüngliche Kennzeichnung «Mieterantwort erforderlich» an der veröffen
 
 Bei einer laufenden Wiedervorlage hat die sofortige Vorlage nach FALL-11 Vorrang. Die inhaltliche Prüfung der Nachricht folgt den Freigaben des aktuellen Prozessschritts nach FALL-06. Für den Folgestatus nach Beantwortung aller Rückfragen gelten die Regeln und Ausnahmen in [FALL-05](fallverwaltung.md#status-nach-beantwortung-aller-rückfragen). Beim Fallabschluss endet noch offener Antwortbedarf gemäss KOM-04. Wird eine Rückfrage während eines aktiven Falls gegenstandslos, kann ein Mitarbeiter ihren Antwortbedarf gezielt aufheben, wie nachfolgend beschrieben.
 
+Im Beispiel beantwortet eine einzige Nachricht zwei von drei Rückfragen.
+Die Frage nach dem Beginn der Störung bleibt offen.
+
+```mermaid
+flowchart TB
+    ANTWORT["Mieternachricht<br/>«Im Bad, aber<br/>nur zeitweise.»"]
+    ANTWORT --> ORT["In welchem Raum<br/>tritt sie auf?"]
+    ANTWORT --> DAUER["Tritt die Störung ständig<br/>oder zeitweise auf?"]
+    ANTWORT --> ZEIT["Seit wann besteht<br/>die Störung?"]
+    ORT -->|Im Bad| ERLEDIGT["Beide Fragen beantwortet"]
+    DAUER -->|Zeitweise| ERLEDIGT
+    ZEIT -->|Beginn fehlt| OFFEN["Frage bleibt offen<br/>Kein erneuter Versand"]
+```
+
 ### Fortsetzung nach einer Mieterantwort im Wartestatus
 
 **Bestätigt am 15.11.2026 – Fortsetzungstabelle, Zeile 3:** Bei «Wartet auf Mieterantwort» wird eine neue Mieternachricht zentral ausgewertet. Währenddessen bleibt dieser Status zunächst bestehen; der Nachrichteneingang oder die Auswertung allein setzt ihn nicht auf «In Abklärung». Jede offene Frage wird einzeln gegen den aktuellen Verlauf geprüft. Eindeutige Teilantworten erledigen nur die jeweils beantwortete Frage. Die bereits vereinbarten Regeln aus FALL-05, KOM-05 und KOM-06 werden in folgender Reihenfolge angewendet:

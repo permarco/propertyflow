@@ -460,18 +460,22 @@ umgehen.
 
 ## Abhängigkeitsrichtung
 
-Die gewünschte Abhängigkeitsrichtung innerhalb eines Moduls lässt sich
-vereinfacht wie folgt darstellen:
+Die Pfeile zeigen die vorgesehene Richtung der Abhängigkeiten innerhalb
+eines Moduls. Controller und Job Worker verwenden den Anwendungsdienst.
 
-```text
-Controller
-    ↓
-Service
-    ↓
-Domain
-    ↑
-    │
-Persistence / AI / externe Adapter
+```mermaid
+flowchart TB
+    WEB["Controller"] --> SERVICE["Anwendungsdienst"]
+    WORKER["Job Worker"] --> SERVICE
+    SERVICE --> DOMAIN["Fachmodell und Regeln"]
+    DB["Persistenzadapter"] --> DOMAIN
+    KI["KI-Adapter"] --> DOMAIN
+    EXTERNAL["Weitere Adapter"] --> DOMAIN
+
+    classDef primary fill:#164e73,stroke:#60a5fa,color:#ffffff
+    classDef secondary fill:#334155,stroke:#94a3b8,color:#ffffff
+    class SERVICE,DOMAIN primary
+    class WEB,WORKER,DB,KI,EXTERNAL secondary
 ```
 
 Technische Implementierungen befinden sich möglichst an den Rändern des

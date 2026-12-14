@@ -28,6 +28,30 @@ Die Datenbank ist ein eigener Container. Der sichere Vertrag für eingehende
 E-Mails ist noch offen. Die Wissensbasis ist über die Wissenssuche mit pgvector angebunden
 ([Block 4](../abgabe/block-4-persistenz.md)).
 
+### SS-001 · Fallanlage bei erneuter Übermittlung
+
+Bleibt die Antwort auf `POST /mieter/fall` aus, kann der Browser das
+Formular mit derselben Absende-ID (`operation`) erneut senden. PropertyFlow
+prüft die ID im Kontext des verifizierten Mieterkontos oder der ursprünglichen
+Gastsitzung. Das Diagramm setzt gültige Formulardaten voraus.
+
+```mermaid
+flowchart TB
+    ID{"Absende-ID in diesem<br/>Kontext bekannt?"}
+    ID -->|Nein| NEU["Fall, Startauftrag und<br/>Versandauftrag speichern"]
+    NEU -->|Commit bestätigt| OK["HTTP 303<br/>Zur Fallansicht weiterleiten"]
+    ID -->|Ja| GLEICH{"Inhalt identisch?"}
+    GLEICH -->|Nein| KONFLIKT["HTTP 409<br/>Geänderter Inhalt"]
+    GLEICH -->|Ja| LINK{"Ursprünglicher Zugang<br/>weiterhin gültig?"}
+    LINK -->|Ja| OK
+    LINK -->|Nein| SPERRE["HTTP 409<br/>Kein Ersatzlink"]
+```
+
+Bei einer identischen Wiederholung bleibt die Case-ID gleich. Es entstehen
+weder ein zweiter Fall noch weitere Start- oder Versandaufträge.
+[FALL-03](../specifications/fallverwaltung.md#fall-03-wiederholung-und-doppelte-einreichung) ·
+[OpenAPI-Vertrag](openapi/propertyflow-web.yaml)
+
 ### SS-002 · Statusmail aus dem Fallprozess
 
 Bei einem sichtbaren Statuswechsel speichert der Status-Worker den neuen Status und den Verlaufseintrag in PropertyFlow. Nach dem Datenbank-Commit gibt er die Referenz des gespeicherten Wechsels an Camunda zurück. Bei erneuter Ausführung desselben Jobs verwendet er die gespeicherte Referenz. Der Fallprozess führt danach den Send Task für die Statusmail aus. Bei unverändertem Status überspringt der Prozess diesen Task.

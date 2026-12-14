@@ -79,6 +79,23 @@ Die manuelle Anpassung wird in PropertyFlow gespeichert und mit der Änderungsqu
 
 Die automatische Neubewertung nach jeder Mieter-Nachricht bleibt bestehen. Ihr Ergebnis wird getrennt von der wirksamen manuellen Stufe als Systembewertung geführt und ersetzt diese nicht. Ohne Änderung der wirksamen Stufe entsteht kein mieteröffentlicher Stufenwechsel und keine Änderungsmail. Die Darstellung eines abweichenden Systemergebnisses im Mitarbeiterdetail bleibt zu konkretisieren. Ein Zurücksetzen auf automatische Einstufung ist nicht vereinbart; eine solche Funktion wird nicht stillschweigend eingeführt. Persönlich angemeldete Mitarbeitende haben diese Berechtigung über die Mitarbeiterrolle gemäss ZUG-04. Die technische Synchronisierung bleibt festzulegen.
 
+### Wann ändert eine Systembewertung die sichtbare Stufe?
+
+Das Beispiel setzt ein gültiges, aktuelles Ergebnis für einen aktiven
+Fall voraus. PropertyFlow prüft beim Speichern, welche Einstufung gilt.
+
+```mermaid
+flowchart TB
+    MANUELL{"Manuelle Stufe<br/>gesetzt?"}
+    MANUELL -->|Ja| SEPARAT["Systembewertung<br/>getrennt speichern"]
+    MANUELL -->|Nein| NEU{"Erste Einstufung<br/>oder andere Stufe?"}
+    NEU -->|Nein| UNVERAENDERT["Bewertung intern<br/>festhalten"]
+    SEPARAT --> STILL["Stufe bleibt gleich<br/>Keine Dringlichkeitsmail"]
+    UNVERAENDERT --> STILL
+    NEU -->|Ja| WIRKSAM["Stufe und Änderungshistorie<br/>gemeinsam speichern"]
+    WIRKSAM --> MAIL["Änderung anzeigen und<br/>E-Mail beauftragen"]
+```
+
 ## DRING-07: Änderungshistorie und Mietertransparenz
 
 **Vereinbart:** Jede gespeicherte Änderung der Dringlichkeit wird in einer dauerhaften, chronologischen Änderungshistorie festgehalten. Dazu gehört auch die erste Einstufung aus «Noch nicht bewertet». Frühere Einträge werden durch eine Neubewertung oder manuelle Anpassung nicht überschrieben.

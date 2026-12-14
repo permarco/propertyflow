@@ -214,14 +214,21 @@ Camunda 8 führt die BPMN-Prozesse als separate Orchestrierungskomponente aus.
 PropertyFlow integriert sich über die unterstützten Client-Schnittstellen
 und Job Worker.
 
-```text
-PropertyFlow Backend
-        │
-        │ Prozesse starten
-        │ Jobs verarbeiten
-        │
-        ▼
-    Camunda 8
+```mermaid
+flowchart TB
+    subgraph PF["PropertyFlow-Backend"]
+        CLIENT["Camunda-Client"]
+        WORKER["Job Worker"]
+        SERVICE["Fachliche Anwendungsdienste"]
+        WORKER -->|"Fachfunktion aufrufen"| SERVICE
+    end
+
+    CAMUNDA["Camunda 8 · separate Laufzeit<br/>Prozesszustand, Aufgaben und Timer"]
+    DATA[("PropertyFlow-Datenhaltung<br/>Fachdaten und Verlauf")]
+    SERVICE -->|"Fachlichen Stand speichern"| DATA
+    CLIENT -->|"Prozesse starten und Aktionen übergeben"| CAMUNDA
+    WORKER -->|"Jobs abrufen und Ergebnis melden"| CAMUNDA
+    CAMUNDA -->|"Jobs bereitstellen"| WORKER
 ```
 
 Die PropertyFlow-Anwendung enthält weiterhin die Fachlogik.

@@ -39,6 +39,33 @@ Fragen 100 % gegenüber 57 %. Eine Hybridsuche brachte keinen Vorteil.
 6. **Fallanfragen werden nicht gespeichert.** Das Embedding der Anfrage wird nur für die Suche
    berechnet, weder persistiert noch geloggt.
 
+### Wie gelangt ein Abschnitt in die Empfehlung?
+
+Im Modus `vector` gleicht PropertyFlow beim Start den Wissensindex im
+Hintergrund ab. Eine Fallanfrage nutzt den vorhandenen Index. Ollama
+berechnet die Vektoren für beide Wege lokal.
+
+```mermaid
+flowchart TB
+    QUELLE["Freigegebenes Dokument<br/>mit passender Prüfsumme"]
+    QUELLE --> TEIL["In Abschnitte aufteilen"]
+    TEIL --> DOC["Vektor je Abschnitt<br/>berechnen"]
+    DOC --> INDEX[("PostgreSQL mit pgvector<br/>Abschnitte und Vektoren")]
+
+    TEXT["Externe Nachrichten<br/>im Fall"]
+    TEXT --> FRAGE["Anfragevektor berechnen<br/>und nur für die Suche nutzen"]
+    FRAGE --> SUCHE["Ähnliche Abschnitte suchen"]
+    INDEX --> SUCHE
+    SUCHE -->|Treffer| AUSWAHL["Bis zu fünf Dokumente<br/>mit je einem Abschnitt"]
+    AUSWAHL --> EMPF["Quellen für die Empfehlung"]
+    SUCHE -->|Keine Quellen verfügbar| PRUEF["Mitarbeiterprüfung<br/>über Camunda"]
+
+    classDef primary fill:#164e73,stroke:#60a5fa,color:#ffffff
+    classDef secondary fill:#334155,stroke:#94a3b8,color:#ffffff
+    class INDEX,SUCHE,EMPF primary
+    class QUELLE,TEIL,DOC,TEXT,FRAGE,AUSWAHL,PRUEF secondary
+```
+
 ## Grenzen
 
 - Ein Treffer der Vektorsuche ist keine Freigabe. Automatische Abschlüsse brauchen weiterhin eine

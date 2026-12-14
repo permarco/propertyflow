@@ -55,6 +55,31 @@ Damit wird bewusst ein hybrider Ansatz aus SSR und gezielter
 clientseitiger Interaktivität gewählt, ohne die gesamte Anwendung als
 CSR-/SPA-Anwendung umzusetzen.
 
+### Zusammenspiel von Server und Browser
+
+Spring MVC und Thymeleaf liefern die fertige HTML-Seite. Mit Vanilla
+JavaScript aktualisiert der Browser einzelne Falldaten oder zeigt den
+KI-Vorschlag während der Formulierung an.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant M as Spring MVC<br/>und Thymeleaf
+    participant S as Fachdienste
+
+    B->>M: Seite aufrufen<br/>oder Formular senden
+    M->>S: Anwendungsfall aufrufen
+    S-->>M: Ergebnis
+    M-->>B: Serverseitig erzeugtes HTML
+    opt Gezielte Interaktion mit Vanilla JavaScript
+        B->>M: Falldaten abrufen<br/>oder KI-Formulierung starten
+        M->>S: Fachfunktion aufrufen
+        S-->>M: Falldaten oder KI-Textteile
+        M-->>B: Falldaten oder SSE-Stream
+        B->>B: Betroffenen Seitenbereich<br/>aktualisieren
+    end
+```
+
 ## Entscheidungsgründe
 
 ### Framework-Wahl und Architekturgesetz (Ergänzung vom 12.10.2026)
@@ -192,6 +217,36 @@ clientseitige Interaktivität benötigt.
   einen wirksamen Abbruch und einen definierten Fehlerpfad besitzen.
 - Generierter Frontend-Code wird durch automatisierte Tests und manuelle
   Qualitätsprüfung verifiziert.
+
+### Zustände eines Formulierungsversuchs
+
+In der [Mitarbeiteransicht](../../frontend/ansicht-03-mitarbeiter-falldetail.md#4-automatische-verarbeitung-und-ki-formulierungshilfe)
+muss der Mitarbeiter den vollständigen Vorschlag übernehmen, prüfen und
+bewusst senden. Bei Abbruch oder Fehler bleibt die Eingabe erhalten.
+Der Fallprozess in Camunda läuft weiter.
+
+```mermaid
+stateDiagram-v2
+    state "Bereit" as ready
+    state "Wartet (waiting)" as waiting
+    state "Text wird ergänzt (streaming)" as streaming
+    state "Vollständig (completed)" as completed
+    state "Abgebrochen (aborted)" as aborted
+    state "Fehlgeschlagen (error)" as error
+
+    [*] --> ready
+    ready --> waiting: Mit KI formulieren
+    waiting --> streaming: Erste Textteile
+    streaming --> completed: Ausgabe vollständig
+    waiting --> aborted: Abbruch
+    streaming --> aborted: Abbruch
+    waiting --> error: Fehler
+    streaming --> error: Fehler
+```
+
+Pro Fallansicht läuft höchstens ein Versuch gleichzeitig. Nach Abschluss,
+Abbruch oder Fehler kann der Mitarbeiter einen neuen Versuch starten,
+sofern er eine externe Nachricht formulieren darf.
 
 ## Folgen für die weitere Umsetzung
 
