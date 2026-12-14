@@ -1,6 +1,7 @@
 package com.pertegato.propertyflow.recommendation;
 
 import com.pertegato.propertyflow.recommendation.ai.BoundedRecommendationModel;
+import com.pertegato.propertyflow.recommendation.ai.ClosureAssessmentModel;
 import com.pertegato.propertyflow.recommendation.service.ClosureAssessment;
 import com.pertegato.propertyflow.recommendation.service.ClosureAssessmentService;
 import java.nio.file.Path;
@@ -9,7 +10,6 @@ import java.util.Base64;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @EnabledIfEnvironmentVariable(named = "PROPERTYFLOW_EVALUATION_MODEL", matches = ".+")
 @EnabledIfEnvironmentVariable(named = "PROPERTYFLOW_EVALUATION_MODEL_REVISION", matches = ".+")
 class ClosureModelEvaluationTest {
+
+    /** Grosszügiger als im Betrieb (propertyflow.triage.timeout), damit die Messung Inhalt statt Rechenzeit bewertet. */
+    private static final Duration EVALUATION_TIMEOUT = Duration.ofSeconds(60);
 
     @Autowired
     private ObjectProvider<ChatModel> models;
@@ -74,19 +77,16 @@ class ClosureModelEvaluationTest {
     private void evaluate(ClosureEvaluationCorpus corpus) throws Exception {
         ChatModel chatModel = models.getIfAvailable();
         assertNotNull(chatModel, "Der explizite Evaluationslauf benötigt einen konfigurierten ChatModel-Adapter.");
-        ChatClient client = ChatClient.create(chatModel);
+        // Dieselbe Modellklasse wie im Betrieb: gleicher Prompt, gleiche strukturierte Ausgabe.
+        ClosureAssessmentModel production = new ClosureAssessmentModel(chatModel, EVALUATION_TIMEOUT);
         String modelName = System.getenv("PROPERTYFLOW_EVALUATION_MODEL");
         ClosureEvaluationCorpus.Report report = corpus.evaluate(example -> {
             AtomicReference<String> output = new AtomicReference<>();
             try (BoundedRecommendationModel bounded = new BoundedRecommendationModel(input -> {
-                String content = client.prompt()
-                        .system(ClosureAssessmentService.systemPromptFor(input))
-                        .user(input)
-                        .call()
-                        .content();
+                String content = production.recommend(input);
                 output.set(content);
                 return content;
-            }, Duration.ofSeconds(60))) {
+            }, EVALUATION_TIMEOUT)) {
                 ClosureAssessment assessment = new ClosureAssessmentService(bounded::recommend, modelName, example::rules);
                 return new ClosureEvaluationCorpus.Evaluated(assessment.assess(example.messages()), output.get());
             }
