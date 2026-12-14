@@ -294,6 +294,7 @@ unverändert im Verlauf und wird nicht als beantwortet markiert.
 | Letzter Antwortbedarf im Mieterwartepfad aufgehoben, kein vorrangiger Prüfbedarf | Direkt «In Bearbeitung» und weitere Mitarbeiterbearbeitung; keine erneute KI-Analyse. |
 | Mitarbeiterprüfung aktiv oder vorrangiger aktueller Prüfbedarf | Bestehende Prüfung erhalten beziehungsweise notwendige Prüfung veranlassen; keine automatische Aufhebung des Prüfbedarfs. |
 | Wiedervorlage läuft | Wiedervorlage und Timer bleiben bestehen. |
+| Externe Wartephase läuft | Auch bei der letzten Rückfrage bleibt dieselbe Warteaufgabe im Status «Wartet auf externe Rückmeldung» offen. [FALL-12](fallverwaltung.md#fall-12-warten-auf-externe-rückmeldung) |
 
 Die Aktion schliesst keinen Fall ab. Ein späteres KI-Ergebnis darf aufgehobenen
 Antwortbedarf nicht reaktivieren. Wiederholungen erzeugen weder eine zweite
@@ -302,7 +303,7 @@ Wiedereröffnung oder Wechsel des Warteaufrufs dürfen keine neue Bearbeitung
 unterbrechen. Entsteht vor der Fortsetzung neuer Antwortbedarf, wird der aktuelle
 Stand geprüft und gegebenenfalls weiter gewartet statt eine alte Freigabe zu verwenden.
 Der bestehende Mitarbeitereingang gilt auch ausserhalb des Mieterwartepfads als
-Nebenaktion; er beendet keine externe Wartephase nach FALL-12.
+Nebenaktion.
 
 ### Manuelles Nachfragen während «Wartet auf Mieterantwort»
 
@@ -554,7 +555,7 @@ Sind alle zuvor offenen Rückfragen beantwortet und ist die automatische Verarbe
 
 ### KOM-AK-10
 
-Ein Mitarbeiter hebt in UI3 gezielt den Antwortbedarf einer veröffentlichten Rückfrage auf. UI1 und UI3 zeigen danach für diese Nachricht keinen offenen Antwortbedarf; der offene Antwortbedarf einer zweiten Nachricht bleibt unverändert. Nachrichtentext und ursprüngliche Kennzeichnung bleiben erhalten, ohne eine erfolgte Beantwortung zu behaupten. Entfällt der letzte offene Antwortbedarf, folgt «In Bearbeitung»; eine laufende Wiedervorlage und vorrangiger aktueller Mitarbeiterprüfbedarf bleiben nach FALL-05/FALL-11 wirksam. Verbleibender Antwortbedarf löst durch die Aktion allein keinen Statuswechsel aus. Fall und ausstehende Bearbeitung bleiben aktiv. Es entsteht kein zusätzlicher Fall- oder Rückfragestatus. Die Aufhebung ist mit Nachricht, Mitarbeiter und Zeitpunkt nachvollziehbar. Mieteraufrufe und Änderungen an abgeschlossenen Fällen werden abgelehnt. Wiederholte Aufrufe, verspätete Auswertungen sowie ein konkurrierender Fallabschluss oder neu hinzugekommener Antwortbedarf erzeugen keine falsche oder doppelte Änderung. Ein abgelehnter Vorgang speichert weder eine Aufhebung noch deren Statusfolge. Bei Fehlschlag wird kein Erfolg vorgetäuscht; Mitarbeitereingabe und aktiver KI-Stream bleiben erhalten.
+Ein Mitarbeiter hebt in UI3 gezielt den Antwortbedarf einer veröffentlichten Rückfrage auf. UI1 und UI3 zeigen danach für diese Nachricht keinen offenen Antwortbedarf; der offene Antwortbedarf einer zweiten Nachricht bleibt unverändert. Nachrichtentext und ursprüngliche Kennzeichnung bleiben erhalten, ohne eine erfolgte Beantwortung zu behaupten. Bei weiteren offenen Rückfragen ändert die Aufhebung allein den Fallstatus nicht. Für die letzte Rückfrage den angezeigten Status in beiden Ansichten anhand der vier Fälle aus [UC-028-AK-02](../use_cases/UC-028-antwortbedarf-aufheben.md#business-rules-und-prüfkriterien) prüfen. Fall und ausstehende Bearbeitung bleiben aktiv. Es entsteht kein zusätzlicher Fall- oder Rückfragestatus. Die Aufhebung ist mit Nachricht, Mitarbeiter und Zeitpunkt nachvollziehbar. Mieteraufrufe und Änderungen an abgeschlossenen Fällen werden abgelehnt. Wiederholte Aufrufe, verspätete Auswertungen sowie ein konkurrierender Fallabschluss oder neu hinzugekommener Antwortbedarf erzeugen keine falsche oder doppelte Änderung. Ein abgelehnter Vorgang speichert weder eine Aufhebung noch deren Statusfolge. Bei Fehlschlag wird kein Erfolg vorgetäuscht; Mitarbeitereingabe und aktiver KI-Stream bleiben erhalten.
 
 ### KOM-AK-11: Interne Änderungsbegründungen
 
@@ -730,13 +731,15 @@ keine ausgeführten Laufzeittests.
 
 ### KOM-AK-29: Mitarbeitergesteuerte Aufhebung im Prozess
 
-Ohne neue Mieternachricht und ohne KI-Ergebnis eine offene Rückfrage aufheben:
-bei verbleibenden Fragen weiter warten; bei letzter Frage direkt Mitarbeiter-
-bearbeitung ohne neue Analyse. Prüfung und Wiedervorlage jeweils unverändert
-fortführen. Nachricht bleibt erhalten, nicht als beantwortet markieren, kein
-Fallabschluss. Doppelte Aufträge, neue Fragen während Fortsetzung, alte
-KI-Ergebnisse und verspätete Aktionen nach Abschluss oder Wiedereröffnung prüfen:
-keine Reaktivierung, doppelte Aufgabe oder Überschreibung aktueller Entscheidungen.
+Den Antwortbedarf einer Rückfrage ohne neue Mieternachricht und ohne KI-Ergebnis aufheben.
+Die Nachricht bleibt im Verlauf. Die Aufhebung markiert sie nicht als beantwortet und der Fall bleibt offen.
+
+- Für jeden Ausgangszustand die [Fortsetzung gemäss KOM-03](#prozesseingang-für-antwortbedarf-aufheben) prüfen.
+  Entfällt im Mieterwartepfad der letzte Antwortbedarf, geht der Fall ohne neue KI-Analyse direkt an die Mitarbeiter, sofern kein vorrangiger Prüfbedarf besteht.
+  Während der externen Wartephase muss dieselbe Warteaufgabe offen bleiben.
+- Doppelte Aufträge, neue Fragen während der Fortsetzung, alte KI-Ergebnisse und verspätete Aktionen nach Abschluss oder Wiedereröffnung prüfen.
+  Kein Vorgang darf aufgehobenen Antwortbedarf reaktivieren, eine Aufgabe doppelt anlegen oder aktuelle Entscheidungen überschreiben.
+
 Dies sind geplante Integrationsprüfungen, keine ausgeführten Laufzeittests.
 
 ## Abgleich mit bestehenden Dokumenten

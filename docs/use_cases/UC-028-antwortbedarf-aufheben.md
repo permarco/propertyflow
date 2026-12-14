@@ -37,7 +37,7 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 1. Der Mitarbeiter wählt bei der betroffenen Nachricht «Antwortbedarf aufheben».
 2. PropertyFlow prüft die Berechtigung und den aktuellen Zustand von Fall und Rückfrage und übermittelt die Aktion an Camunda.
 3. Camunda veranlasst die Aufhebung. PropertyFlow beendet den Antwortbedarf der gewählten Nachricht und speichert Ursache, Zeitpunkt und handelnde Person. Die ursprüngliche Nachricht und ihre ursprüngliche Kennzeichnung bleiben nachvollziehbar.
-4. Entfällt der letzte offene Antwortbedarf und bestehen weder laufende Wiedervorlage noch vorrangiger aktueller Prüfbedarf, veranlasst Camunda den Wechsel auf «In Bearbeitung». Sonst bleiben die weiter geltenden fachlichen Regeln massgeblich.
+4. Camunda bestimmt den Folgestatus gemäss [FALL-05](../specifications/fallverwaltung.md#status-nach-manuellem-aufheben-des-antwortbedarfs). Entfällt die letzte offene Rückfrage im Status «Wartet auf Mieterantwort» und besteht kein vorrangiger Prüfbedarf, veranlasst Camunda den Wechsel zu «In Bearbeitung». Eine externe Wartephase bleibt bestehen.
 5. UI1 und UI3 zeigen den bestätigten Antwortbedarf und den gespeicherten Fallstatus.
 
 ## Alternative Flows
@@ -56,5 +56,9 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 - **UC-028-BR-001:** Aufheben gilt ausschliesslich für die gewählte Rückfrage. Der Beendigungsgrund dokumentiert die manuelle Aufhebung. Eine inhaltliche Beantwortung wird nur über die vorgesehene Auswertung festgestellt. [KOM-03](../specifications/fallkommunikation.md#antwortbedarf-durch-mitarbeiter-aufheben)
 - **UC-028-BR-002:** Die Aktion schliesst den Fall nicht ab. Ein Wechsel auf «In Bearbeitung» folgt nur unter den vereinbarten Bedingungen. [FALL-05](../specifications/fallverwaltung.md#status-nach-manuellem-aufheben-des-antwortbedarfs)
 - **UC-028-AK-01:** Bei zwei offenen Rückfragen den Antwortbedarf einer Frage aufheben. Die Nachricht bleibt sichtbar und ihre Aufhebung ist erkennbar. Die zweite Frage bleibt offen.
-- **UC-028-AK-02:** Die letzte offene Frage einmal ohne weiteren Prüfgrund und einmal bei laufender Wiedervorlage aufheben. Nur im ersten Fall folgt unter den genannten Bedingungen «In Bearbeitung».
+- **UC-028-AK-02:** Den Antwortbedarf der letzten offenen Rückfrage in vier Fällen aufheben und jeweils den bestätigten Fallstand prüfen.
+  - Bei «Wartet auf Mieterantwort» ohne vorrangigen Prüfbedarf wechselt der Fall zu «In Bearbeitung».
+  - Bei «Wartet auf externe Rückmeldung» bleibt der Status unverändert und dieselbe Warteaufgabe bleibt offen.
+  - Bei «Wartet auf Wiedervorlage» bleiben der Status und der Termin erhalten.
+  - Bei «Mitarbeiterprüfung erforderlich» bleibt die Prüfung offen.
 - **UC-028-AK-03:** Dieselbe Aufhebung wiederholen und eine ältere Auswertung zustellen. Die Historie enthält einen Beendigungsvermerk, und der Antwortbedarf bleibt aufgehoben.
