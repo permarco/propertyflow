@@ -103,12 +103,6 @@ public class StaffChangeStore {
         if (value == null) {
             return "Noch nicht bewertet";
         }
-        return switch (value) {
-            case "CRITICAL" -> "Kritisch";
-            case "HIGH" -> "Hoch";
-            case "NORMAL" -> "Normal";
-            case "LOW" -> "Niedrig";
-            default -> throw new IllegalArgumentException("UNKNOWN_URGENCY");
-        };
+        return Urgency.valueOf(value).label();
     }
 }

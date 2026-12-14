@@ -69,24 +69,10 @@ final class BackendFallstandTool {
     }
 
     static String status(CaseStatus value) {
-        return switch (value) {
-            case RECEIVED -> "Eingegangen";
-            case UNDER_CLARIFICATION -> "In Abklärung";
-            case WAITING_FOR_TENANT -> "Wartet auf Mieterantwort";
-            case STAFF_REVIEW_REQUIRED -> "Mitarbeiterprüfung erforderlich";
-            case IN_PROGRESS -> "In Bearbeitung";
-            case WAITING_FOR_EXTERNAL -> "Wartet auf externe Rückmeldung";
-            case WAITING_FOR_FOLLOW_UP -> "Wartet auf Wiedervorlage";
-            case CLOSED -> "Abgeschlossen";
-        };
+        return value.label();
     }
 
     static String urgency(Urgency value) {
-        return switch (value) {
-            case CRITICAL -> "Kritisch";
-            case HIGH -> "Hoch";
-            case NORMAL -> "Normal";
-            case LOW -> "Niedrig";
-        };
+        return value.label();
     }
 }

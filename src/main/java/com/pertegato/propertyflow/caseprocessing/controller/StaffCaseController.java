@@ -8,6 +8,7 @@ import com.pertegato.propertyflow.caseprocessing.contract.CaseErrorCode;
 import com.pertegato.propertyflow.caseprocessing.contract.CaseServiceException;
 import com.pertegato.propertyflow.caseprocessing.contract.CaseStatusView;
 import com.pertegato.propertyflow.caseprocessing.contract.InternalChange.UrgencyDetails;
+import com.pertegato.propertyflow.caseprocessing.contract.PublicAuthor;
 import com.pertegato.propertyflow.caseprocessing.contract.PublicMessage;
 import com.pertegato.propertyflow.caseprocessing.contract.StaffCaseListing;
 import com.pertegato.propertyflow.caseprocessing.contract.StaffCasePage;
@@ -247,15 +248,11 @@ public class StaffCaseController {
     private static List<HistoryEntry> history(StaffCaseView view) {
         List<Event> events = new ArrayList<>();
         view.publicView().messages().forEach(message -> {
-            String role = switch (message.author()) {
-                case TENANT -> "Mieter";
-                case STAFF -> "Immobilienverwaltung";
-                case SYSTEM -> "System";
-            };
+            String role = message.author().label();
             events.add(new Event(role, message.text(), message.occurredAt(), false, PersonalCaseController.answerLabel(message),
                     message.answerState() == PublicMessage.AnswerState.OPEN ? message.id() : null, null));
         });
-        view.internalMemos().forEach(memo -> events.add(new Event("Immobilienverwaltung", memo.text(), memo.occurredAt(), true)));
+        view.internalMemos().forEach(memo -> events.add(new Event(PublicAuthor.STAFF.label(), memo.text(), memo.occurredAt(), true)));
         view.internalChanges().forEach(change -> {
             String role = change.automatic() ? "System" : "Immobilienverwaltung · " + change.actorName();
             UrgencyDetails urgency = change.urgency();
