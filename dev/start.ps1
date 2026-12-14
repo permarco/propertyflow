@@ -1,5 +1,5 @@
 #requires -Version 7.0
-param([switch]$SkipBuild, [switch]$InfrastructureOnly, [switch]$SkipSeed, [switch]$LocalAi)
+param([switch]$SkipBuild, [switch]$InfrastructureOnly, [switch]$SkipSeed, [switch]$LocalAi, [switch]$LogAi)
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path $PSScriptRoot -Parent
 Set-Location $repository
@@ -105,6 +105,12 @@ if ($LocalAi) {
     $env:SPRING_AI_OPENAI_CHAT_TIMEOUT = '5m'
     $env:SPRING_AI_OPENAI_CHAT_MAX_RETRIES = '0'
     $env:PROPERTYFLOW_TRIAGE_TIMEOUT = '5m'
+    if ($LogAi) {
+        # Nur zum Nachvollziehen in der Entwicklung: Prompt und rohe Modellantwort jedes KI-Aufrufs
+        # landen in .propertyflow-local/application.log (ausserhalb von Git). Nie im Betrieb aktivieren.
+        $env:SPRING_AI_CHAT_OBSERVATIONS_LOG_PROMPT = 'true'
+        $env:SPRING_AI_CHAT_OBSERVATIONS_LOG_COMPLETION = 'true'
+    }
     $env:PROPERTYFLOW_KNOWLEDGE_MODE = 'vector'
     $env:PROPERTYFLOW_KNOWLEDGE_DIRECTORY = Join-Path $repository 'src/test/resources/retrieval/corpus'
     $env:PROPERTYFLOW_KNOWLEDGE_MANIFEST = Join-Path $repository 'src/test/resources/retrieval/corpus-manifest.json'

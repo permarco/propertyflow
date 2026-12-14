@@ -202,7 +202,8 @@ jobs:
     name: Integrated backend / ${{ matrix.browser }} / ${{ matrix.suite }}
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ matrix.suite == 'ui' && 10 || 8 }}
+    # accounts braucht auf WebKit normal 4–7 Minuten, einzelne Läufe am 14.12.2026 über 8; Grenze nur gegen Hänger.
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
