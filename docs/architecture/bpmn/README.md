@@ -19,6 +19,35 @@ Kurze Textnotizen erklären den Anlass oder das Ergebnis eines Ablaufs.
 | [Wiedervorlage](../../../src/main/resources/bpmn/wiedervorlage.bpmn) | Termin setzen und warten, anschliessend das eingetretene Ereignis verarbeiten. |
 | [Fallbenachrichtigung versenden](../../../src/main/resources/bpmn/fallbenachrichtigung-versenden.bpmn) | Auftrag prüfen, Mailversand beauftragen sowie Erfolg oder Versandproblem erfassen. |
 
+### Welche Prozesse rufen einander auf?
+
+Jeder durchgezogene Pfeil steht für einen Aufruf über eine Call Activity.
+Mehrere Aufrufe desselben Modells sind in einem Pfeil zusammengefasst.
+Die Reihenfolge der Schritte steht im jeweiligen BPMN-Modell.
+
+```mermaid
+flowchart LR
+    FALL["Fall bearbeiten"] --> AUTO["Automatische Abklärung"]
+    FALL --> NACHRICHT["Mieternachricht<br/>verarbeiten"]
+    FALL --> ANTWORT["Mieterantwort prüfen"]
+    FALL --> TEAM["Mitarbeiterbearbeitung"]
+    AUTO --> AUSWERTUNG["Gespräch auswerten"]
+    NACHRICHT --> AUSWERTUNG
+    ANTWORT --> AUSWERTUNG
+    TEAM --> TERMIN["Wiedervorlage<br/>verwalten"]
+
+    START["Versandstarter<br/>in PropertyFlow"] -.->|mailOrderRef| MAIL["Fallbenachrichtigung<br/>versenden"]
+
+    classDef primary fill:#164e73,stroke:#60a5fa,color:#ffffff
+    classDef secondary fill:#334155,stroke:#94a3b8,color:#ffffff
+    class FALL,AUSWERTUNG,MAIL primary
+    class AUTO,NACHRICHT,ANTWORT,TEAM,TERMIN,START secondary
+```
+
+Der gestrichelte Pfeil zeigt den unabhängigen Start des Versandprozesses.
+So kann der Mail-Worker einen offenen Auftrag auch nach Abschluss des Falls
+ausführen. [BEN-03](../../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe)
+
 ## Aktionsrundlauf und LLM-Auswertung
 
 Im [Hauptmodell](../../../src/main/resources/bpmn/propertyflow-fallprozess-entwurf.bpmn)

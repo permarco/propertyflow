@@ -161,6 +161,32 @@ Der Dringlichkeitsfilter und der Toggle «Abgeschlossene Fälle» wirken sofort.
 
 Während eines Abrufs bleibt der eingegebene Text erhalten. Ein sichtbarer Ladezustand kennzeichnet, dass die bisherigen Ergebnisse noch zur vorherigen Auswahl gehören. Ältere Antworten dürfen eine neuere Eingabe oder Filterauswahl nicht überschreiben. Die Anfragekoordination mit der periodischen Aktualisierung folgt Abschnitt 5. Ohne JavaScript übernimmt ausschliesslich der oben beschriebene Formular-Fallback die Auslösung.
 
+Das Beispiel zeigt einen Filterwechsel während der Eingabepause.
+Die neue Auswahl gilt bereits, wenn die Antwort auf den vorigen Abruf
+eintrifft.
+
+```mermaid
+sequenceDiagram
+    actor V as Mitarbeiter
+    participant B as Fallübersicht
+    participant P as PropertyFlow
+
+    B->>P: Bisherige Auswahl abrufen
+    V->>B: «Heizung» eingeben
+    B->>B: Wartezeit starten (1 s)
+    V->>B: Vor Ablauf «Hoch» wählen
+    B->>B: Wartezeit abbrechen
+    P-->>B: Antwort zur bisherigen Auswahl
+    B->>B: Veraltete Antwort verwerfen
+    B->>P: «Heizung» und «Hoch»<br/>Seite 1 abrufen
+    P-->>B: Treffer in der gewählten Sortierung
+    B-->>V: Aktuelle Treffer anzeigen
+```
+
+Hier wartet die Fallübersicht den laufenden Abruf ab. Alternativ kann
+sie ihn abbrechen. In beiden Fällen läuft höchstens eine Listenanfrage
+gleichzeitig.
+
 ### Volltextsuche über Fälle und Nachrichten
 
 **Vereinbart:** Die Volltextsuche gehört ausschliesslich zur Mitarbeiter-Fallübersicht und umfasst auch alle internen Memos. Angemeldete Personen mit Mitarbeiterrolle haben dieselben fachlichen Fallrechte gemäss ZUG-04. Ein Begriff aus einer Nachricht oder einem internen Memo kann den zugehörigen Fall als Treffer liefern. Mehrere passende Nachrichten desselben Falls ergeben nur einen Listeneintrag. Die Suche gilt über alle berechtigten Fälle innerhalb der aktuellen Filter, nicht nur über die gerade sichtbare Seite. Abgeschlossene Fälle werden nur bei eingeschaltetem Toggle «Abgeschlossene Fälle» berücksichtigt.

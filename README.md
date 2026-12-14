@@ -52,6 +52,33 @@ ein Mitarbeiter gemäss [FALL-10](docs/specifications/fallverwaltung.md#fall-10-
 - Prüfung und Bearbeitung durch die Immobilienbewirtschaftung
 - Orchestrierung langlebiger Bearbeitungsprozesse mit Camunda 8
 
+### Beispiel aus der lokalen Entwicklung
+
+Ein Mieter meldet ohne Konto, dass die Heizung kalt bleibt. Bei deaktivierter
+KI prüft die Verwaltung den Fall und stellt im Falldetail eine Rückfrage.
+Der Mieter antwortet über seinen persönlichen Fall-Link.
+
+```mermaid
+sequenceDiagram
+    actor M as Mieter
+    participant P as PropertyFlow
+    actor V as Verwaltung
+
+    M->>P: «Die Heizung bleibt kalt.»
+    P-->>M: Fall mit Case-ID anzeigen
+    Note over P,V: Nach der Registrierung in Camunda<br/>geht der Fall zur Mitarbeiterprüfung.
+    V->>P: Bearbeitung fortsetzen<br/>und Rückfrage senden
+    P-->>M: «Welche Räume sind betroffen?»
+    M->>P: «Das Wohnzimmer und das Bad.»
+    P-->>V: Antwort im selben Fall anzeigen
+    V->>P: Weiteres Vorgehen festlegen
+```
+
+Die [Mieteransicht](docs/frontend/ansicht-01-mieter-fallansicht.md) zeigt
+die veröffentlichten Nachrichten. Die Verwaltung sieht im
+[Falldetail](docs/frontend/ansicht-03-mitarbeiter-falldetail.md) zusätzlich
+interne Memos.
+
 ## Architektur
 
 Das PropertyFlow-Backend wird als modularer Monolith umgesetzt.

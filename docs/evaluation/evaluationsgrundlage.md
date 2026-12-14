@@ -252,6 +252,25 @@ Für PropertyFlow sind insbesondere folgende Vertrauensgrenzen relevant:
    Prozessvariablen. Unnötige fachliche oder personenbezogene Daten werden
    nicht dupliziert.
 
+Bei einer KI-Empfehlung prüft PropertyFlow die Eingaben und die Antwort
+an unterschiedlichen Stellen. Die Zahlen beziehen sich auf die fünf
+Vertrauensgrenzen oben.
+
+```mermaid
+flowchart TB
+    MIETER["Mietertext"] -->|1 · Als Daten behandeln| KONTEXT["Kontext für die<br/>Empfehlung bilden"]
+    QUELLEN["Gefundene Dokumente<br/>und frühere Fälle"] -->|3 · Quellen prüfen| KONTEXT
+    KONTEXT -->|2 · Daten minimieren| MODELL["LLM-Anbieter"]
+    MODELL -->|4 · Vorschlag| DIENST["PropertyFlow prüft Format,<br/>Belege und Fachregeln"]
+    DIENST --> FALL[("Ergebnis und Quellenbezug<br/>in PropertyFlow")]
+    DIENST -->|5 · Nur Steuerungsdaten| CAMUNDA["Camunda 8<br/>Weiteren Ablauf steuern"]
+
+    classDef primary fill:#164e73,stroke:#60a5fa,color:#ffffff
+    classDef secondary fill:#334155,stroke:#94a3b8,color:#ffffff
+    class KONTEXT,DIENST,FALL primary
+    class MIETER,QUELLEN,MODELL,CAMUNDA secondary
+```
+
 ### Guardrails
 
 Für den KI-Anteil gelten mindestens folgende Guardrails:

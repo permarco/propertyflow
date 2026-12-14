@@ -52,6 +52,19 @@ Die detaillierten Zugriffsregeln stehen in
 
 ## Core Capabilities
 
+Im Zielbild beantwortet die Triage die Frage, wie dringend ein Anliegen
+ist. Für die Empfehlung zieht PropertyFlow zusätzlich die Wissensbasis heran.
+
+```mermaid
+flowchart TB
+    MELDUNG["Mieteranliegen"] --> DATEN["Sachverhalt strukturieren"]
+    DATEN --> STUFE["Dringlichkeit bewerten"]
+    DATEN --> VORSCHLAG["Zuständigkeit und<br/>Vorgehen empfehlen"]
+    WISSEN["Richtlinien, Regelwerke<br/>und frühere Fälle"] -->|Relevante Quellen| VORSCHLAG
+    STUFE --> PRUEFUNG["Bewirtschaftung prüft<br/>Priorität und Vorgehen"]
+    VORSCHLAG --> PRUEFUNG
+```
+
 ### 1. Erfassung und Strukturierung von Mieteranliegen
 
 Mieteranliegen werden über ein Webformular oder per E-Mail erfasst

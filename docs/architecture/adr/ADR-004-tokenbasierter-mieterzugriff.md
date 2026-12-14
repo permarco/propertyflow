@@ -29,6 +29,38 @@ Die detaillierten Regeln sind in [Fallzugriff und Sicherheit](../../specificatio
 
 HTTP 303 nach erfolgreicher Fallanlage oder Nachrichtenspeicherung bleibt für Post/Redirect/Get zulässig. Er führt zur persönlichen Tokenansicht und ist von einer Weiterleitung beim Öffnen des Links zu unterscheiden.
 
+### Tokenprüfung und Wiederverwendung für E-Mails
+
+Derselbe Token wird als Prüfhash und als verschlüsselte Versandkopie
+aufbewahrt. Die Case-ID bleibt eine Referenz und gewährt allein keinen Zugang.
+
+```mermaid
+flowchart TB
+    TOKEN["Zufälliger Fall-Token"]
+    HASH[("Prüfhash")]
+    COPY[("Verschlüsselte Versandkopie")]
+    TOKEN -->|"Hash bilden"| HASH
+    TOKEN -->|"Verschlüsseln"| COPY
+
+    BROWSER["Browser mit persönlichem Fall-Link"]
+    CHECK["Bei jeder Anfrage Token,<br/>Zuordnung und Rechte prüfen"]
+    VIEW["Ein Fall unter derselben<br/>Token-URL"]
+    BROWSER --> CHECK
+    HASH --> CHECK
+    CHECK -->|"Gültig und berechtigt"| VIEW
+    CHECK -->|"Ungültig oder widerrufen"| DENY["Kein Fallzugriff"]
+
+    KEY["Schlüssel ausserhalb<br/>von Datenbank und Repository"]
+    MAIL["Versandfunktion prüft<br/>Zugang und erstellt Link"]
+    COPY --> MAIL
+    KEY --> MAIL
+    MAIL -->|"E-Mail mit demselben gültigen Link"| BROWSER
+```
+
+Nur die Versandfunktion darf die Versandkopie entschlüsseln. Der gültige
+Link erlaubt das Lesen auch nach Fallabschluss. Schreiben setzt einen
+aktiven Fall und die weiteren Fach- und Schutzprüfungen voraus.
+
 ## Begründung
 
 Der persönliche Link erfüllt den wiederholten Fallzugriff ohne Registrierung, Passwortverwaltung oder Portalnavigation. Die Trennung von Case-ID und Token erlaubt eine stabile Fallreferenz und einen unabhängig widerrufbaren Zugang.

@@ -222,6 +222,27 @@ Bei einem aktiven oder abgeschlossenen Fall ruft die sichtbare Seite periodisch 
 
 Der konkrete Lesevertrag für die ergänzenden Abrufe (Antwortformat, inkrementeller Abgleich oder Snapshot und gegebenenfalls zusätzliche Route) wird im Service-Design festgelegt. Die Browseradresse bleibt `/mieter/fall/zugang/<geheimer-token>`. Die Umsetzung verwendet Thymeleaf und gezieltes Vanilla JavaScript; eine neue Architekturentscheidung ist für diese begrenzte Aktualisierung nicht erforderlich.
 
+Im sichtbaren Browser-Tab erkennt die Fallansicht einen Abschluss und
+eine spätere Wiedereröffnung beim jeweils nächsten erfolgreichen Abruf.
+
+```mermaid
+sequenceDiagram
+    participant B as Mieteransicht
+    participant P as PropertyFlow
+
+    B->>P: Aktuellen Fallstand abrufen
+    P-->>B: Abgeschlossen
+    B->>B: Ungesendeten Text löschen<br/>und Abschlusshinweis zeigen
+    loop Alle 20 Sekunden bei sichtbarer Seite
+        B->>P: Fallstand erneut abrufen
+        P-->>B: Weiterhin abgeschlossen
+    end
+    Note over B,P: Verwaltung hat den Fall<br/>wiedereröffnet.
+    B->>P: Nächster Leseabruf
+    P-->>B: Derselbe Fall ist wieder aktiv
+    B->>B: Leeres Eingabefeld und<br/>Senden-Button anzeigen
+```
+
 ### 4.6 Weitere Anzeige- und Navigationsvorschläge aus dem Review
 
 - Die Case-ID kann kopiert werden. Sichtbare Zeitangaben umfassen den Eingang und die letzte mieteröffentliche Aktualisierung.

@@ -1022,6 +1022,21 @@ Transaktions-/Startschnittstellen und Engine-Abstimmung stehen vor Ausführung
 noch aus. Die bestehende Statusbenachrichtigung für Wiedereröffnung folgt BEN-01;
 es entsteht keine erneute Fallannahmebestätigung.
 
+Bei der Wiedereröffnung bleibt die Case-ID gleich. Der neue Durchlauf
+übernimmt den Fall erst, wenn sein Nachrichteneingang bereit ist und
+PropertyFlow die neue Zuordnung mit dem Zielstatus gespeichert hat.
+
+```mermaid
+flowchart TB
+    ALT["Abgeschlossen<br/>Bisherige Instanz beendet"]
+    ALT -->|Wiedereröffnung bestätigt| NEU["Neue Instanz prüft Auftrag,<br/>Vorgänger und Fallstand"]
+    NEU -->|Überholter oder doppelter Start| STOPP["Keine Änderung an der<br/>führenden Zuordnung"]
+    NEU -->|Übernahme zulässig| BEREIT["Nachrichteneingang vorbereiten"]
+    BEREIT --> GRUND{"Aktueller Prüfbedarf?"}
+    GRUND -->|Ja · Zuordnung speichern| REVIEW["Mitarbeiterprüfung<br/>erforderlich"]
+    GRUND -->|Nein · Zuordnung speichern| WORK["In Bearbeitung"]
+```
+
 ### Verspätete automatische Ergebnisse nach Wiedereröffnung
 
 **Bestätigt am 10.10.2026:** Verspätete automatische Ergebnisse aus der Bearbeitung vor dem letzten Fallabschluss dürfen nach einer Wiedereröffnung keine Änderungen am aktuellen Fall bewirken. Das gilt insbesondere für einen alten Abschlussvorschlag, Status- oder Dringlichkeitsänderungen, automatische Nachrichten und frühere Timerereignisse. Der wiedereröffnete Fall wird anhand seines aktuellen Fallstands weiterbearbeitet. Case-ID und bereits gespeicherter Verlauf bleiben erhalten; historische Einträge werden nicht gelöscht.
@@ -1249,6 +1264,27 @@ sind vor ausführbarer Umsetzung zu koordinieren.
 | Timer und Nachricht gleichzeitig | Genau eine logische Mitarbeiterprüfung für die betroffene Wiedervorlage; Wiederholungen erzeugen keine zusätzliche Aufgabe. |
 | Mitarbeiter setzt inzwischen bewusst einen neuen Termin | Verspäteter Kontakt oder Timer zur alten Wiedervorlage darf weder den neuen Termin aufheben noch dessen Wartevorgang abbrechen. |
 | Fall inzwischen abgeschlossen | Keine neue Aufgabe, Statusänderung oder Wiederaufnahme; alte Ergebnisse bleiben auch nach späterer Wiedereröffnung unwirksam. |
+
+Das Beispiel zeigt zwei Ereignisse zum selben Termin. Die Mieternachricht
+trifft zuerst ein. Eine spätere Auswertung ergänzt die laufende Prüfung.
+
+```mermaid
+sequenceDiagram
+    participant P as PropertyFlow
+    participant C as Camunda
+    actor V as Verwaltung
+
+    Note over P,C: Wiedervorlage mit aktivem Timer
+    P->>C: Gespeicherte Mieternachricht zuordnen
+    C->>P: Termin aufheben und<br/>Prüfstatus speichern
+    C->>C: Eine Prüfaufgabe eröffnen
+    P-->>V: Fall zur Prüfung anzeigen
+    opt Verspäteter Timer
+        C->>C: Keine zweite Prüfung eröffnen
+    end
+    Note over P,V: Die Prüfung läuft schon vor dem KI-Ergebnis.
+    P-->>V: Auswertung in derselben Prüfung anzeigen
+```
 
 Kontakt und Timer sind an Fall, führende Bearbeitung, konkreten Wiedervorlage-Aufruf
 und Terminversion zu binden. Die bei Nachrichtenspeicherung betroffene Version
