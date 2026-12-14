@@ -20,6 +20,7 @@ Prüfkriterien und geplante Tests sind noch keine bestandenen Nachweise. Die Dok
 | [Konten und Fallzugänge](konten-und-zugriffe-2026-11-16.md) | Technischer Nachweis vom 16.11.2026 |
 | [Findings und technische Regression](regression-2026-11-25.md) | Regression vom 25.11.2026; kein vollständig grüner Gesamtlauf |
 | [Retrieval-Spike](retrieval/retrieval-spike.md) | Semantische Suche: Messungen und Integrationsentscheid (Block 4) |
+| [Abschlussbeurteilung mit Antwortschema](abschlussbeurteilung-schema-2026-12-14.md) | Analyse der 6 Fehlfälle im Nachtlauf, Evaluation auf produktives Schema umgestellt: 45/51 → 49/51 (14.12.2026) |
 | [Nachtlauf KI-Evaluation](nachtlauf/) | Tägliche lokale Läufe von `dev/nightly-evaluation.ps1` (Abschlussbewertung, Mitteilungen, Wissenssuche) |
 
 ## Historische Nachweise aus Block 2
