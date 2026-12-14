@@ -486,23 +486,23 @@ Integrationen bleiben.
 
 ## Datenbankmigrationen
 
-Änderungen am relationalen Datenbankschema werden mit Flyway versioniert.
-Die Initialdateien des Backend-Profils liegen nach Modulen aufgeteilt unter
-`src/main/resources/db/backend-migration/`. `access` besitzt zwei Tabellen,
-`caseprocessing` 47. `intake`, `triage` und `recommendation` dokumentieren in
-je einer eigenen SQL-Datei ihren aktuellen Stand ohne eigene Tabellen.
-Fallbezogene Analyse- und Empfehlungsergebnisse bleiben in `caseprocessing`.
+Alle Module teilen sich eine Flyway-Versionsfolge. Beim Aufbau einer
+Datenbank führt Flyway zuerst die fünf [Initialdateien V1–V5](../../src/main/resources/db/backend-migration/README.md)
+und danach die [Updates ab V6](../../src/main/resources/db/backend-migration/updates/README.md) aus.
 
-Nach dem ausdrücklich freigegebenen Hard Reset ohne Sicherung ist die ursprüngliche
-Legacy-Kette entfernt. Additive Updates V6–V8 ergänzen Konten und Fallzugangsverwaltung (insgesamt 54 Fachtabellen).
-Neue Änderungen beginnen mit V9 in
-`db/backend-migration/updates/`. Bereits angewendete Moduldateien bleiben unverändert.
-Die Aufteilung und die getrennten lokalen Datenbanken sind unter
-[Datenbankmigrationen nach Modulen](datenbankmigrationen.md) beschrieben.
+Im Initialschema legen nur `access` und `caseprocessing` Tabellen an.
+Seit [V13](../../src/main/resources/db/backend-migration/updates/V13__recommendation_knowledge_index.sql)
+verwaltet `recommendation` den Wissensindex in `pf_knowledge_document` und
+`pf_knowledge_chunk`. Der Index enthält ausschliesslich freigegebenes Wissen
+gemäss [ADR-007](adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md#entscheidung).
+Fallbezogene Analysen und Empfehlungen speichert weiterhin `caseprocessing`.
+`intake` und `triage` haben keine eigenen Tabellen.
 
-Flyway verwaltet eine gemeinsame Versionsfolge. Die Persistence-Implementierungen
-bleiben innerhalb ihrer fachlichen Module. Hibernate/JPA darf das Schema nicht
-mit `create` oder `update` verändern.
+Jedes Modul verwaltet seine eigenen Tabellen. Bereits angewendete Migrationen
+bleiben unverändert. Hibernate/JPA darf das Schema nicht mit
+`create` oder `update` verändern. Die [Migrationsdokumentation](datenbankmigrationen.md)
+beschreibt die getrennten lokalen Datenbanken und nennt die
+[nächste freie Version](datenbankmigrationen.md#weitere-schemaänderungen).
 
 ## Zielbild
 

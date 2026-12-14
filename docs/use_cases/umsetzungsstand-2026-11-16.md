@@ -46,13 +46,14 @@ zugehörigen automatisierten Nachweise ersetzen keine Abnahme im ChatGPT-Workspa
 
 ## Datenbankstand
 
-Fünf Modulinitialskripte V1–V5 und additive Migrationen V6–V12:
-Konten, Fallzugangsprüfung, administrative Befehle, MCP-OAuth, MCP-Bestätigung
-und Audit sowie die aktuellen BPMN-Aufgabenkennungen. Bereits angewendete
-Migrationen werden nicht geändert; die nächste freie Version steht im
-[Migrationsverzeichnis](../../src/main/resources/db/backend-migration/updates/README.md). `intake`, `triage` und
-`recommendation` benötigen weiterhin keine eigenen Fachtabellen. Fallbezogene
-Ergebnisse gehören zu `caseprocessing`, Konten zu `access`.
+Das Backend verwendet das [Initialschema der fünf Module](../../src/main/resources/db/backend-migration/README.md)
+und alle nachfolgenden Updates. Die [Migrationsübersicht](../architecture/datenbankmigrationen.md#weitere-schemaänderungen)
+nennt die Änderungen je Version und die nächste freie Versionsnummer.
+
+`access` verwaltet die Konten. `caseprocessing` speichert die Fälle mit ihren
+Analyseergebnissen und Empfehlungen. Seit V13 verwaltet `recommendation`
+für UC-018 zwei eigene Tabellen mit Dokumenten und Abschnitten. Der Wissensindex enthält keine Falldaten.
+`intake` und `triage` haben keine eigenen Tabellen.
 
 ## Nachweise und verbleibende Arbeit
 

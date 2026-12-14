@@ -108,10 +108,12 @@ Lauf ist kein Nachweis der Prozessausführung. Ergebnisse stehen in
 
 ## Stufe 1 · Gastanlage und persönlicher Fall-Link
 
-`BackendMigrationPostgresTest` prüft den Neuaufbau aus den fünf Modulskripten,
-49 Fachtabellen, den Einrichtungsdatensatz und die erneute Flyway-Validierung.
-[Migrationen und Reset der isolierten Testdatenbank](../../docs/architecture/datenbankmigrationen.md)
-beschreiben die Aufteilung und den Testbetrieb. Die Legacy- und
+`BackendMigrationPostgresTest` baut das Schema aus den fünf Initialdateien und
+allen Updates auf. Der Test prüft die Reihenfolge der Migrationen, die Anzahl
+der Tabellen und den Einrichtungsdatensatz. Nach der Validierung darf ein
+zweiter Flyway-Lauf keine weitere Migration ausführen.
+Die [Migrationsdokumentation](../../docs/architecture/datenbankmigrationen.md#prüfung-und-erneuter-testreset)
+nennt die erwarteten Zahlen und beschreibt den Testbetrieb. Die Legacy- und
 Historienumstellungstests sind nach dem freigegebenen Hard Reset entfernt.
 
 Der Adaptertest verwendet die echten MVC-Controller und Thymeleaf-Templates
