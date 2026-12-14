@@ -1,6 +1,6 @@
 package com.pertegato.propertyflow.triage.ai;
 
-import com.pertegato.propertyflow.triage.service.AnalyzeTool.AnalysisModel;
+import com.pertegato.propertyflow.triage.service.AnalysisModel;
 import java.time.Duration;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutionException;

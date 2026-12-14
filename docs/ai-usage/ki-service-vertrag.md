@@ -6,6 +6,12 @@ Bei deaktivierter oder ausgefallener KI bleibt die Mitarbeiterbearbeitung mögli
 Die folgende Beschreibung dokumentiert den ursprünglichen Analysebaustein und ersetzt
 diese systemweite Anforderung nicht.
 
+> **Historisch.** Der hier beschriebene Prototyp (`AnalyzeTool`, `SpringAiAnalysisModel` und die Tests
+> `AnalyzeToolTest` und `OllamaAnalyzeToolTest`) wurde am 14.12.2026 entfernt, weil er nie produktiv
+> eingebunden war. Die Dringlichkeit bewertet heute `ConversationAnalyzer` mit strukturierter Ausgabe
+> (`AnalysisResponseSchema`, verdrahtet in `ConversationConfiguration`). Der Port `AnalysisModel` besteht
+> als eigene Schnittstelle im Paket `triage.service` weiter. Die Befehle unten sind nicht mehr ausführbar.
+
 Stand: 13.11.2026. Lernbaustein im Modul `triage`, ohne HTTP-Freigabe oder
 Änderung fachlicher Falldaten. Grundlage sind ADR-001, die Modulstruktur und
 DRING-01/02. Die bestehenden Oberflächen bleiben eine separate Demo.

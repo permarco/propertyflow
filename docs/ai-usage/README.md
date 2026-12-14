@@ -10,7 +10,7 @@ Datierte Protokolle beschreiben den jeweils geprüften Stand. Sie sind keine pau
 |---|---|
 | [Block 1: Grundgerüst und Review](block1-grundgeruest-pruefung.md) | KI-Einsatz beim Aufbau des Projektgrundgerüsts, Prüfung der Ergebnisse und bewusst durch den Entwickler getroffene Entscheidungen. |
 | [Block 2: Oberflächen und Prüfprotokoll](block2-oberflaechen-pruefung.md) | Dokument- und UI-Reviews, fachliche Abweichungen und Korrekturen sowie Unit-Test-, Mutations-, Browser- und Performance-Nachweise. |
-| [KI-Service: Vertrag und lokaler Versuch](ki-service-vertrag.md) | Java-Vertrag des isolierten Triage-Prototyps, Reproduktion mit Ollama, Messungen, Validierungsgrenzen und Veto-Notiz. |
+| [KI-Service: Vertrag und lokaler Versuch](ki-service-vertrag.md) | Java-Vertrag des isolierten, am 14.12.2026 entfernten Triage-Prototyps, Reproduktion mit Ollama, Messungen, Validierungsgrenzen und Veto-Notiz. |
 | [INITIAL-Workflow: Umsetzung und Prüfung](initial-workflow-pruefung-2026-11-15.md) | Persistenter Start, Camunda-Zuordnung und erster Statuscommit; PostgreSQL-/Engine-Nachweise und verbleibende Grenzen. |
 | [Backend-Fortsetzung: Prozesse, Kommunikation und Falldaten](backend-fortsetzung-pruefung-2026-11-15.md) | Mailversand, Triage, native Mitarbeiterentscheidungen, Mieternachrichten, Mitarbeiterkommunikation und Falldaten; Integrations- und Browsernachweise. |
 | [Antwortauswertung und Falllebenszyklus](antwortauswertung-und-lebenszyklus-pruefung-2026-11-15.md) | Zentrale Auswertung, Empfehlung, Wartepfade, Terminänderung, Wiedereröffnung und manuelle Aufhebung von Antwortbedarf; aktuelle Prüfungen und verbleibende Laufzeitlücken. |
