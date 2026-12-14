@@ -159,7 +159,7 @@ in Abschnitten, die als **aktueller Stand** gelesen werden:
 - Wortlaut: «Vergleiche typgleich formulieren (keine `contains`/`equals` zwischen String und Record). Eine negative Prüfung (`assertFalse`, `assertNull`) braucht im selben Test eine positive Gegenprobe desselben Ausdrucks.»
 - Risiko: gering.
 
-**G-07 · Anzeigetexte für Fachstatus nur einmal definieren** → JAVA_GUIDELINES «Struktur» — **übernommen am 30.11.2026** (der heutige Code widerspricht an drei Stellen)
+**G-07 · Anzeigetexte für Fachstatus nur einmal definieren** → JAVA_GUIDELINES «Struktur» — **übernommen am 30.11.2026**; Code am 14.12.2026 angeglichen: Fallstatus und Dringlichkeit tragen ihren Anzeigetext im Enum (`CaseStatus.label()`, `Urgency.label()`), ebenso die Rollentexte im Verlauf (`PublicAuthor.label()`, `UrgencySource.label()`), Web, MCP, Mail und Änderungsverlauf verwenden ihn gemeinsam
 - Quelle: Befund C-01. `PersonalCaseController`, `BackendFallstandTool` und `CaseMailService` ordnen den Status je selbst einem Text zu.
 - Wortlaut: «Deutsche Anzeigetexte für Enums (Status, Dringlichkeit) werden an genau einer Stelle definiert und von Web, MCP und Mail gemeinsam verwendet.»
 - Risiko: gering. Löst ein Refactoring an drei Stellen aus.
@@ -222,7 +222,7 @@ Stand nach den Korrekturen vom 30.11.2026. Erneute Linkprüfung: 0 tote Links, k
 ## Gravierende Abweichungen – Entscheidung nötig
 
 **C-01 · Statusmail-Text** – entschieden am 30.11.2026: Option A, Code an die Spezifikation angeglichen.
-Das Zusammenführen der drei Zuordnungen bleibt Guideline-Kandidat G-07.
+Das Zusammenführen der drei Zuordnungen ist am 14.12.2026 erledigt (siehe G-07).
 
 **K-07 · MCP-Delegation** – geklärt am 30.11.2026: Die Wirkung eines Entzugs auf bestehende Delegationen ist
 umgesetzt. Offen ist nur ein durchgehender Test mit gesperrtem Konto in PostgreSQL.

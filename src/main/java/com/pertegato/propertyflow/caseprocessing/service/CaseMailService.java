@@ -1,5 +1,7 @@
 package com.pertegato.propertyflow.caseprocessing.service;
 
+import com.pertegato.propertyflow.caseprocessing.contract.CaseStatus;
+import com.pertegato.propertyflow.caseprocessing.contract.Urgency;
 import com.pertegato.propertyflow.caseprocessing.delivery.CaseMailSender;
 import com.pertegato.propertyflow.caseprocessing.delivery.CaseMailSender.Mail;
 import com.pertegato.propertyflow.caseprocessing.delivery.CaseMailSender.SendResult;
@@ -156,27 +158,22 @@ public class CaseMailService {
             return "Ihr Anliegen wurde gespeichert.";
         }
         if ("URGENCY_CHANGED".equals(delivery.type())) {
-            String label = switch (store.eventUrgency(delivery.id())) {
-                case "CRITICAL" -> "Kritisch";
-                case "HIGH" -> "Hoch";
-                case "NORMAL" -> "Normal";
-                case "LOW" -> "Niedrig";
-                default -> throw new WorkflowRejectedException("INVALID_URGENCY_EVENT");
-            };
-            return "Die Dringlichkeit Ihres Falls wurde geändert: " + label + ".";
+            Urgency urgency = parse(Urgency.class, store.eventUrgency(delivery.id()), "INVALID_URGENCY_EVENT");
+            return "Die Dringlichkeit Ihres Falls wurde geändert: " + urgency.label() + ".";
         }
         require("STATUS_CHANGED".equals(delivery.type()), "UNKNOWN_MAIL_TYPE");
-        String status = store.eventStatus(delivery.id());
-        String label = switch (status) {
-            case "UNDER_CLARIFICATION" -> "In Abklärung";
-            case "WAITING_FOR_TENANT" -> "Wartet auf Mieterantwort";
-            case "STAFF_REVIEW_REQUIRED" -> "Mitarbeiterprüfung erforderlich";
-            case "IN_PROGRESS" -> "In Bearbeitung";
-            case "WAITING_FOR_EXTERNAL" -> "Wartet auf externe Rückmeldung";
-            case "WAITING_FOR_FOLLOW_UP" -> "Wartet auf Wiedervorlage";
-            default -> throw new WorkflowRejectedException("STATUS_HAS_NO_MAIL_NOTIFICATION");
-        };
-        return "Der Status Ihres Falls wurde geändert: " + label + ".";
+        CaseStatus status = parse(CaseStatus.class, store.eventStatus(delivery.id()), "STATUS_HAS_NO_MAIL_NOTIFICATION");
+        // Eingang und Abschluss haben eigene Mitteilungen und lösen keine Statusmail aus.
+        require(status != CaseStatus.RECEIVED && status != CaseStatus.CLOSED, "STATUS_HAS_NO_MAIL_NOTIFICATION");
+        return "Der Status Ihres Falls wurde geändert: " + status.label() + ".";
+    }
+
+    private static <E extends Enum<E>> E parse(Class<E> type, String value, String error) {
+        try {
+            return Enum.valueOf(type, value);
+        } catch (IllegalArgumentException | NullPointerException exception) {
+            throw new WorkflowRejectedException(error);
+        }
     }
 
     private Delivery owned(UUID id, long instanceKey) {

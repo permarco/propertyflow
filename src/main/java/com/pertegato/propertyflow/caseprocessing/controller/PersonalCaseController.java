@@ -93,11 +93,7 @@ public class PersonalCaseController {
     private static List<HistoryEntry> history(TenantCaseView view) {
         List<HistoryEvent> events = new ArrayList<>();
         for (PublicMessage message : view.messages()) {
-            String role = switch (message.author()) {
-                case TENANT -> "Mieter";
-                case STAFF -> "Immobilienverwaltung";
-                case SYSTEM -> "System";
-            };
+            String role = message.author().label();
             events.add(new HistoryEvent("message", message.id(), role, message.text(), message.occurredAt(), answerLabel(message), null));
         }
         for (UrgencyChange change : view.urgencyHistory()) {
@@ -114,25 +110,11 @@ public class PersonalCaseController {
     }
 
     static String statusLabel(CaseStatus status) {
-        return switch (status) {
-            case RECEIVED -> "Eingegangen";
-            case UNDER_CLARIFICATION -> "In Abklärung";
-            case STAFF_REVIEW_REQUIRED -> "Mitarbeiterprüfung erforderlich";
-            case IN_PROGRESS -> "In Bearbeitung";
-            case WAITING_FOR_TENANT -> "Wartet auf Mieterantwort";
-            case WAITING_FOR_EXTERNAL -> "Wartet auf externe Rückmeldung";
-            case WAITING_FOR_FOLLOW_UP -> "Wartet auf Wiedervorlage";
-            case CLOSED -> "Abgeschlossen";
-        };
+        return status.label();
     }
 
     static String urgencyLabel(Urgency urgency) {
-        return switch (urgency) {
-            case CRITICAL -> "Kritisch";
-            case HIGH -> "Hoch";
-            case NORMAL -> "Normal";
-            case LOW -> "Niedrig";
-        };
+        return urgency.label();
     }
 
     static String urgencyCss(Urgency urgency) {
@@ -145,10 +127,7 @@ public class PersonalCaseController {
     }
 
     static String urgencySourceLabel(UrgencySource source) {
-        return switch (source) {
-            case STAFF -> "Immobilienverwaltung";
-            case SYSTEM -> "System";
-        };
+        return source.label();
     }
 
     static String answerLabel(PublicMessage message) {
