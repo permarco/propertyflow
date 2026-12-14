@@ -433,11 +433,15 @@ auf die Aktion und den konkreten Fall.
 ### 6.10 Benachrichtigungen und Zustellung
 
 Die [zentrale Benachrichtigungs-Spezifikation](specifications/benachrichtigungen-und-zustellung.md)
-führt E-Mail-Auslöser für Fallannahme, eigene Mieter-Nachrichten, veröffentlichte
-externe Antworten, sichtbare Status- und wirksame Dringlichkeitsänderungen sowie Abschluss. Interne Memos,
-Entwürfe und technische Schritte lösen keine Mieter-E-Mail aus. Die E-Mail
-enthält eine kurze Information und den gleichbleibenden gültigen persönlichen
-Link; vollständige Nachrichten bleiben in der Fallansicht. Versandpflicht,
+regelt E-Mails bei Fallannahme, eigenen Mieternachrichten, veröffentlichten
+externen Antworten, sichtbaren Statuswechseln und wirksamen Dringlichkeitsänderungen.
+Der Wechsel zu «Abgeschlossen» selbst löst gemäss
+[BEN-05](specifications/benachrichtigungen-und-zustellung.md#ben-05-fallabschluss-und-sicherheit)
+keine E-Mail aus. Interne Memos, Entwürfe und technische Schritte bleiben
+ebenfalls ohne Benachrichtigung an den Mieter.
+
+Die E-Mail enthält einen kurzen Hinweis und den gleichbleibenden gültigen
+persönlichen Link. Vollständige Nachrichten bleiben in der Fallansicht. Versandpflicht,
 Wiederholungen und Fehlerzustände werden vom fachlichen Fallstatus getrennt.
 
 ### 6.11 Dringlichkeitsbewertung

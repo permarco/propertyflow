@@ -58,10 +58,14 @@ keine doppelten Nachrichten oder Aufgaben erzeugen und keinen abgeschlossenen Fa
 verändern. Die Rückkehr der KI aktiviert keine rückwirkenden automatischen Aktionen.
 
 Automatische Abschlüsse bleiben bis zur bestandenen fachlichen Evaluation und
-ausdrücklichen Freigabe gesperrt. Ein KI-Ausfall lockert diese Sperre nicht. Manuelle
-Abschlüsse unter Mitarbeiterverantwortung benötigen keine bestandene Modellevaluation;
-die fachlichen Abschlussbedingungen und die individuelle Abschlussmitteilung bleiben
-verbindlich.
+ausdrücklichen Freigabe gesperrt. Ein KI-Ausfall lockert diese Sperre nicht.
+Vor einem automatischen Abschluss muss PropertyFlow gemäss
+[BEN-05](benachrichtigungen-und-zustellung.md#ben-05-fallabschluss-und-sicherheit)
+die individuelle Nachricht prüfen, veröffentlichen und den Versand beauftragen.
+
+Mitarbeitende dürfen einen Fall auch ohne bestandene Modellevaluation manuell
+abschliessen, wenn die fachlichen Abschlussbedingungen erfüllt sind. Eine
+Nachricht an den Mieter vor dem manuellen Abschluss ist freiwillig.
 
 Für einen gespeicherten Fall hängt der manuelle Weg davon ab, ob Camunda
 die Bearbeitung steuern kann. Das Beispiel zeigt die Abklärung bei einem
