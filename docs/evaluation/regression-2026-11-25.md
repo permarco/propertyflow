@@ -191,3 +191,7 @@ Automatischer Abschluss, Modellqualität, vollständige OpenAPI-Parität,
 UC-027 als eigenständiger kritischer Entscheidungsablauf, der Nachweis im
 ChatGPT-Workspace und die betriebliche Gesamtabnahme bleiben separate Aufgaben.
 Ein grüner technischer Testlauf erteilt diese Freigaben nicht.
+
+**Nachtrag vom 14.12.2026 zu UC-027.** Gemäss [Entscheid vom 25.11.2026](../use_cases/UC-027-kritische-fallentscheidung-treffen.md#entscheid-vom-25112026)
+entfällt der hier noch als offen aufgeführte separate Ablauf. Der Mitarbeiter
+entscheidet in der Mitarbeiterprüfung über «Bearbeitung fortsetzen».

@@ -121,9 +121,17 @@ Für die Web-Aktion «Bearbeitung fortsetzen» verwendet der Browser `POST /mita
 
 **Fall wiedereröffnen.** Über `POST /mitarbeiter/faelle/{id}/wiedereroeffnen` fordert ein berechtigter Mitarbeiter die Wiedereröffnung eines abgeschlossenen Falls an. Camunda veranlasst den neuen Status. `200` folgt erst auf die dauerhafte Speicherung von «In Bearbeitung» oder «Mitarbeiterprüfung erforderlich» samt Nachweis der Wiedereröffnung. Case-ID und Historie bleiben erhalten. Wie der Prozess bei einer bereits beendeten Camunda-Instanz fortgesetzt wird, bleibt im BPMN-Entwurf festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-015](../use_cases/UC-015-fall-wiedereroeffnen.md)
 
-**Antwortbedarf aufheben.** Über `POST /mitarbeiter/faelle/{id}/nachrichten/{messageId}/antwortbedarf-aufheben` übergibt PropertyFlow den Auftrag für die geprüfte Rückfrage synchron an den zugeordneten Fallprozess. `200` setzt die dauerhaft gespeicherte Aufhebung und einen allfälligen Statuswechsel voraus. Camunda veranlasst «In Bearbeitung» nur, wenn keine offene Rückfrage, keine laufende Wiedervorlage und kein vorrangiger Mitarbeiterprüfbedarf mehr bestehen. Die Empfangsstelle im BPMN und der Abgleich mit der gespeicherten Aufhebung bleiben festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-028](../use_cases/UC-028-antwortbedarf-aufheben.md) · [FALL-05](../specifications/fallverwaltung.md#status-nach-manuellem-aufheben-des-antwortbedarfs)
+**Antwortbedarf aufheben.** Über `POST /mitarbeiter/faelle/{id}/antwortbedarf-aufheben` übergibt PropertyFlow den Auftrag synchron an den zugeordneten Fallprozess.
+Das Formularfeld `messageId` bezeichnet die gewählte Rückfrage. Die Antwort `200` setzt voraus, dass die Aufhebung und ein allfälliger Statuswechsel dauerhaft gespeichert sind.
+Camunda veranlasst den Wechsel von «Wartet auf Mieterantwort» zu «In Bearbeitung», wenn der letzte Antwortbedarf entfällt und kein vorrangiger Prüfbedarf besteht.
+Eine laufende Wiedervorlage oder Mitarbeiterprüfung bleibt bestehen. Während einer externen Wartephase bleiben der Status «Wartet auf externe Rückmeldung» und dieselbe Warteaufgabe auch nach Aufhebung des letzten Antwortbedarfs erhalten.
+[OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-028](../use_cases/UC-028-antwortbedarf-aufheben.md) · [FALL-05](../specifications/fallverwaltung.md#status-nach-manuellem-aufheben-des-antwortbedarfs) · [FALL-12](../specifications/fallverwaltung.md#fall-12-warten-auf-externe-rückmeldung)
 
-**Kritische Fallentscheidung treffen.** Seit dem Entscheid vom 25.11.2026 gibt es dafür keinen eigenen Endpunkt und keine eigene User Task. Ein kritischer Prüfgrund nach FALL-10 führt zu «Mitarbeiterprüfung erforderlich». Der Mitarbeiter entscheidet über «Bearbeitung fortsetzen» mit optionaler Begründung; PropertyFlow schliesst dabei die User Task «Fall prüfen und Vorgehen entscheiden» synchron ab. [UC-027](../use_cases/UC-027-kritische-fallentscheidung-treffen.md) · [UC-012](../use_cases/UC-012-fall-fachlich-steuern.md)
+**Kritische Fallentscheidung treffen.** Bei einem Prüfgrund nach [FALL-10](../specifications/fallverwaltung.md#fall-10-automatisierung-und-menschliche-freigabe) erhält der Fall den Status «Mitarbeiterprüfung erforderlich».
+Ein berechtigter Mitarbeiter entscheidet über das Vorgehen. Er hält es in der optionalen Begründung zur Fortsetzung oder in einem internen Memo fest.
+Mit «Bearbeitung fortsetzen» schliesst PropertyFlow die Camunda-Aufgabe «Fall prüfen und Vorgehen entscheiden» synchron ab.
+Die Entscheidung gilt für den geprüften Fallstand. Die Fortsetzung allein gibt weder Kosten noch Folgeaufträge frei.
+Gemäss [UC-027 · Entscheid vom 25.11.2026](../use_cases/UC-027-kritische-fallentscheidung-treffen.md#entscheid-vom-25112026) gibt es dafür keinen eigenen Endpunkt und keine zusätzliche User Task.
 
 Job Worker beziehen ihre Aufträge über die Camunda-Worker-Schnittstelle und melden den Abschluss oder Fehler für den jeweiligen Job. Camunda ordnet diese Meldungen über den Job-Schlüssel zu. Die Prozessinstanz aus dem Job dient PropertyFlow zur Prüfung der Fallzuordnung. [Camunda 8.9 – Job Worker](https://docs.camunda.io/docs/8.9/apis-tools/java-client/job-worker/)
 
@@ -229,16 +237,19 @@ ab. Dauerhafte Speicherung, Camunda-Anbindung und Ausfalltest stehen aus.
 Der OpenAPI-Vertrag enthält zudem das Erfassungsformular, den Zugriff über
 das Mieterkonto, Anmeldung, Registrierung und Abmeldung, die Fallübersicht
 und das Falldetail für Mitarbeitende sowie die vorhandenen Demo-Formulare für
-Mitarbeiternachrichten, Memos und Fallaktionen. Die OpenAPI enthält zusätzlich
-die Zielverträge «Bearbeitung fortsetzen», «Dringlichkeit ändern», «Objekt
-und Wohnung zuordnen», «Externe Fallnachricht veröffentlichen», «Internes
-Memo speichern», «Wiedervorlage verwalten», «Fall abschliessen» und «Fall
-wiedereröffnen», «Antwortbedarf aufheben» und «Kritische Fallentscheidung
-treffen» aus SS-003.
+Mitarbeiternachrichten, Memos und Fallaktionen.
+
+Für die Mitarbeiteraktionen aus [SS-003](#ss-003--camunda-integrationsvertrag)
+beschreibt die OpenAPI unter anderem «Bearbeitung fortsetzen», «Dringlichkeit ändern»,
+«Objekt und Wohnung zuordnen», «Externe Fallnachricht veröffentlichen»,
+«Internes Memo speichern», «Wiedervorlage verwalten», «Fall abschliessen»,
+«Fall wiedereröffnen» und «Antwortbedarf aufheben».
+Für [UC-027](../use_cases/UC-027-kritische-fallentscheidung-treffen.md) nutzt der Browser den Endpunkt
+`POST /mitarbeiter/faelle/{id}/bearbeitung-fortsetzen` aus [UC-012](../use_cases/UC-012-fall-fachlich-steuern.md).
+
 Für UC-004 definiert die OpenAPI den Start mit Live-Stream und einen Abbruch
 für den konkreten Versuch.
 [UC-010](../use_cases/UC-010-externe-fallnachricht-veroeffentlichen.md) ·
-[UC-012](../use_cases/UC-012-fall-fachlich-steuern.md) ·
 [UC-004](../use_cases/UC-004-ki-analyse-durchfuehren.md)
 
 ### Mitarbeiterkonto anlegen

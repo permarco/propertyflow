@@ -2263,10 +2263,13 @@ paths:
         Die Nachricht und ihre ursprüngliche Kennzeichnung bleiben im Verlauf.
         Andere offene Rückfragen bleiben bestehen (UC-028, KOM-03).
 
-        Camunda veranlasst den Wechsel zu «In Bearbeitung» nur, wenn nach
-        der Aufhebung keine offene Rückfrage, keine laufende Wiedervorlage
-        und kein vorrangiger Mitarbeiterprüfbedarf mehr bestehen. PropertyFlow
-        speichert Aufhebung und einen allfälligen Statuswechsel konsistent
+        Camunda veranlasst den Wechsel von «Wartet auf Mieterantwort» zu
+        «In Bearbeitung», wenn der letzte Antwortbedarf entfällt und kein
+        vorrangiger Prüfbedarf besteht. Eine laufende Wiedervorlage oder
+        Mitarbeiterprüfung bleibt bestehen. Bei «Wartet auf externe Rückmeldung»
+        bleiben Status und Warteaufgabe auch nach Aufhebung des letzten
+        Antwortbedarfs unverändert (FALL-12). PropertyFlow speichert die
+        Aufhebung und einen allfälligen Statuswechsel konsistent
         auf dem aktuellen Fallstand. Eine verspätete Auswertung reaktiviert
         den aufgehobenen Antwortbedarf nicht (FALL-05).
       security:
