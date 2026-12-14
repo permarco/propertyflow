@@ -101,6 +101,10 @@ führt keine Wiederholungen aus. Modellqualität, produktiver Wissensbestand, MC
 E-Mail-Eingang, vollständiger kritischer Entscheidungsvertrag und auditierte
 betriebliche Wiederaufnahme bleiben eigenständige offene Punkte.
 
+**Nachtrag vom 14.12.2026 zu UC-027.** Für kritische Fallentscheidungen gilt
+seit dem [Entscheid vom 25.11.2026](../use_cases/UC-027-kritische-fallentscheidung-treffen.md#entscheid-vom-25112026)
+der bestehende Vertrag für «Bearbeitung fortsetzen».
+
 [Formulierungsannahmen](../architecture/ki-formulierung-2026-11-16.md) ·
 [Betrieb, BPMN und CI](../architecture/betriebsuebersicht-und-ci-2026-11-16.md) ·
 [Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md)

@@ -1,6 +1,9 @@
 # Use-Case-Umsetzung im integrierten Backend
 
-Stand: 30.11.2026 (Zeile 018 um die Wissenssuche ergänzt); ursprüngliche Fassung vom 16.11.2026. Diese Übersicht ersetzt die historischen Implementierungsangaben
+Die ursprüngliche Fassung vom 16.11.2026 wurde am 30.11.2026 um die Wissenssuche
+(UC-018) ergänzt. Die Zeile zu UC-027 berücksichtigt seit dem 14.12.2026 den Entscheid vom 25.11.2026.
+
+Diese Übersicht ersetzt die historischen Implementierungsangaben
 in der ursprünglichen Use-Case-Liste. Die fachlichen Anforderungen der einzelnen
 Use Cases bleiben verbindlich. «Umgesetzt» bedeutet nicht automatisch vollständig
 produktiv abgenommen. Die Modellevaluation ist zurückgestellt.
@@ -37,7 +40,7 @@ zugehörigen automatisierten Nachweise ersetzen keine Abnahme im ChatGPT-Workspa
 | 024 | Fall-Link ersetzen | Neu: separate Fallzugangsverwaltung, serverseitige Prüfung, `CaseAccessAdministrationService` | Atomarer Ersatz, Audit, Outbox, Wiederholungsschutz; unabhängig von Camunda |
 | 025 | Kontaktadresse ändern | Neu: bestätigte Zieladresse, gleichzeitiger Linkersatz, ursprüngliche Adresse erhalten | Kontozugriff wechselt ab nächster Anfrage; Browser-/DB-Prüfung |
 | 026 | Abmelden | Gemeinsamer Logout für Mitarbeiter- und Mietersitzung | CSRF-Prüfung, Sitzung invalidieren; Browserprüfung |
-| 027 | Kritisch entscheiden | Menschliche Prüfgründe und prozessgebundene Mitarbeiterentscheidungen vorhanden | Eigenständiger Freigeben-/Ablehnen-/Klärungsablauf noch nicht vollständig umgesetzt; Bearbeitung fortsetzen erteilt keine Kosten- oder Auftragsfreigabe |
+| 027 | [Kritisch entscheiden](UC-027-kritische-fallentscheidung-treffen.md) | Umgesetzt über die Mitarbeiterprüfung und «Bearbeitung fortsetzen» ([UC-012](UC-012-fall-fachlich-steuern.md)). | `CriticalReviewCamundaTest` prüft den Ablauf. Gemäss [Entscheid vom 25.11.2026](UC-027-kritische-fallentscheidung-treffen.md#entscheid-vom-25112026) ist kein eigener Freigabe-, Ablehnungs- oder Klärungsablauf vorgesehen. Die Fortsetzung allein gibt weder Kosten noch Aufträge frei. |
 | 028 | Antwortbedarf aufheben | Mitarbeiteraktion mit persistentem Auftrag und Prozessprüfung | Technische Umsetzung vorhanden; nicht separat im neuen Kontenbrowserlauf geprüft |
 | 029 | Mitarbeiterzugriff entziehen | Neu: Kontosperre/Rollenentzug, persönliches Audit, Absende-ID und letzter-Administrator-Schutz | Bereits offene Websitzung verliert Rechte; Parallelität geprüft. `McpOAuthFlowTest` prüft den Entzug von Mitarbeiter-Scopes; Workspace-Abnahme separat |
 
