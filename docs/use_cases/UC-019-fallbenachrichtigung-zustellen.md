@@ -5,7 +5,7 @@
 **Use Case ID:** UC-019  
 **Use Case Name:** Fallbenachrichtigung zustellen  
 **Primary Actor:** Mieterin oder Mieter als Empfänger  
-**Supporting Actors:** Camunda-Fallprozess für Statusmails und E-Mail-Dienst\
+**Supporting Actors:** Camunda-Versandprozess und E-Mail-Dienst\
 **Goal:** Über eine gespeicherte, für den Mieter sichtbare Änderung informiert werden und die zugehörige Fallansicht öffnen können.  
 **Status:** Im integrierten Backend technisch umgesetzt: `CaseMailService` mit persistenten Versandaufträgen und Zustellzuständen sowie eigenem Camunda-Mailprozess; im Dev-Betrieb SMTP an Mailpit. Nicht jede Fehlerphase ist neu geprüft. [Umsetzungsmatrix](umsetzungsstand-2026-11-16.md)
 
@@ -17,7 +17,7 @@
 flowchart LR
 AKTEUR["Mieterin / Mieter"]:::participant
 MAIL["E-Mail-Dienst (System)"]:::participant
-CAMUNDA["Camunda-Fallprozess (System)"]:::participant
+CAMUNDA["Camunda-Versandprozess (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
     UC(["UC-019 · Fallbenachrichtigung zustellen"]):::goal
@@ -25,7 +25,7 @@ end
 
 AKTEUR --- UC
 UC --- MAIL
-CAMUNDA ---|"veranlasst Statusmail"| UC
+CAMUNDA ---|"beauftragt Mail-Worker"| UC
 classDef participant fill:#1e293b,stroke:#94a3b8,color:#ffffff
 classDef goal fill:#334155,stroke:#6d8eae,color:#ffffff
 style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
@@ -33,12 +33,12 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 
 ## Preconditions
 
-- Ein nach BEN-01 benachrichtigungspflichtiges Ereignis ist dauerhaft gespeichert.
+- PropertyFlow hat das Ereignis und die Versandpflicht gemäss [BEN-01](../specifications/benachrichtigungen-und-zustellung.md#ben-01-auslöser-und-ausschlüsse) dauerhaft gespeichert.
 - Der Fall hat eine Kontaktadresse.
 
 ## Main Success Scenario
 
-1. PropertyFlow veranlasst für das gespeicherte Ereignis einen nachvollziehbaren Versand. Bei einer Statusmail beauftragt Camunda den wiederverwendbaren Mail-Worker über einen Send Task mit der Referenz auf den gespeicherten Statuswechsel.
+1. Der Versandstarter übergibt die Auftragsreferenz `mailOrderRef` an den eigenständigen Camunda-Prozess «Fallbenachrichtigung versenden». Dieser prüft den Auftrag und beauftragt den Mail-Worker über den passenden Send Task. Der Fallprozess kann unabhängig davon weiterlaufen oder enden. [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe)
 2. Der Mail-Worker lädt über den PropertyFlow-Anwendungsdienst das auslösende Ereignis, die aktuelle Fall-Kontaktadresse und den aktuell gültigen persönlichen Zugang aus der Falldatenbank. Bei einer geprüften Adresskorrektur desselben Mieters vor dem Versand verwendet er die neue Adresse. Die E-Mail bezieht sich weiterhin auf das ursprüngliche Ereignis. [BEN-02](../specifications/benachrichtigungen-und-zustellung.md#ben-02-empfänger-inhalt-und-persönlicher-link)
 3. Die Versandfunktion erstellt aus einer festen Vorlage einen kurzen Hinweis mit Case-ID, gültigem Fall-Link und Vertraulichkeitshinweis. Bei einer veröffentlichten Rückfrage mit Antwortbedarf macht die Vorlage den Handlungsbedarf deutlich.
 4. Die Versandfunktion übergibt die E-Mail nachgelagert an den E-Mail-Dienst und hält dessen Annahme fest.
@@ -46,53 +46,53 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 
 ### Sequenzdiagramm · Statusmail
 
-Das Diagramm zeigt den Versand einer Statusmail nach Speicherung des Statuswechsels. Falländerung und Versandpflicht müssen auch nach einem Neustart nachvollziehbar sein.
+Das Beispiel zeigt eine dauerhaft abgelehnte Statusmail. Der Versandprozess
+hält den Fehler fest. Nur der führende Fallprozess kann eine Mitarbeiterprüfung
+veranlassen. Den erfolgreichen Versand zeigt [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe).
 
 ```mermaid
 ---
 config:
   sequence:
-    actorMargin: 35
     mirrorActors: false
-    width: 115
+    actorMargin: 25
+    width: 135
 ---
 sequenceDiagram
-    participant Prozess as Camunda-Fallprozess
-    participant Versand as Mail-Worker
-    participant Fall as PropertyFlow-Anwendungsdienst
-    participant Mail as E-Mail-Dienst
+    participant F as Fallprozess
+    participant P as PropertyFlow
+    participant V as Versandprozess
+    participant W as Mail-Worker
+    participant M as E-Mail-Dienst
 
-    Note over Prozess,Fall: Statuswechsel ist gespeichert
-    Versand->>Prozess: Job für Send Task abrufen
-    Prozess-->>Versand: Referenz auf Statuswechsel
-    Versand->>Fall: Versanddaten zur Referenz laden
-    Fall-->>Versand: Ereignis, aktuelle Adresse und gültiger Zugang
-    Versand->>Versand: Statusmail erstellen
-    Versand->>Mail: E-Mail übergeben
-    alt Annahme durch E-Mail-Dienst bestätigt
-        Mail-->>Versand: Annahme bestätigen
-        Versand->>Fall: Übergabe vermerken
-        Versand->>Prozess: Job abschliessen
-    else E-Mail-Dienst lehnt Statusmail dauerhaft ab
-        Mail-->>Versand: Ablehnung melden
-        Versand->>Fall: Ablehnung speichern
-        Fall-->>Versand: Commit bestätigt
-        Versand->>Prozess: Job mit «Klärung nötig» abschliessen
-        opt Fall ist aktiv
-            Prozess->>Prozess: Mitarbeiterprüfung eröffnen
-            Note over Prozess,Fall: Status-Worker speichert<br/>«Mitarbeiterprüfung erforderlich»
-        end
-    else Timeout nach möglicher Übergabe
-        Note over Versand,Mail: Übermittlung unklar
-        Versand->>Fall: Unklaren Ausgang festhalten
+    Note over F,P: Statuswechsel und<br/>Versandpflicht gespeichert
+    P->>V: Mit mailOrderRef starten
+    W->>V: Versandjob abrufen
+    V-->>W: Job für Statusmail
+    W->>P: Versanddaten laden
+    P-->>W: Ereignis, aktuelle Adresse und gültiger Link
+    W->>M: Statusmail übergeben
+    M-->>W: Dauerhaft abgelehnt
+    W->>P: Ablehnung speichern
+    P-->>W: Speicherung bestätigt
+    W->>V: BPMN-Fehler melden
+    W->>V: Folgejob abrufen
+    V-->>W: Versandproblem festhalten
+    alt Fall aktiv
+        W->>P: Prüfbedarf speichern
+        P->>F: Prüfbedarf separat melden
+        F->>F: Mitarbeiterprüfung<br/>eröffnen oder ergänzen
+    else Fall abgeschlossen
+        W->>P: Nur internen Hinweis speichern
     end
 ```
 
 ## Alternative Flows
 
 - **Vorübergehender Versandfehler.** Die Versandpflicht bleibt nachvollziehbar und der Auftrag kann wiederholt werden. Die gespeicherte Falländerung bleibt wirksam.
-- **Dauerhafte Ablehnung einer Statusmail.** Der Mail-Worker speichert die Ablehnung in PropertyFlow. Nach dem Commit schliesst er den Job des Send Tasks mit dem fachlichen Ergebnis «Klärung nötig» ab. Camunda eröffnet bei einem aktiven Fall die Mitarbeiterprüfung. Der zuständige Status-Worker speichert «Mitarbeiterprüfung erforderlich» mit dem internen Prüfgrund «E-Mail-Versand klären». Bei einem abgeschlossenen Fall bleibt die Ablehnung als interner Hinweis am Fall nachvollziehbar. [SS-002](../architecture/schnittstellenentwurf-block-3.md#ss-002--statusmail-aus-dem-fallprozess) · [BEN-04](../specifications/benachrichtigungen-und-zustellung.md#ben-04-wiederholungen-und-zustellnachweis)
-- **Unklarer Übermittlungsausgang, Rückläufer oder anderer dauerhafter Fehler.** PropertyFlow hält den Zustand nachvollziehbar fest. Bei klärungsbedürftigem Versand gilt für aktive Fälle der Prüfhinweis aus FALL-05. Ein abgeschlossener Fall bleibt abgeschlossen.
+- **Dauerhafte Ablehnung einer Statusmail.** Bei einem aktiven Fall ergänzt der Fallprozess eine offene Prüfung um den Grund «E-Mail-Versand klären» oder eröffnet eine Prüfung. Ein abgeschlossener Fall bleibt abgeschlossen. [SS-002](../architecture/schnittstellenentwurf-block-3.md#ss-002--versand-von-fallbenachrichtigungen)
+- **Unklarer Übermittlungsausgang.** Ist die SMTP-Annahme ungewiss, speichert PropertyFlow den Ausgang als unklar und veranlasst die Klärung. Der Mail-Worker sendet die E-Mail in diesem Fall nicht automatisch erneut. [BEN-04](../specifications/benachrichtigungen-und-zustellung.md#ben-04-wiederholungen-und-zustellnachweis)
+- **Späterer Rückläufer.** Die Verarbeitung von Rückläufern nach bestätigter Annahme ist noch offen.
 - **Fallzugang ungültig oder Versandkopie unlesbar.** Die Versandfunktion blockiert die E-Mail mit Fall-Link und macht den Klärungsbedarf sichtbar.
 
 ## Postconditions
@@ -108,4 +108,4 @@ sequenceDiagram
 - **UC-019-AK-02:** Den E-Mail-Dienst während einer Falländerung abschalten und PropertyFlow neu starten. Die Änderung und der Auftrag bleiben erhalten. Eine Wiederholung desselben Ereignisses erzeugt keinen zusätzlichen logischen Auftrag.
 - **UC-019-AK-03:** Einen ungültigen Zugang und einen unklaren Übermittlungsausgang prüfen. Der Versandstatus macht die jeweilige Situation nachvollziehbar.
 - **UC-019-AK-04:** Eine Statusmail wartet auf den ersten Versand. Die Verwaltung korrigiert die Fall-Kontaktadresse desselben Mieters geprüft von A auf B. Der Mail-Worker lädt die Versanddaten und sendet die Mail an B mit dem aktuell gültigen Fall-Link. Die Mail beschreibt den ursprünglich gespeicherten Statuswechsel. A erhält diese Mail nicht.
-- **UC-019-AK-05:** Der E-Mail-Dienst lehnt die Statusmail eines aktiven Falls auf «In Bearbeitung» wegen einer ungültigen Empfängeradresse dauerhaft ab. Die Ablehnung ist gespeichert, bevor der Mail-Worker «Klärung nötig» an Camunda meldet. Camunda eröffnet die Mitarbeiterprüfung und der Status-Worker speichert «Mitarbeiterprüfung erforderlich» mit dem internen Prüfgrund «E-Mail-Versand klären». Der ursprüngliche Statuswechsel bleibt im Verlauf erhalten.
+- **UC-019-AK-05:** Der E-Mail-Dienst lehnt die Statusmail eines Falls im Status «In Bearbeitung» dauerhaft ab. Prüfen, dass die Ablehnung vor der BPMN-Fehlermeldung gespeichert ist und der Versandprozess den Prüfbedarf hinterlegt. Der führende Fallprozess veranlasst «Mitarbeiterprüfung erforderlich» mit dem internen Grund «E-Mail-Versand klären». Der ursprüngliche Statuswechsel bleibt im Verlauf erhalten. Eine erneute Ausführung desselben Jobs erzeugt weder eine zweite E-Mail noch eine zweite Prüfaufgabe.

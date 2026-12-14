@@ -137,7 +137,7 @@ Posteingang ankommt und gelesen wird, bleibt offen.
 | Auftrag gespeichert, noch nicht versendet | Auftrag bleibt nach Neustart auffindbar und ausführbar. |
 | Vorübergehender Fehler bei Maildienst oder Netzwerk | Auftrag mit demselben Ereignis und gültigen Zugang erneut versuchen; keine neuen Falldaten oder Tokens erzeugen. |
 | Maildienst bestätigt die Annahme | Als an den Maildienst übergeben vermerken. Dies beweist weder Posteingangszustellung noch Lesen. |
-| Übermittlungsausgang unklar, etwa bei Timeout nach Übergabe | Unsicheren Ausgang festhalten; soweit unterstützt mit derselben Versandkennung abgleichen oder idempotent wiederholen. Eine doppelte E-Mail kann bei fehlender Dienstunterstützung nicht vollständig ausgeschlossen werden. |
+| Übermittlungsausgang unklar, etwa bei Timeout nach Übergabe | Den Ausgang als unklar festhalten. Der Mail-Worker sendet die E-Mail in diesem Fall nicht automatisch erneut. Soweit vom Maildienst unterstützt, kann dieselbe Versandkennung für einen Abgleich oder eine idempotente Wiederholung verwendet werden. Eine doppelte E-Mail kann bei fehlender Dienstunterstützung nicht vollständig ausgeschlossen werden. |
 | Dauerhafter Fehler oder Wiederholungsgrenze erreicht | Für berechtigte interne Bearbeitung sichtbar machen; Auftrag nicht stillschweigend als erfolgreich markieren oder verlieren. |
 | Verspäteter Rückläufer nach bestätigter Annahme | Verarbeitung offen. |
 | Aktueller Link kann technisch nicht bereitgestellt werden | Versand mit persönlichem Link blockieren und zur Klärung sichtbar machen. Die Versandfunktion verwendet ausschliesslich den aktuell gültigen Link. |
@@ -148,9 +148,16 @@ Wiederholungen eines alten Auftrags dürfen keinen neueren Fallstand überschrei
 
 Konkrete Wiederholungsabstände, Grenzen und interne Zuständigkeiten bleiben offen. Nach einem bestätigten Linkersatz lädt die Versandfunktion für ausstehende Aufträge den neuen gültigen Link. Technische Fehler beim Laden oder Entschlüsseln bleiben als Versandproblem nachvollziehbar. [ZUG-05](fallzugriff-und-sicherheit.md#zug-05-dauerhafte-gültigkeit-und-direkter-ersatz)
 
-**Abgleich mit FALL-05:** Bei einem klärungsbedürftigen E-Mail-Versand veranlasst der führende Camunda-Prozess für aktive Fälle den Status «Mitarbeiterprüfung erforderlich» gemäss [FALL-06](fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow). Der Prüfgrund «E-Mail-Versand klären» bleibt intern nachvollziehbar. Die Mitarbeiterliste zeigt den Bearbeitungsstatus, aber keine Versand- oder sonstigen Problemhinweise; ihre interne Darstellung wird bei Screen 03 konkretisiert. Automatische Wiederholungen sind davon nicht ausgenommen; ein noch ausstehender Versuch ohne festgestellten Fehler erzeugt dagegen keinen Problemhinweis. Ein erst nach Abschluss festgestelltes Versandproblem bleibt ein interner Hinweis am abgeschlossenen Fall. Der Versandzustand bleibt technisch getrennt; er wird nicht selbst als Bearbeitungsstatus angezeigt. Wiederholungen bei unverändertem fachlichem Status erzeugen weder einen erneuten Statuswechsel noch weitere Statusmailaufträge.
+**Abgleich mit FALL-05:** Bei einem klärungsbedürftigen E-Mail-Versand veranlasst der führende Camunda-Prozess für aktive Fälle den Status «Mitarbeiterprüfung erforderlich» gemäss [FALL-06](fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow). Der Prüfgrund «E-Mail-Versand klären» bleibt intern nachvollziehbar. Die Mitarbeiterliste zeigt den Bearbeitungsstatus, aber keine Versand- oder sonstigen Problemhinweise; ihre interne Darstellung wird bei Screen 03 konkretisiert. Eine technische Wiederholung allein löst keine Mitarbeiterprüfung aus. Ein erst nach Abschluss festgestelltes Versandproblem bleibt ein interner Hinweis am abgeschlossenen Fall. Der Versandzustand bleibt technisch getrennt; er wird nicht selbst als Bearbeitungsstatus angezeigt. Wiederholungen bei unverändertem fachlichem Status erzeugen weder einen erneuten Statuswechsel noch weitere Statusmailaufträge.
 
-Lehnt der E-Mail-Dienst eine Statusmail dauerhaft ab, speichert der Mail-Worker die Ablehnung zum Versandauftrag. Nach dem Commit schliesst er den Job des Send Tasks mit «Klärung nötig» ab. Camunda eröffnet bei einem aktiven Fall die Mitarbeiterprüfung und veranlasst die Speicherung des Status und des internen Prüfgrunds. Den Ablauf und den Prüffall beschreiben [SS-002](../architecture/schnittstellenentwurf-block-3.md#ss-002--statusmail-aus-dem-fallprozess) und [UC-019](../use_cases/UC-019-fallbenachrichtigung-zustellen.md#business-rules-und-prüfkriterien).
+Bei dauerhafter Ablehnung oder unklarem SMTP-Ausgang speichert der Mail-Worker
+zuerst das Ergebnis. Danach meldet er dem Versandprozess den BPMN-Fehler
+`MAIL_CLARIFICATION_REQUIRED`. Der Schritt «Versandproblem festhalten»
+sichert den Prüfbedarf für den führenden Fallprozess oder bei einem bereits
+abgeschlossenen Fall einen internen Hinweis. Bei erneuter Zustellung desselben
+Jobs verwendet der Worker das gespeicherte Ergebnis und sendet keine weitere
+E-Mail. [SS-002](../architecture/schnittstellenentwurf-block-3.md#ss-002--versand-von-fallbenachrichtigungen) ·
+[UC-019](../use_cases/UC-019-fallbenachrichtigung-zustellen.md#business-rules-und-prüfkriterien)
 
 In Version 1 gilt dieser Ablauf für die direkte dauerhafte Ablehnung beim Versand. Die Verarbeitung von Rückläufern nach bestätigter Annahme durch den E-Mail-Dienst bleibt offen.
 
@@ -192,7 +199,7 @@ Die folgenden Kriterien sind Anforderungen an spätere Tests, keine bereits erbr
 
 ## Offene Umsetzungsentscheidungen und Abschluss des Spezifikationsstands
 
-- Übergabeverfahren für weitere Auslöser ausserhalb des beschriebenen Statusmail-Ablaufs, Ereignis-/Versandkennungen, Maildienst und dessen Idempotenz- beziehungsweise Rückläuferunterstützung.
+- Maildienst für den produktiven Betrieb und dessen Unterstützung für Idempotenz und Rückläufer.
 - Wiederholungsabstände und -grenzen, interne Fehlerzuständigkeit, Aufbewahrung und Bereinigung von Versandnachweisen.
 - Konkrete Versandvorlagen für die verbleibenden Benachrichtigungsauslöser. Der Abschlussstatus ist kein eigener Versandauslöser; BEN-05 ist entschieden.
 
