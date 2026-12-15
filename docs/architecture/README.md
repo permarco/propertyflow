@@ -6,6 +6,16 @@ beschreiben den Stand ihres Datums.
 
 ## Aktuell gültig
 
+Die drei C4-Ansichten zeigen das integrierte Backend (`propertyflow-backend`)
+mit Stand vom 15.12.2026. Das frühere Profil `frontend-demo` ist abgelöst.
+[Projektkontext](../project-context.md#aktueller-umsetzungsstand)
+
+Durchgezogene Pfeile zeigen implementierte Verbindungen. **Optional** markiert
+Funktionen, die beim [lokalen Start](../../dev/README.md#starten-und-stoppen)
+zusätzliche Konfiguration benötigen. Gestrichelte Pfeile zeigen geplante Anbindungen.
+Die [Containeransicht](c4-2-container.md#aktivierung-und-abnahme) erklärt,
+was beim Start aktiv ist und welche produktiven Freigaben noch ausstehen.
+
 | Dokument | Inhalt |
 |---|---|
 | [C4 Level 1 – Systemkontext](c4-1-context.md) | Akteure und Nachbarsysteme |
@@ -14,7 +24,7 @@ beschreiben den Stand ihres Datums.
 | [Modulstruktur](module-structure.md) | Fachmodule und Abhängigkeitsregeln |
 | [ER-Sicht](er-modell.md) | Tabellen und Beziehungen des Backends |
 | [Datenbankmigrationen](datenbankmigrationen.md) | Migrationen je Modul und gemeinsame Updates |
-| [Schnittstellenentwurf Block 3](schnittstellenentwurf-block-3.md) | Technische Verträge der Schnittstellen |
+| [Schnittstellenentwurf Block 3](schnittstellenentwurf-block-3.md#schnittstellenübersicht) | Technische Verträge und Stand der Anbindungen SS-001 bis SS-006 |
 | [Zugriffsvertrag Mitarbeiter-Login](zugriffsvertrag-mitarbeiter-login.md) | Gemeinsamer Zugriffsvertrag für Login, Übersicht und Detail |
 | [ADRs](adr/) | ADR-001 bis ADR-007 |
 | [BPMN-Prozess](bpmn/README.md) | Fallprozess, Teilprozesse, Layoutregeln; mit historischem Teil |

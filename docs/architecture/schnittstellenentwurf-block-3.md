@@ -12,21 +12,23 @@ daran beteiligt sind. Die Abschnitte 1 bis 4 vertiefen den Entwurf für Block 3.
 
 ### Verbindungen über die Anwendungsgrenze
 
+Die Spalte «Stand» bezieht sich auf das integrierte Backend `propertyflow-backend`.
+Die [Containeransicht](c4-2-container.md#aktivierung-und-abnahme) beschreibt die
+lokale Konfiguration und die noch offenen Abnahmen.
+
 | ID | Wer kommuniziert? | Wofür? | Stand |
 | --- | --- | --- | --- |
-| **SS-001** | Browser ↔ PropertyFlow-Web | Anliegen einreichen und ergänzen, Fälle ansehen und bearbeiten, Anmeldung und Kontozugriff. | Der [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) erfasst die vorhandenen Browserrouten. Er kennzeichnet die Demo-Verträge für Mitarbeiterschreibzugriffe. |
+| **SS-001** | Browser ↔ PropertyFlow-Web | Anliegen einreichen und ergänzen, Fälle ansehen und bearbeiten, Anmeldung und Kontozugriff. | Der [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) erfasst die vorhandenen Browserrouten. Er dokumentiert auch die umgesetzten Mitarbeiteraktionen und ihre Eingabefelder. |
 | **SS-002** | PropertyFlow → E-Mail-Dienst | Einmalcodes und Benachrichtigungen zu gespeicherten Falländerungen senden. | Einmalcodes und [Fallbenachrichtigungen](#ss-002--versand-von-fallbenachrichtigungen) per SMTP, im Dev-Betrieb an Mailpit. |
-| **SS-003** | PropertyFlow ↔ Camunda | Asynchroner Prozessstart nach Intake, synchrone User-Task-Abschlüsse und Nachrichtenkorrelationen im Fallprozess sowie Ausführung der Camunda-Jobs durch PropertyFlow-Worker. | [ADR-002](adr/ADR-002-camunda8-workflow-orchestrierung.md#integrationsprinzipien) hält die Orchestrierung und die Integrationsprinzipien fest. Der [Integrationsvertrag SS-003](#ss-003--camunda-integrationsvertrag) beschreibt die technischen Details. Die Umsetzung steht aus. |
-| **SS-004** | MCP-Client → PropertyFlow | Mit delegiertem Zugriff freigegebene Fallfunktionen ausführen. | [«Fallstand abrufen»](#ss-004--mcp-werkzeug-fallstand-abrufen) läuft in der lokalen Demo. Die produktive OAuth-Delegation steht aus. |
-| **SS-005** | PropertyFlow → LLM-Anbieter | Modell für Dringlichkeit, Empfehlung, Nachrichtenformulierung und optional KI-Rückfragen aufrufen. | [Triage-Port](../ai-usage/ki-service-vertrag.md#aufruf-und-vertrag) als isolierter Prototyp. Die weiteren Modellaufrufe sind in den [Use Cases](../use_cases/README.md#llm-aufrufe-durch-propertyflow) beschrieben. Ihre technischen Verträge sind offen. |
+| **SS-003** | PropertyFlow ↔ Camunda | Asynchroner Prozessstart nach Intake, synchrone User-Task-Abschlüsse und Nachrichtenkorrelationen im Fallprozess sowie Ausführung der Camunda-Jobs durch PropertyFlow-Worker. | [ADR-002](adr/ADR-002-camunda8-workflow-orchestrierung.md#integrationsprinzipien) hält die Orchestrierung und die Integrationsprinzipien fest. Der [Camunda-Client und die Worker](#ss-003--camunda-integrationsvertrag) sind im Backend integriert. |
+| **SS-004** | MCP-Client → PropertyFlow | Mit delegiertem Zugriff freigegebene Fallfunktionen ausführen. | Über HTTP und OAuth im Backend implementiert, lokal zuschaltbar. [«Fallstand abrufen»](#ss-004--mcp-werkzeug-fallstand-abrufen) |
+| **SS-005** | PropertyFlow → Modellserver | Dringlichkeit bewerten, Empfehlungen und Abschlussbeurteilungen erstellen, Nachrichten formulieren. | [Modelladapter](adr/ADR-001-grundarchitektur.md#beispiel--anbindung-des-sprachmodells) über Spring AI implementiert. Modellaufrufe erfordern einen konfigurierten Anbieter. |
 | **SS-006** | PropertyFlow → Immobilienverwaltungssystem | Erforderliche Stammdaten für die Fallzuordnung beziehen. | [Fachliche Zuordnung](../specifications/fallverwaltung.md#fall-04-ursprungsdaten-und-zuordnung) beschrieben. Anbindung und Vertrag offen. |
 
-Weitere dokumentierte Anbindungen sind die Fachdatenbank über JDBC, der
-geplante [E-Mail-Eingang](../use_cases/UC-020-mieteranliegen-per-e-mail-entgegennehmen.md)
-und die Wissensbasis für [Recommendation](module-structure.md#recommendation).
-Die Datenbank ist ein eigener Container. Der sichere Vertrag für eingehende
-E-Mails ist noch offen. Die Wissensbasis ist über die Wissenssuche mit pgvector angebunden
-([Block 4](../abgabe/block-4-persistenz.md)).
+Über JDBC greift die Anwendung auf PostgreSQL zu. Die [Wissenssuche](adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md#entscheidung)
+nutzt standardmässig Dateien und im Modus `vector` den pgvector-Index derselben
+Datenbank. SS-002 umfasst den Versand. Der sichere [E-Mail-Eingang](../use_cases/UC-020-mieteranliegen-per-e-mail-entgegennehmen.md)
+für Mieteranliegen bleibt offen.
 
 ### SS-001 · Fallanlage bei erneuter Übermittlung
 
@@ -109,7 +111,7 @@ Für die Web-Aktion «Bearbeitung fortsetzen» verwendet der Browser `POST /mita
 
 **Manuelle Dringlichkeit.** `POST /mitarbeiter/faelle/{id}/dringlichkeit-aendern` übergibt die gewählte Stufe synchron an den Fallprozess. Nach bestätigter Korrelation antwortet PropertyFlow mit `200`. Die wirksame Stufe wird sichtbar, sobald der Worker die Änderung gespeichert hat. Der BPMN-Nachrichtenname und die Empfangsstelle sind im Prozessmodell festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [DRING-06](../specifications/dringlichkeitsbewertung.md#dring-06-manuelle-anpassung)
 
-**Objekt und Wohnung zuordnen.** `POST /mitarbeiter/faelle/{id}/objekt-wohnung-zuordnen` übernimmt einen geprüften Stammdatenvorschlag oder Freitext. PropertyFlow prüft den Fallstand und bei strukturierten Referenzen die Zuordnung der Wohnung zum Objekt. `200` folgt auf die bestätigte synchrone Korrelation. Der Worker speichert die Zuordnung getrennt von der ursprünglichen Mieterangabe. Nachrichtenname und Empfangsstelle bleiben im BPMN-Modell festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [FALL-04](../specifications/fallverwaltung.md#fall-04-ursprungsdaten-und-zuordnung)
+**Objekt und Wohnung zuordnen.** `POST /mitarbeiter/faelle/{id}/objekt-wohnung-zuordnen` übernimmt Freitext. Vorschläge stammen aus bereits zugeordneten Fällen. PropertyFlow prüft den Fallstand. `200` folgt auf die bestätigte Korrelation mit dem Fallprozess. Der Worker speichert die Zuordnung getrennt von der ursprünglichen Mieterangabe. Externe Stammdatenreferenzen weist der Dienst mit `400` ab. Für SS-006 ist die Prüfung vorgesehen, ob die referenzierte Wohnung zum Objekt gehört. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [FALL-04](../specifications/fallverwaltung.md#fall-04-ursprungsdaten-und-zuordnung)
 
 **Externe Fallnachricht veröffentlichen.** Über `POST /mitarbeiter/faelle/{id}/externe-nachricht-veroeffentlichen` beauftragt PropertyFlow den zugeordneten Fallprozess. Camunda veranlasst die Veröffentlichung durch einen PropertyFlow-Worker. Der Browser erhält `200`, sobald die Nachricht dauerhaft gespeichert und im berechtigten Mieterfallverlauf abrufbar ist. Der Versand folgt der Veröffentlichung gemäss BEN-03. Die Übergabe im BPMN und der Abgleich mit der gespeicherten Veröffentlichung sind bei der Umsetzung festzulegen. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-010](../use_cases/UC-010-externe-fallnachricht-veroeffentlichen.md) · [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe)
 
@@ -170,14 +172,14 @@ Nach dem Speichern übergibt PropertyFlow den Nachrichteneingang zusammen mit de
 | Aufruf oder Übergabe | Fachlicher Zweck und Stand |
 | --- | --- |
 | Web und MCP → Anwendungsdienste | Dieselben Fachregeln für Fallzugriff und Änderungen. Die Dienste prüfen Identität, Fallberechtigung und Aktion. [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#gemeinsame-anmeldung-und-mcp-delegation) |
-| Intake → Case Processing | Intake ruft die Fallanlage synchron auf. Case Processing speichert Fall und Startauftrag gemeinsam und bestätigt die Anlage nach dem Commit. [Modulvertrag](module-structure.md#fallanlage--intake-und-case-processing) · [UC-001](../use_cases/UC-001-mieteranliegen-einreichen.md) |
+| Intake → Case Processing | Intake ruft die Fallanlage synchron auf. Case Processing speichert Fall, Zugang, Start- und Versandauftrag gemeinsam und bestätigt die Anlage nach dem Commit. [Modulvertrag](module-structure.md#fallanlage--intake-und-case-processing) · [UC-001](../use_cases/UC-001-mieteranliegen-einreichen.md) |
 | Startauftrag → Prozessübergabe | Der Starter übergibt den gespeicherten Auftrag asynchron zur Einreichung an Camunda. [SS-003](#ss-003--camunda-integrationsvertrag) · [Asynchrone Erstbewertung](#4-architekturentscheid-für-artefakt-5) |
 | Job Worker → Triage → Modellport | Der Worker ruft Triage synchron auf. Triage nutzt den internen Port `AnalysisModel` für die Modellanbindung über SS-005. [Entwurf des internen Vertrags](module-structure.md#erstbewertung--job-worker-und-triage) |
-| Job Worker → Recommendation | Empfehlung anhand von Fallangaben und freigegebenen Wissensquellen erstellen. Der genaue Jobzuschnitt und der technische Vertrag sind offen. [UC-018](../use_cases/UC-018-zustaendigkeit-und-vorgehen-empfehlen.md) |
+| Job Worker → Recommendation | Der Worker stösst die Empfehlung an. Der Dienst nutzt die Fallangaben und freigegebene Quellen aus der Wissenssuche. [UC-018](../use_cases/UC-018-zustaendigkeit-und-vorgehen-empfehlen.md) |
 | Job Worker → Fallbearbeitung | Durch Camunda veranlasste Übergänge und Ergebnisse am aktuellen Fallstand prüfen und speichern. Bei der Dringlichkeit behält eine manuelle Einstufung Vorrang. [Entwurf des internen Vertrags](module-structure.md#erstbewertung--job-worker-und-triage) |
 | Web oder MCP → Camunda über SS-003 | PropertyFlow wartet bei berechtigten Mitarbeiteraktionen auf den bestätigten Abschluss der konkreten User Task oder auf die bestätigte Korrelation der im BPMN-Modell vorgesehenen Nachricht. Camunda veranlasst die Statuswechsel. Vor Prozessstart und bei Camunda-Ausfall sind fachliche Bearbeitungsaktionen gesperrt. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow) |
 | Fallkommunikation → Prozessübergabe | Nach dem Speichern wartet PropertyFlow im Browseraufruf synchron auf die bestätigte Korrelation mit dem laufenden Fallprozess. Bei laufender Wiedervorlage hebt Camunda sie auf und veranlasst sofort die Mitarbeiterprüfung. Neubewertung und Prüfung offener Rückfragen folgen den Freigaben des Fallprozesses. [UC-009](../use_cases/UC-009-mieteranliegen-ergaenzen.md) · [FALL-11](../specifications/fallverwaltung.md#fall-11-wiedervorlage) · [KOM-03](../specifications/fallkommunikation.md#kom-03-asynchrone-fallkommunikation) · [SS-003](#ss-003--camunda-integrationsvertrag) |
-| Mitarbeiter-Falldetail → Formulierungshilfe | Über SS-001 startet der Browser den Formulierungsversuch und liest den Vorschlag als Server-Sent Events. Der Browser kann den Versuch mit seiner Versuchs-ID auch vor dem ersten Textstück abbrechen. Der Modelladapter über SS-005 und die Umsetzung stehen aus. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-004](../use_cases/UC-004-ki-analyse-durchfuehren.md) |
+| Mitarbeiter-Falldetail → Formulierungshilfe | Über SS-001 startet der Browser den Formulierungsversuch und liest den Vorschlag als Server-Sent Events. Der Browser kann den Versuch mit seiner Versuchs-ID auch vor dem ersten Textstück abbrechen. Der [Spring-AI-Adapter](ki-formulierung-2026-11-16.md) nutzt das konfigurierte Sprachmodell über SS-005. [OpenAPI-Vertrag](openapi/propertyflow-web.yaml) · [UC-004](../use_cases/UC-004-ki-analyse-durchfuehren.md) |
 | Gespeicherte Falländerung → Versandfunktion | PropertyFlow speichert die Mailpflicht mit dem Ereignis. Der Versandstarter übergibt `mailOrderRef` an den unabhängigen Versandprozess. Dieser beauftragt den Mail-Worker. [SS-002](#ss-002--versand-von-fallbenachrichtigungen) · [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe) |
 
 ## 1. Fachlicher Schnitt
@@ -231,12 +233,13 @@ Datenklasse und messbares Service-Ziel stehen im
 Öffnen der persönlichen Fallansicht per GET und das Absenden einer Ergänzung
 per POST. Für die Ergänzung folgt `303` auf den Nachrichten-Commit und die
 bestätigte Camunda-Korrelation. Fehler und Timeouts sind in SS-003 beschrieben.
-Die Demo bildet Formular, Weiterleitung und Wiederholungen im Arbeitsspeicher
-ab. Dauerhafte Speicherung, Camunda-Anbindung und Ausfalltest stehen aus.
+Das Backend speichert die [Fallanlage](#ss-001--fallanlage-bei-erneuter-übermittlung)
+in PostgreSQL. Bei einem Camunda-Ausfall bleibt der Startauftrag bis zur
+erfolgreichen Übergabe erhalten. [Ausfalltest](../../src/test/java/com/pertegato/propertyflow/caseprocessing/workflow/CamundaOutageIntakeTest.java)
 
 Der OpenAPI-Vertrag enthält zudem das Erfassungsformular, den Zugriff über
 das Mieterkonto, Anmeldung, Registrierung und Abmeldung, die Fallübersicht
-und das Falldetail für Mitarbeitende sowie die vorhandenen Demo-Formulare für
+und das Falldetail für Mitarbeitende sowie die Formulare für
 Mitarbeiternachrichten, Memos und Fallaktionen.
 
 Für die Mitarbeiteraktionen aus [SS-003](#ss-003--camunda-integrationsvertrag)
@@ -294,7 +297,7 @@ Umsetzung stehen aus.
 
 ### Kontaktadresse und Benutzerkontext im Dienstvertrag
 
-Web und ein späteres MCP-Werkzeug zur Einreichung im eigenen Namen verwenden dieselbe fachliche Regel: Der Dienst bestimmt bei angemeldeten Mietern die verifizierte Kontaktadresse anhand des geprüften Benutzerkontexts. Weder eine Benutzer-ID noch eine E-Mail aus Formular- oder Toolargumenten ersetzt die Authentifizierung. Der MCP-Vertrag für diese Einreichung benötigt kein E-Mail-Argument. Die Einreichung ohne Konto bleibt ein eigener zulässiger Web-Zugangsweg mit erforderlicher Kontaktadresse.
+Bei Einreichungen über das Web oder das MCP-Werkzeug `meldung_erstellen` bestimmt der Dienst die verifizierte Kontaktadresse angemeldeter Mieter anhand des geprüften Benutzerkontexts. Weder eine Benutzer-ID noch eine E-Mail aus Formular- oder Toolargumenten ersetzt die Authentifizierung. Der MCP-Vertrag für diese Einreichung benötigt kein E-Mail-Argument. Die Einreichung ohne Konto bleibt ein eigener zulässiger Web-Zugangsweg mit erforderlicher Kontaktadresse.
 
 Zu prüfen sind die Übernahme der Konto-Adresse ohne E-Mail-Eingabe, ein manipulierter abweichender Wert, eine abgelaufene Anmeldung und eine Einreichung ohne Konto mit fehlender oder ungültiger Adresse. Der Triage-Vertrag erhält keine separate Kontaktadresse; für den Anliegenstext gelten weiterhin die Regeln zur Datenminimierung.
 
