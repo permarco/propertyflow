@@ -1,68 +1,70 @@
 # C4 Level 3 – Komponentenansicht
 
-Die Ansicht öffnet den Container «PropertyFlow-Anwendung» aus der
-[Containeransicht](c4-2-container.md). Fachmodule und Adapter laufen gemeinsam
-in einer Spring-Boot-Anwendung. PostgreSQL ist ein eigener Container innerhalb
-der PropertyFlow-Systemgrenze. Die Pfeile benennen die wichtigsten Beziehungen.
-Der Umsetzungsstand steht unter der Grafik.
+Die [Containeransicht](c4-2-container.md) zeigt die Anwendung als Ganzes.
+Hier sieht man, wie ihre fünf Fachmodule mit den Adaptern zusammenarbeiten.
+Alle laufen in einer Spring-Boot-Anwendung. PostgreSQL bleibt ein eigener
+Container innerhalb der Systemgrenze.
+
+**Legende für [`propertyflow-backend`](README.md#aktuell-gültig).** Durchgezogene
+Pfeile zeigen implementierte Verbindungen, gestrichelte Pfeile geplante.
+«Optional» kennzeichnet Dienste, die lokal separat aktiviert werden.
 
 ```mermaid
 flowchart TB
     WEB["Browser"]
-    CHAT["LLM-Chat<br/>mit MCP-Client"]
+    CHAT["MCP-Client<br/>optional"]
 
     subgraph PF["PropertyFlow"]
         subgraph APP["Spring Boot"]
             MVC["Web-Adapter<br/>Spring MVC und Thymeleaf"]
             MCP["MCP-Adapter"]
 
-            ZUGANG["access<br/>Anmeldung und Kontozugriff"]
+            ZUGANG["access<br/>Konten und Rechte"]
             INTAKE["intake<br/>Fallannahme"]
             TRIAGE["triage<br/>Analyse und Dringlichkeit"]
-            EMPFEHLUNG["recommendation<br/>Zuständigkeit und Vorgehen"]
-            BEARBEITUNG["caseprocessing<br/>Fallanlage, Bearbeitung und Kommunikation"]
+            EMPFEHLUNG["recommendation<br/>Wissenssuche und<br/>Empfehlung"]
+            BEARBEITUNG["caseprocessing<br/>Fälle und Nachrichten"]
 
-            SMTP["Versandfunktion<br/>mit SMTP-Adapter"]
+            SMTP["SMTP-Adapter"]
             WORKFLOW["Camunda-Client<br/>und Job Worker"]
-            KI["Modelladapter<br/>hinter Fachports"]
-            ZUORDNUNG["Stammdatenadapter"]
+            KI["Modelladapter<br/>Spring AI"]
+            ZUORDNUNG["Stammdatenadapter<br/>geplant"]
         end
 
-        DB[("Fachdatenbank<br/>PostgreSQL")]
+        DB[("PostgreSQL<br/>mit pgvector")]
     end
 
     MAIL["E-Mail-Dienst"]
     CAMUNDA["Camunda 8"]
-    MODELL["LLM-Anbieter"]
-    STAMMDATEN["Mieterstammdaten"]
+    MODELL["Modellserver<br/>optional"]
+    STAMMDATEN["Immobilienverwaltung<br/>Stammdaten · geplant"]
 
     WEB -->|"SS-001"| MVC
-    CHAT -->|"SS-004"| MCP
+    CHAT --->|"SS-004"| MCP
     MVC --> ZUGANG
     MVC --> INTAKE
     MVC --> BEARBEITUNG
-    MCP -->|"Benutzer und Delegation"| ZUGANG
-    MCP -->|"Mögliche Fallfunktionen"| BEARBEITUNG
+    MCP -->|"Delegation"| ZUGANG
+    MCP -->|"Fallfunktionen"| BEARBEITUNG
 
     ZUGANG -->|"Einmalcode"| SMTP
-    INTAKE -->|"Fallanlage · synchron"| BEARBEITUNG
-    BEARBEITUNG -->|"Prozessstartauftrag · asynchron"| WORKFLOW
-    INTAKE -->|"Fallannahme"| SMTP
-    INTAKE -->|"Initiale Zuordnung"| ZUORDNUNG
-    WORKFLOW -->|"Bewertungsjob"| TRIAGE
-    WORKFLOW -->|"Empfehlungsjob"| EMPFEHLUNG
-    WORKFLOW <-->|"Fallereignisse und Jobs"| BEARBEITUNG
-    TRIAGE -->|"AnalysisModel"| KI
+    INTAKE -->|"Fallanlage"| BEARBEITUNG
+    BEARBEITUNG <-->|"Aufträge und Jobs"| WORKFLOW
+    WORKFLOW -->|"Analyse"| TRIAGE
+    WORKFLOW -->|"Empfehlung"| EMPFEHLUNG
+    WORKFLOW -->|"Fallversand"| SMTP
+    TRIAGE --> KI
     EMPFEHLUNG --> KI
     BEARBEITUNG -->|"Formulierung"| KI
-    BEARBEITUNG -->|"Fallbenachrichtigung"| SMTP
+    BEARBEITUNG -.-> ZUORDNUNG
 
-    SMTP -->|"SS-002"| MAIL
-    WORKFLOW <-->|"SS-003"| CAMUNDA
+    SMTP --->|"SS-002"| MAIL
+    WORKFLOW <---->|"SS-003"| CAMUNDA
     KI -->|"SS-005"| MODELL
-    ZUORDNUNG -->|"SS-006"| STAMMDATEN
+    ZUORDNUNG -...->|"SS-006"| STAMMDATEN
     APP -->|"JDBC"| DB
 
+    linkStyle default stroke:#6087a8,stroke-width:2px
     classDef module fill:#164e73,stroke:#60a5fa,color:#ffffff
     classDef adapter fill:#334155,stroke:#6d8eae,color:#ffffff
     classDef peer fill:#1e293b,stroke:#8292a8,color:#ffffff
@@ -75,15 +77,16 @@ flowchart TB
 
 ## Kommunikation in PropertyFlow
 
-- **Zugriff.** Der Web-Adapter bedient die Anmeldung und Fallfunktionen. Der
-  MCP-Adapter soll ausgewählte Funktionen derselben Anwendungsdienste anbieten.
-  Die Dienste prüfen die geltenden Konto-, Fall- und Aktionsrechte. Das erste
-  Werkzeug für Mieter ist [«Fallstand abrufen»](schnittstellenentwurf-block-3.md#ss-004--mcp-werkzeug-fallstand-abrufen). [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen) · [UC-023](../use_cases/UC-023-mcp-zugriff-delegieren.md)
+- **Zugriff.** Web- und MCP-Adapter rufen die Anwendungsdienste auf.
+  Bei MCP prüft `access` das Konto und die Delegation. Die Falldienste
+  prüfen die Berechtigung für den konkreten Fall. Der MCP-Client kann Schreibaktionen
+  vorbereiten. Die angemeldete Person bestätigt den Vorgang vor der Ausführung
+  im Browser. [MCP-Werkzeuge](../specifications/mcp-werkzeuge.md#anmeldung-und-fallrechte) · [UC-023](../use_cases/UC-023-mcp-zugriff-delegieren.md)
 - **Fallanlage.** Intake nimmt das Anliegen entgegen und ruft die öffentliche
-  Fallanlage von Case Processing synchron auf. Case Processing besitzt den
-  Fall ab der Anlage und speichert ihn mit «Eingegangen» zusammen mit dem
-  Prozessstartauftrag in einer Datenbanktransaktion. Intake bestätigt die
-  Annahme nach dem Commit.
+  Fallanlage von Case Processing synchron auf. Ab der Anlage gehört der
+  Fall zu `caseprocessing`. Eine Transaktion speichert den Fall mit «Eingegangen»,
+  den persönlichen Zugang sowie den Start- und den Versandauftrag. Intake
+  bestätigt die Annahme nach dem Commit.
 - **Fallprozess.** Der Camunda-Client startet den Fallprozess anhand des
   gespeicherten Auftrags asynchron zur Einreichung. Die Worker
   verbinden sich mit Camunda, übernehmen bereitgestellte Jobs, rufen die
@@ -99,24 +102,28 @@ flowchart TB
   und den Übergang speichert. Treffen Nachricht und Timer zusammen, entsteht
   für dieselbe Wiedervorlage nur eine Mitarbeiteraufgabe.
   [FALL-11](../specifications/fallverwaltung.md#fall-11-wiedervorlage)
-- **Daten und Integrationen.** Der JDBC-Pfeil steht für die modulinterne
-  Persistenz. Module greifen über fachliche Verträge auf fremde Daten zu.
-  Der Modelladapter-Kasten bündelt die Sicht auf die Modellanbindung.
-  `AnalysisModel` ist der Port für die Triage. Empfehlungen und Formulierung
-  haben eigene fachliche Zwecke und Kontextregeln. [Modulstruktur](module-structure.md#abhängigkeitsregeln) · [ADR-001](adr/ADR-001-grundarchitektur.md#entscheidung) · [KOM-02](../specifications/fallkommunikation.md#kom-02-llm-kommunikation-ohne-interne-memos)
-- **Versand.** Anmeldung und Registrierung veranlassen Einmalcodes.
-  Fallannahme und Fallbearbeitung veranlassen Fallbenachrichtigungen über
-  dauerhafte Aufträge nach den vereinbarten Auslösern. [Einmalcode](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung) · [BEN-03](../specifications/benachrichtigungen-und-zustellung.md#ben-03-speicherung-und-zuverlässige-übergabe)
+- **Versand.** `access` versendet Einmalcodes direkt über SMTP. Für
+  Fallbenachrichtigungen startet ein eigener Dienst je gespeichertem Auftrag
+  einen Camunda-Versandprozess. Der Mail-Worker ruft den Versanddienst auf.
+  Ein administrativ ersetzter Fall-Link hat einen eigenen Versandauftrag
+  ausserhalb von Camunda. [SS-002](schnittstellenentwurf-block-3.md#ss-002--versand-von-fallbenachrichtigungen) · [UC-024](../use_cases/UC-024-fall-link-widerrufen-oder-ersetzen.md)
+- **Modellaufrufe.** Der Kasten «Modelladapter» fasst die Adapter der Module
+  zusammen. Die Worker rufen die Fachlogik für Analyse und Empfehlung auf.
+  Im Mitarbeiterdetail liefert die Formulierungshilfe
+  einen Textvorschlag an den Browser. Erst die separate Aktion «Nachricht
+  senden» veröffentlicht ihn. [ADR-001](adr/ADR-001-grundarchitektur.md#beispiel--anbindung-des-sprachmodells) · [KOM-02](../specifications/fallkommunikation.md#kom-02-llm-kommunikation-ohne-interne-memos)
+- **Datenhaltung.** Der JDBC-Pfeil steht für die Persistenz innerhalb der
+  [Modulgrenzen](module-structure.md#abhängigkeitsregeln). `caseprocessing`
+  speichert die fallbezogenen Ergebnisse. `recommendation` sucht über
+  `KnowledgeSearch` in freigegebenen Dateien oder im eigenen pgvector-Index.
+  Der Index enthält Dokumente und Abschnitte ohne Falldaten. [ADR-007](adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md#entscheidung)
 
 ## Umsetzungsstand
 
-Die lokale Demo zeigt Webzugriff, Fallbearbeitung und `access` mit
-SMTP-Einmalcodes. Sie hält Fälle und Konten im Arbeitsspeicher. Triage ist als
-separater Prototyp erprobt. Dauerhafte Fallannahme, die fachliche Camunda-Anbindung,
-Fallbenachrichtigungen, die Modellanbindung für Empfehlungen und Formulierung,
-die Stammdatenanbindung sowie MCP sind Zielarchitektur.
-[Demo](../../dev/README.md) · [Triage-Vertrag](../ai-usage/ki-service-vertrag.md)
+Der externe Stammdatenadapter ist geplant. Die heutige Zuordnung verwendet
+Freitext und Vorschläge aus vorhandenen Fällen. Der SMTP-Adapter dient dem
+Versand. Für [eingehende Mieteranliegen per E-Mail](../use_cases/UC-020-mieteranliegen-per-e-mail-entgegennehmen.md)
+fehlt noch der sichere Eingangskanal.
 
-Für den geplanten E-Mail-Eingang fehlt ein eigener Kanalvertrag. Die
-Wissensbasis für Empfehlungen ist vorgesehen. Ihre Speichertechnik und ihr
-Deployment sind offen. [UC-020](../use_cases/UC-020-mieteranliegen-per-e-mail-entgegennehmen.md) · [UC-018](../use_cases/UC-018-zustaendigkeit-und-vorgehen-empfehlen.md)
+Die [Containeransicht](c4-2-container.md#aktivierung-und-abnahme) zeigt,
+welche Funktionen beim lokalen Start aktiv sind und welche Abnahmen ausstehen.

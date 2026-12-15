@@ -16,18 +16,13 @@ Die Anwendung umfasst die fachlichen Bereiche:
 - Zuständigkeits- und Handlungsempfehlung
 - Prüfung und Bearbeitung durch die Immobilienbewirtschaftung
 
-PropertyFlow integriert zudem mehrere externe Systeme:
-
-- E-Mail-System
-- Immobilienverwaltungs- bzw. Mieterstammdatensystem
-- LLM-/AI-Provider
-- Wissensbasis für semantisches Retrieval
-
+Zu den Integrationsaufgaben gehören der E-Mail-Versand, die Anbindung von
+Sprachmodellen, die Wissenssuche und der geplante Zugriff auf Mieterstammdaten.
 Die Bearbeitung eines Mieteranliegens kann sich über einen längeren Zeitraum
 erstrecken und Warte- oder Freigabeschritte enthalten.
-Für langlebige Bearbeitungsprozesse ist eine separate Workflow-Orchestrierung vorgesehen.
-Die konkrete Entscheidung für Camunda 8 wird in einem separaten
-Architecture Decision Record dokumentiert.
+[ADR-002](ADR-002-camunda8-workflow-orchestrierung.md#entscheidung) regelt die
+Orchestrierung mit Camunda 8. [ADR-007](ADR-007-vektorsuche-fuer-freigegebenes-wissen.md#entscheidung)
+beschreibt die Vektorsuche in der bestehenden PostgreSQL-Datenbank.
 
 Für das Backend wird eine Grundarchitektur benötigt, welche klare fachliche
 Verantwortlichkeiten ermöglicht und gleichzeitig Robustheit, Testbarkeit,
@@ -298,22 +293,27 @@ Die detaillierten Struktur- und Abhängigkeitsregeln sind in
 
 ### Beispiel · Anbindung des Sprachmodells
 
+**Umsetzungsstand vom 15.12.2026.** Im Profil `propertyflow-backend` nutzen
+Triage und Formulierung eigene Schnittstellen zum konfigurierten Sprachmodell.
+Beide Adapter laufen innerhalb des modularen Monolithen.
+
 ```mermaid
 flowchart LR
-    subgraph PF["PropertyFlow · eine Spring-Boot-Anwendung"]
+    subgraph PF["PropertyFlow"]
         TRIAGE["Triage<br/>Dringlichkeit bewerten"]
         FORMULIERUNG["Fallbearbeitung<br/>Nachricht formulieren"]
-        TRIAGE_ADAPTER["Triage-Modelladapter<br/>Spring AI · strukturierte Ausgabe"]
-        TEXT_ADAPTER["Modelladapter für<br/>Formulierung · geplant"]
+        TRIAGE_ADAPTER["Spring AI<br/>Strukturierte Analyse"]
+        TEXT_ADAPTER["Spring AI<br/>Textstream"]
 
         TRIAGE -->|"AnalysisModel"| TRIAGE_ADAPTER
-        FORMULIERUNG -.->|"Formulierungsport"| TEXT_ADAPTER
+        FORMULIERUNG -->|"MessageFormulationModel"| TEXT_ADAPTER
     end
 
-    LLM["Externer Modellserver<br/>z. B. lokales Ollama"]
+    LLM["Modellserver<br/>z. B. lokales Ollama"]
     TRIAGE_ADAPTER -->|"SS-005"| LLM
-    TEXT_ADAPTER -.->|"SS-005"| LLM
+    TEXT_ADAPTER -->|"SS-005"| LLM
 
+    linkStyle default stroke:#6087a8,stroke-width:2px
     classDef module fill:#164e73,stroke:#60a5fa,color:#ffffff
     classDef integration fill:#334155,stroke:#6d8eae,color:#ffffff
     class TRIAGE,FORMULIERUNG module
@@ -321,16 +321,21 @@ flowchart LR
     style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 ```
 
-`AnalysisModel` ist der interne Java-Port für die Triage. Der Modelladapter
-übersetzt den Aufruf in eine Anfrage über `SS-005`. Die durchgezogene Verbindung
-zur Triage wurde als Prototyp mit lokalem Ollama erprobt und ist inzwischen als
-Camunda-Worker in den Fallprozess eingebunden (Umsetzungsstand, keine Änderung der Entscheidung).
-[Triage-Vertrag](../../ai-usage/ki-service-vertrag.md) · [Schnittstelle SS-005](../c4-2-container.md#schnittstellen-in-der-anwendung)
+Im Fallprozess stösst ein Camunda-Worker die Triage an. Der Adapter hinter
+`AnalysisModel` liefert eine strukturierte Antwort, die das Modul vor der
+fachlichen Übernahme prüft. Die Fallannahme bleibt auch ohne verfügbares
+Modell möglich. [Erstbewertung](../module-structure.md#erstbewertung--job-worker-und-triage) ·
+[Früherer Triage-Prototyp](../../ai-usage/ki-service-vertrag.md)
 
-Die geplante KI-Formulierung kann denselben Modellserver nutzen. Sie erhält
-einen eigenen Vertrag für den Textvorschlag sowie einen eigenen Prompt und
-einen zulässigen Kommunikationskontext.
-[UC-004](../../use_cases/UC-004-ki-analyse-durchfuehren.md) · [KOM-02](../../specifications/fallkommunikation.md#kom-02-llm-kommunikation-ohne-interne-memos)
+Der Mitarbeiter startet die Formulierung im Falldetail. Der Adapter hinter
+`MessageFormulationModel` übergibt als Nutzereingabe ausschliesslich die
+bewusst erfasste Sachanweisung an das Modell (`SS-005`). Interne Memos bleiben
+ausgeschlossen. Der Browser erhält den Vorschlag als Server-Sent Events
+(`SS-001`). Der Mitarbeiter entscheidet über Übernahme und Versand.
+[UC-004](../../use_cases/UC-004-ki-analyse-durchfuehren.md) ·
+[KOM-02](../../specifications/fallkommunikation.md#kom-02-llm-kommunikation-ohne-interne-memos) ·
+[SS-001 und SS-005](../c4-2-container.md#schnittstellen-in-der-anwendung) ·
+[Lokale Aktivierung und Abnahme](../c4-2-container.md#aktivierung-und-abnahme)
 
 ## Konsequenzen
 
