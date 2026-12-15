@@ -37,6 +37,28 @@ Die Übersicht dient dem Lesen, Suchen, Filtern und Öffnen. Fachliche Bearbeitu
 
 Massenbearbeitung, Fallabschluss aus einer Tabellenzeile, Zuweisung an einzelne Mitarbeitende, Export, Löschen und Wiedereröffnung sind für diesen Screen nicht vorgeschlagen. Ein Verantwortlichen-/«Meine Fälle»-Modell ist bisher nicht definiert und wird nicht durch einen Filter eingeführt.
 
+### Anwendungskopf mit angemeldetem Konto
+
+**Ergänzt am 15.12.2026:** Auf allen Seiten des Mitarbeiterbereichs steht oben rechts im
+Anwendungskopf, wer angemeldet ist. Das gilt für die Fallübersicht, die
+[Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) sowie «Aufträge prüfen»,
+«Kontoverwaltung» und «Fallzugänge».
+
+- Angezeigt werden «Angemeldet als», der Name des Mitarbeiterkontos gemäss
+  [UC-007](../use_cases/UC-007-mitarbeiterkonto-anlegen.md) und darunter seine
+  geschäftliche E-Mail-Adresse. Die Schaltfläche «Abmelden» folgt unmittelbar danach.
+- Name und Adresse stammen ausschliesslich aus dem serverseitig geprüften Sitzungskontext
+  gemäss [Kontoanzeige](../specifications/fallzugriff-und-sicherheit.md#kontoanzeige).
+- Die Anzeige ist reine Information: kein Link, keine Bearbeitung, kein Kontowechsel.
+- Auf schmalen Bildschirmen darf der Bereich umbrechen. Name, Adresse und «Abmelden»
+  bleiben sichtbar und per Tastatur erreichbar; lange Adressen brechen um und erzeugen
+  kein horizontales Scrollen.
+- Assistive Technologien erkennen den Bereich als «Angemeldetes Konto».
+- Ohne gültige Mitarbeiteranmeldung erscheint keine Kontoanzeige. Nach dem Abmelden oder
+  bei abgelaufener Anmeldung verschwindet sie zusammen mit den Falldaten (ÜB-AK-11).
+- Die automatische Aktualisierung alle 20 Sekunden betrifft nur die Fallliste. Eine
+  Namensänderung im Konto erscheint spätestens beim nächsten Seitenaufruf.
+
 ## 3. Inhalte und Spalten
 
 | Spalte | Inhalt und Verhalten | Herleitung |
@@ -282,7 +304,8 @@ Die Skizze bildet die vereinbarten Listenfunktionen ab. Für schmale Bildschirme
 **Desktop-Gestaltung am 10.10.2026 bestätigt:** [JPG der Mitarbeiter-Fallübersicht](design/ansicht-02-mitarbeiter-falluebersicht.jpg), abgeleitet von der gemeinsam ausgearbeiteten UI3-Gestaltung. Der Entwurf zeigt Suche und Filter in einer hellen Karte über einer Tabelle mit den sieben bestätigten Spalten. Dringlichkeiten verwenden ihre Fachfarben, Bearbeitungsstatus neutrale Kennzeichnungen. Die Case-ID bleibt der Link ins Detail. Ergebniszahl und Aktualisierungsstand sind sichtbar; die Seitenangabe steht nur unten. Der Toggle «Abgeschlossene Fälle» steht links; «Filter zurücksetzen» ist ein rechtsbündiger Button derselben Zeile. Eine zusätzliche Auswahlbeschreibung entfällt. Aktualisieren erfolgt automatisch oder per Browser-Neuladen. Sortiererklärung und Bewertungsquelle werden nicht angezeigt. Datum und Uhrzeit stehen auf breiten Bildschirmen in einer Zeile. Die Beispieldaten illustrieren die Standardsortierung; sie erweitern keine Fachregeln. Der Nutzer hat diesen Stand als Gestaltungsgrundlage für die Umsetzung bestätigt. Verbindliche Änderungen werden direkt in dieser Spezifikation gepflegt; das JPG ist keine eigenständige Anforderungsquelle.
 
 ```text
-PropertyFlow · Mitarbeiterbereich
+PropertyFlow · Mitarbeiterbereich          Angemeldet als Erika Muster
+                                           erika.muster@example.test  [Abmelden]
 Fallübersicht
 Zuletzt aktualisiert: 09.10.2026, 11:00 · automatisch alle 20 Sekunden
 
@@ -328,6 +351,8 @@ Pagination-Links ohne Ziel sind deaktiviert. Lange Texte werden umbrochen, fachl
 
 ```text
 PropertyFlow · Mitarbeiterbereich
+Angemeldet als Erika Muster
+erika.muster@example.test      [Abmelden]
 Fallübersicht       [Aktualisieren]
 Zuletzt aktualisiert: 09.10.2026, 11:00
 Automatisch alle 20 Sekunden
@@ -558,6 +583,7 @@ Als Modulzuordnung wird ein fallbezogener Lesevertrag über `caseprocessing` vor
 - **ÜB-AK-16:** Der Dringlichkeitsfilter bietet «Alle», «Kritisch», «Hoch», «Normal», «Niedrig» und «Noch nicht bewertet». Standard ist «Alle». Die Auswahl wirkt zusammen mit Volltextsuche und dem Ein-/Ausblenden abgeschlossener Fälle, beginnt auf Seite 1 und bleibt bei Sortierung, Seitenwechsel und automatischer Aktualisierung erhalten. «Filter zurücksetzen» stellt «Alle» wieder her.
 
 - **ÜB-AK-17:** Die zusätzliche Spalte «Wiedervorlage» ist auf breiten und schmalen Bildschirmen sichtbar und in beiden Richtungen sortierbar. Aufsteigend stehen frühere vor späteren Terminen, absteigend umgekehrt. Fälle ohne Termin stehen in beiden Richtungen zuletzt und zeigen «–». Gleiche Termine bleiben über die eindeutige Fallreferenz stabil sortiert. Sortieren berücksichtigt die gesamte Treffermenge vor der Seiteneinteilung. Setzen, Ändern, Löschen in UI3 und das Aufheben nach einer Mieternachricht werden beim nächsten erfolgreichen Abruf konsistent in Termin, Status und gewählter Reihenfolge angezeigt. Nach dem Aufheben durch eine Mieternachricht zeigt die Liste «–» und «Mitarbeiterprüfung erforderlich». Die Standardsortierung bleibt erhalten, solange keine Spaltensortierung gewählt wird.
+- **ÜB-AK-18:** Auf jeder Seite des Mitarbeiterbereichs zeigt der Anwendungskopf «Angemeldet als» mit Name und geschäftlicher E-Mail-Adresse des aktuellen Mitarbeiterkontos neben «Abmelden», auf breiten und schmalen Bildschirmen. Melden sich nacheinander zwei Mitarbeitende im selben Browser an, zeigt jede Seite nur das jeweils aktuelle Konto. Manipulierte Parameter oder Formularfelder ändern die Anzeige nicht. Ohne gültige Anmeldung erscheint keine Kontoanzeige; nach dem Abmelden zeigt auch die Zurück-Navigation des Browsers keine Kontodaten mehr an.
 
 Diese Kriterien werden nach Abstimmung bei der späteren Umsetzung geprüft. Für diese Dokumentänderung werden keine Anwendungstests oder Messwerte als ausgeführt behauptet.
 

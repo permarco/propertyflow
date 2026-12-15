@@ -34,6 +34,14 @@ public class StaffAccountStore {
                 .findFirst();
     }
 
+    /** Name und Adresse eines aktiven Mitarbeiterkontos für die Kontoanzeige im Seitenkopf. */
+    public Optional<Identity> findActiveIdentity(UUID accountId) {
+        return database.query("select name, email from pf_staff_account where id = ? and active and staff_role",
+                (row, rowNumber) -> new Identity(row.getString("name"), row.getString("email")), accountId)
+                .stream()
+                .findFirst();
+    }
+
     public Map<UUID, String> displayNames(Set<UUID> accountIds) {
         if (accountIds.isEmpty()) {
             return Map.of();
@@ -55,6 +63,9 @@ public class StaffAccountStore {
                 accountId, name, email);
         database.update("update pf_staff_setup set account_id = ?, completed_at = current_timestamp where id = 1", accountId);
         return true;
+    }
+
+    public record Identity(String name, String email) {
     }
 
     public record Account(UUID id, String email, boolean active, boolean staffRole) {

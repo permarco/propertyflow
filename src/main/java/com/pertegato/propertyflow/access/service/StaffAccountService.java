@@ -40,6 +40,11 @@ public class StaffAccountService implements StaffAccountAccess, StaffDirectory {
         return accounts.displayNames(accountIds);
     }
 
+    /** Liefert die Kontoanzeige nur für ein aktives Mitarbeiterkonto der aktuellen Sitzung. */
+    public Optional<StaffAccountStore.Identity> signedInIdentity(UUID accountId) {
+        return accountId == null ? Optional.empty() : accounts.findActiveIdentity(accountId);
+    }
+
     Optional<Account> resolve(WebAccountContext context) {
         if (context == null) {
             return Optional.empty();

@@ -214,6 +214,20 @@ MCP-Client, Aktion, Fallreferenz, Zeitpunkt und Ergebnis.
 
 Kontaktadresse, Fallzuordnung, Absenderrolle, Status, Sichtbarkeit, Veröffentlichungskennzeichen und Zeitstempel werden serverseitig bestimmt beziehungsweise geprüft. Tool-Argumente, manipulierte Pfade, Formularfelder und Modelltexte erweitern keine Berechtigungen. PropertyFlow verantwortet die Autorisierung. Der Browser greift ausschliesslich über PropertyFlow auf Fallfunktionen zu. Zugriffstokens, Einmalcodes und Sitzungsschlüssel gehören weder in Audit-Protokolle noch in Camunda-Prozessvariablen, LLM-Prompts, RAG-Indizes oder Tool-Kontexte.
 
+### Kontoanzeige
+
+**Ergänzt am 15.12.2026:** Jede Seite, die eine gültige Web-Anmeldung voraussetzt,
+zeigt im Seitenkopf das angemeldete Konto und die [Web-Abmeldung](#web-abmeldung).
+
+- Mieterkonten zeigen die verifizierte E-Mail-Adresse gemäss
+  [Screen 01](../frontend/ansicht-01-mieter-fallansicht.md#angemeldetes-konto-und-abmeldung).
+- Mitarbeiterkonten zeigen Name und geschäftliche E-Mail-Adresse gemäss
+  [Screen 02](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#anwendungskopf-mit-angemeldetem-konto).
+- PropertyFlow bestimmt die Anzeige ausschliesslich aus dem serverseitig geprüften
+  Sitzungskontext. Fall-Links, Fallkontaktadressen, URL-Parameter, Formularfelder und
+  MCP-Delegationen bestimmen keine angezeigte Identität.
+- Ohne gültige Anmeldung erscheint keine Kontoanzeige. Die Anzeige gewährt keine Rechte.
+
 ### Web-Abmeldung
 
 - Die Web-Abmeldung erfolgt über eine CSRF-geschützte Schreibaktion. Ein GET

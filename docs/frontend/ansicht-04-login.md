@@ -8,6 +8,8 @@
 Mitarbeitende melden sich unter `/anmelden` an. PropertyFlow prüft das Konto in
 PostgreSQL und versendet den Einmalcode per SMTP. Beim regulären Webzugriff
 öffnet sich danach die zulässige Mitarbeiterseite oder die Fallübersicht.
+Ihr Anwendungskopf zeigt das angemeldete Konto gemäss
+[Screen 02](ansicht-02-mitarbeiter-falluebersicht.md#anwendungskopf-mit-angemeldetem-konto).
 Die [Service-Anbindung und ihre Abnahmetests](../architecture/zugriffsvertrag-mitarbeiter-login.md)
 beschreiben beide Einstiege.
 

@@ -2,7 +2,7 @@
 <html lang="de-CH" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{tenant/fragments :: head('Fallzugänge verwalten')}"></head>
 <body>
-<header class="app-header"><a th:href="@{/mitarbeiter/faelle}" class="brand">PropertyFlow</a><span>Fallzugangsverwaltung</span></header>
+<header th:replace="~{staff/fragments :: header('/mitarbeiter/faelle', ${csrf})}"></header>
 <main class="narrow">
     <h1>Fallzugänge verwalten</h1>
     <p><a th:href="@{/mitarbeiter/faelle}">Fallübersicht</a> · <a th:href="@{/mitarbeiter/konten}">Kontoverwaltung</a></p>
