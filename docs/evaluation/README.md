@@ -21,7 +21,26 @@ Prüfkriterien und geplante Tests sind noch keine bestandenen Nachweise. Die Dok
 | [Findings und technische Regression](regression-2026-11-25.md) | Regression vom 25.11.2026; kein vollständig grüner Gesamtlauf |
 | [Retrieval-Spike](retrieval/retrieval-spike.md) | Semantische Suche: Messungen und Integrationsentscheid (Block 4) |
 | [Abschlussbeurteilung mit Antwortschema](abschlussbeurteilung-schema-2026-12-14.md) | Analyse der 6 Fehlfälle im Nachtlauf, Evaluation auf produktives Schema umgestellt: 45/51 → 49/51 (14.12.2026) |
-| [Nachtlauf KI-Evaluation](nachtlauf/) | Tägliche lokale Läufe von `dev/nightly-evaluation.ps1` (Abschlussbewertung, Mitteilungen, Wissenssuche) |
+| [Nachtlauf KI-Evaluation](nachtlauf/) | [Ergebnisse der einzelnen Prüfungen lesen](#nachtlauf-ki-evaluation) |
+
+### Nachtlauf KI-Evaluation
+
+Der [Nachtlauf](../../dev/nightly-evaluation.ps1) meldet Wissenssuche,
+Abschlussbewertung und Abschlussmitteilungen getrennt. Im
+[Bericht vom 14.12.2026](nachtlauf/2026-12-14.md) lief nur die Wissenssuche.
+Die damalige Erfolgsmeldung gilt nur für diesen Test. Für die vier
+Abschlusskorpora enthält der Bericht keine Ergebnisse.
+
+- `-SkipClosure` lässt beide Abschlussprüfungen aus. `-SkipRetrieval` lässt die Wissenssuche aus.
+- Exitcode `0` gilt für die ausgewählten Prüfungen. Alle müssen vollständig bestanden sein.
+  Die Abschlussbewertung umfasst drei Korpora, die Abschlussmitteilungen einen.
+- Exitcode `1` meldet Fehler oder unvollständige Nachweise, etwa übersprungene Tests
+  oder Zwischenstände. Exitcode `2` meldet fehlende Voraussetzungen oder eine leere Auswahl.
+
+Auch ein vollständig bestandener Nachtlauf erteilt keine
+[fachliche Freigabe für automatische Fallabschlüsse](automatischer-abschluss.md#technisch-umgesetzt-fachliche-freigabe-weiterhin-gesperrt).
+Die [Berichtstests](../../src/test/powershell/nightly-evaluation.test.ps1) laufen
+mit `pwsh -NoProfile -File src/test/powershell/nightly-evaluation.test.ps1` ohne Ollama und Datenbank.
 
 ## Historische Nachweise aus Block 2
 
