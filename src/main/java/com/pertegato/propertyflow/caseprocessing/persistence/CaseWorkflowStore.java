@@ -141,9 +141,13 @@ public class CaseWorkflowStore {
     }
 
     public boolean replyWaiting(String caseId, long leader) {
+        // Nur die jüngste Antwortrunde der Generation zählt; eine frühere, zur Mitarbeiterprüfung
+        // unterbrochene Runde ist durch jede neuere Runde abgelöst.
         return Boolean.TRUE.equals(database.queryForObject("""
-                SELECT EXISTS (SELECT 1 FROM pf_reply_call WHERE case_id = ? AND leading_instance_key = ?
-                    AND state IN ('REGISTERING', 'WAITING', 'INTERRUPTED'))
+                SELECT EXISTS (SELECT 1 FROM pf_reply_call r WHERE r.case_id = ? AND r.leading_instance_key = ?
+                    AND r.state IN ('REGISTERING', 'WAITING', 'INTERRUPTED')
+                    AND NOT EXISTS (SELECT 1 FROM pf_reply_call newer WHERE newer.case_id = r.case_id
+                        AND newer.leading_instance_key = r.leading_instance_key AND newer.parent_element_key > r.parent_element_key))
                 """, Boolean.class, caseId, leader));
     }
 

@@ -379,6 +379,29 @@ class StaffMessagePostgresTest {
     }
 
     @Test
+    void replyRoundInterruptedForReviewNoLongerWaitsOnceANewerRoundExists() {
+        String caseId = accepted.caseId();
+        service.send(actor, caseId, "round-source", "Ist alles in Ordnung?", true);
+        UUID entry = store.find(caseId, "round-source").orElseThrow().id();
+        assertEquals("PUBLISHED", service.publish(entry, 200, 200, "<default>"));
+        assertFalse(workflow.replyWaiting(caseId, 200));
+        replyCall(caseId, entry, 650, "INTERRUPTED");
+        assertTrue(workflow.replyWaiting(caseId, 200));
+        replyCall(caseId, entry, 900, "RETURNED");
+        assertFalse(workflow.replyWaiting(caseId, 200));
+        replyCall(caseId, entry, 950, "WAITING");
+        assertTrue(workflow.replyWaiting(caseId, 200));
+        assertFalse(workflow.replyWaiting(caseId, 201));
+    }
+
+    private void replyCall(String caseId, UUID entry, long parent, String state) {
+        database.update("""
+                INSERT INTO pf_reply_call (id, entry_id, case_id, leading_instance_key, child_instance_key, parent_element_key, tenant_id, state)
+                VALUES (?, ?, ?, 200, ?, ?, '<default>', ?)
+                """, UUID.randomUUID(), entry, caseId, parent + 6, parent, state);
+    }
+
+    @Test
     void replyClosureEndpointReservesTheWaitWithoutReportingAnEarlyClosure() throws Exception {
         service.send(actor, accepted.caseId(), "reply-source", "Wann passt Ihnen ein Termin?", true);
         UUID message = store.find(accepted.caseId(), "reply-source").orElseThrow().id();

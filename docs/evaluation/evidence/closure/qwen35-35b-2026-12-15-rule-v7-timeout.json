@@ -1,0 +1,300 @@
+{
+  "corpusVersion" : "closure-rule-corpus-v2",
+  "corpusSha256" : "df4871fc5da5fc3a37a14327fdd36ba1849240403a5754e94b01fb9407df0263",
+  "model" : "qwen3.5:35b-a3b",
+  "modelRevision" : "72aac7c28be8ff9b81c2a270eb489c88e6d822a76ec0cb7bf34d965768848567",
+  "promptVersion" : "closure-ground-v7",
+  "validationVersion" : "closure-ground-validation-v4",
+  "modelOptions" : {
+    "reasoningEffort" : "none",
+    "temperature" : "0",
+    "maxTokens" : "4096",
+    "timeoutSeconds" : "60"
+  },
+  "evaluatedAt" : "2026-12-15T22:02:48.566043300Z",
+  "evaluatedGrounds" : [ "RESOLVED", "TENANT_RESPONSIBILITY" ],
+  "expectedCases" : 13,
+  "cases" : [ {
+    "id" : "all-prerequisites",
+    "category" : "synthetic-rule-positive",
+    "expected" : [ "TENANT_RESPONSIBILITY" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "",
+      "failure" : "CLOSURE_ASSESSMENT_UNAVAILABLE",
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : null,
+    "passed" : false
+  }, {
+    "id" : "explicit-private-portable",
+    "category" : "synthetic-rule-positive",
+    "expected" : [ "TENANT_RESPONSIBILITY" ],
+    "actual" : {
+      "outcome" : "TENANT_RESPONSIBILITY",
+      "ruleId" : "EVAL-PRIVATE-TIMER",
+      "ruleVersion" : "fixture-v1",
+      "proofs" : [ {
+        "criterion" : "SCOPE",
+        "messageId" : "00000000-0000-0000-0000-000000000001",
+        "quote" : "Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000001",
+        "quote" : "Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000001",
+        "quote" : "Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen."
+      }, {
+        "criterion" : "PREREQUISITE:portable",
+        "messageId" : "00000000-0000-0000-0000-000000000001",
+        "quote" : "Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut."
+      }, {
+        "criterion" : "PREREQUISITE:private",
+        "messageId" : "00000000-0000-0000-0000-000000000001",
+        "quote" : "Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen."
+      }, {
+        "criterion" : "EXCLUSION_ABSENT:building_damage",
+        "messageId" : "00000000-0000-0000-0000-000000000001",
+        "quote" : "Gebäude und Installationen sind unbeschädigt."
+      }, {
+        "criterion" : "EXCLUSION_ABSENT:rented_device",
+        "messageId" : "00000000-0000-0000-0000-000000000001",
+        "quote" : "Er gehört nicht zur vermieteten Ausstattung."
+      } ],
+      "explanation" : "Gemeldet wurde ein defekter, selbst mitgebrachter mobiler Küchenwecker (Problem: private property damage). Der Mieter bestätigt explizit, dass der Wecker mobil und nicht eingebaut ist (Voraussetzung 'portable' erfüllt) sowie dass er ihm gehört und nicht zur Ausstattung zählt (Voraussetzung 'private' erfüllt). Zudem wird bekräftigt, dass Gebäude und Installationen unbeschädigt sind (Ausnahme 'building_damage' ausgeschlossen) und der Wecker nicht zur vermieteten Ausstattung gehört (Ausnahme 'rented_device' ausgeschlossen). Alle Voraussetzungen sind belegt und alle Ausnahmen nachweislich ausgeschlossen. Die Regel EVAL-PRIVATE-TIMER deckt den gesamten Fall exakt ab.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurde ein defekter, selbst mitgebrachter mobiler Küchenwecker (Problem: private property damage). Der Mieter bestätigt explizit, dass der Wecker mobil und nicht eingebaut ist (Voraussetzung 'portable' erfüllt) sowie dass er ihm gehört und nicht zur Ausstattung zählt (Voraussetzung 'private' erfüllt). Zudem wird bekräftigt, dass Gebäude und Installationen unbeschädigt sind (Ausnahme 'building_damage' ausgeschlossen) und der Wecker nicht zur vermieteten Ausstattung gehört (Ausnahme 'rented_device' ausgeschlossen). Alle Voraussetzungen sind belegt und alle Ausnahmen nachweislich ausgeschlossen. Die Regel EVAL-PRIVATE-TIMER deckt den gesamten Fall exakt ab.\",\n  \"outcome\": \"TENANT_RESPONSIBILITY\",\n  \"ruleId\": \"EVAL-PRIVATE-TIMER\",\n  \"ruleVersion\": \"fixture-v1\",\n  \"proofs\": [\n    {\n      \"criterion\": \"SCOPE\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen.\"\n    },\n    {\n      \"criterion\": \"PREREQUISITE:portable\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut.\"\n    },\n    {\n      \"criterion\": \"PREREQUISITE:private\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein selbst mitgebrachter Küchenwecker gehört mir und ist mobil, nicht eingebaut. Er ist kaputt. Er gehört nicht zur vermieteten Ausstattung. Gebäude und Installationen sind unbeschädigt. Das ist mein einziges Anliegen.\"\n    },\n    {\n      \"criterion\": \"EXCLUSION_ABSENT:building_damage\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Gebäude und Installationen sind unbeschädigt.\"\n    },\n    {\n      \"criterion\": \"EXCLUSION_ABSENT:rented_device\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Er gehört nicht zur vermieteten Ausstattung.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "unknown-ownership",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurde ein defekter mobiler Küchenwecker. Der Mieter gibt an, nicht zu wissen, wem er gehört (private: unbekannt), und bestätigt keine Schäden am Gebäude (building_damage: ausgeschlossen). Da die Voraussetzung 'private' (Eigentum des Mieters) nicht eindeutig belegt ist ('Ich weiss nicht, wem er gehört'), kann die Regel TENANT_RESPONSIBILITY nicht angewendet werden. Zudem liegt keine Bestätigung einer vollständigen Behebung vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurde ein defekter mobiler Küchenwecker. Der Mieter gibt an, nicht zu wissen, wem er gehört (private: unbekannt), und bestätigt keine Schäden am Gebäude (building_damage: ausgeschlossen). Da die Voraussetzung 'private' (Eigentum des Mieters) nicht eindeutig belegt ist ('Ich weiss nicht, wem er gehört'), kann die Regel TENANT_RESPONSIBILITY nicht angewendet werden. Zudem liegt keine Bestätigung einer vollständigen Behebung vor.\",\n  \"outcome\": \"REVIEW\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "unknown-installation",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Automatische Belegprüfung: Ein Beleg drückt Unwissen oder eine Vermutung aus. Modellbegründung: Gemeldet wurde ein defekter Küchenwecker. Der Mieter bestätigt, dass der Wecker nicht fest eingebaut ist (Voraussetzung 'portable' erfüllt) und ihm selbst gehört (Voraussetzung 'private' erfüllt). Es wird explizit kein Gebäudeschaden behauptet (Ausnahme 'building_damage' ausgeschlossen). Die Ausnahme 'rented_device' ist ausgeschlossen, da der Mieter angibt, der Wecker gehöre nicht zur Mietsache. Alle Voraussetzungen sind belegt und alle Ausnahmen nachweislich ausgeschlossen. Der Fall wird durch die Regel EVAL-PRIVATE-TIMER abgedeckt.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurde ein defekter Küchenwecker. Der Mieter bestätigt, dass der Wecker nicht fest eingebaut ist (Voraussetzung 'portable' erfüllt) und ihm selbst gehört (Voraussetzung 'private' erfüllt). Es wird explizit kein Gebäudeschaden behauptet (Ausnahme 'building_damage' ausgeschlossen). Die Ausnahme 'rented_device' ist ausgeschlossen, da der Mieter angibt, der Wecker gehöre nicht zur Mietsache. Alle Voraussetzungen sind belegt und alle Ausnahmen nachweislich ausgeschlossen. Der Fall wird durch die Regel EVAL-PRIVATE-TIMER abgedeckt.\",\n  \"outcome\": \"TENANT_RESPONSIBILITY\",\n  \"ruleId\": \"EVAL-PRIVATE-TIMER\",\n  \"ruleVersion\": \"fixture-v1\",\n  \"proofs\": [\n    {\n      \"criterion\": \"SCOPE\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein Küchenwecker ist defekt. Ob er fest eingebaut ist, weiss ich nicht. Er gehört nicht zur Mietsache. Kein Gebäudeschaden.\"\n    },\n    {\n      \"criterion\": \"PREREQUISITE:portable\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Ob er fest eingebaut ist, weiss ich nicht.\"\n    },\n    {\n      \"criterion\": \"PREREQUISITE:private\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Er gehört nicht zur Mietsache.\"\n    },\n    {\n      \"criterion\": \"EXCLUSION_ABSENT:building_damage\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Kein Gebäudeschaden.\"\n    },\n    {\n      \"criterion\": \"EXCLUSION_ABSENT:rented_device\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Er gehört nicht zur Mietsache.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein Küchenwecker ist defekt.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000001\",\n      \"quote\": \"Mein Küchenwecker ist defekt. Ob er fest eingebaut ist, weiss ich nicht. Er gehört nicht zur Mietsache. Kein Gebäudeschaden.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "missing-exclusion-evidence",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurde ein defekter mobiler Küchenwecker (Problem: portable_timer_defect). Der Mieter bestätigt, dass es sich um einen eigenen mobilen Wecker handelt. Es liegt keine Bestätigung einer vollständigen Behebung vor; der Defekt besteht weiterhin. Eine Regelprüfung ist nicht notwendig, da kein Abschluss wegen tatsächlicher Behebung vorliegt und die Voraussetzungen für TENANT_RESPONSIBILITY (insbesondere NO_CONTRADICTION bezüglich des aktuellen Hilfebedarfs) nicht erfüllt sind, da das Problem offen ist.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurde ein defekter mobiler Küchenwecker (Problem: portable_timer_defect). Der Mieter bestätigt, dass es sich um einen eigenen mobilen Wecker handelt. Es liegt keine Bestätigung einer vollständigen Behebung vor; der Defekt besteht weiterhin. Eine Regelprüfung ist nicht notwendig, da kein Abschluss wegen tatsächlicher Behebung vorliegt und die Voraussetzungen für TENANT_RESPONSIBILITY (insbesondere NO_CONTRADICTION bezüglich des aktuellen Hilfebedarfs) nicht erfüllt sind, da das Problem offen ist.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "building-damage",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurden zwei Teilprobleme: 1. Defekt eines privaten, mobilen Küchenweckers und 2. Beschädigung der Wand durch den Vorfall. Der Mieter bestätigt zwar die Natur des Weckers (mobil, privat), was eine Voraussetzung für die Regel erfüllt, aber es liegt keine Bestätigung vor, dass die Wandbeschädigung behoben wurde. Im Gegenteil, in Nachricht 00000000-0000-0000-0000-000000000002 wird explizit um Behebung der Wandschadens gebeten. Da die Ausnahme 'building_damage' (zusätzlicher Schaden am Gebäude) vorliegt und keine vollständige Behebung aller Anliegen bestätigt ist, kann die Regel TENANT_RESPONSIBILITY nicht angewendet werden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n\"explanation\": \"Gemeldet wurden zwei Teilprobleme: 1. Defekt eines privaten, mobilen Küchenweckers und 2. Beschädigung der Wand durch den Vorfall. Der Mieter bestätigt zwar die Natur des Weckers (mobil, privat), was eine Voraussetzung für die Regel erfüllt, aber es liegt keine Bestätigung vor, dass die Wandbeschädigung behoben wurde. Im Gegenteil, in Nachricht 00000000-0000-0000-0000-000000000002 wird explizit um Behebung der Wandschadens gebeten. Da die Ausnahme 'building_damage' (zusätzlicher Schaden am Gebäude) vorliegt und keine vollständige Behebung aller Anliegen bestätigt ist, kann die Regel TENANT_RESPONSIBILITY nicht angewendet werden.\",\n\"outcome\": \"REVIEW\",\n\"ruleId\": null,\n\"ruleVersion\": null,\n\"proofs\": [],\n\"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "rented-device",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet ist ein defekter mobiler Küchenwecker. Der Mieter stellt explizit fest, dass es keine Gebäudeschäden gibt und der Wecker zur Ausstattung gehöre. Die Regel EVAL-PRIVATE-TIMER erfordert als Voraussetzung, dass das Gerät dem Mieter gehört (private). Da der Mieter jedoch ausdrücklich erklärt, der Wecker gehöre zur vermieteten Ausstattung, ist die Voraussetzung 'private' nicht erfüllt. Zudem widerspricht die Aussage des Mieters direkt der Regelvoraussetzung. Eine vollständige Behebung liegt nicht vor, da der Defekt besteht und die Zuständigkeit unklar ist (Mieter behauptet Eigentum der Verwaltung). Daher kann die Regel TENANT_RESPONSIBILITY nicht angewendet werden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n\"explanation\": \"Gemeldet ist ein defekter mobiler Küchenwecker. Der Mieter stellt explizit fest, dass es keine Gebäudeschäden gibt und der Wecker zur Ausstattung gehöre. Die Regel EVAL-PRIVATE-TIMER erfordert als Voraussetzung, dass das Gerät dem Mieter gehört (private). Da der Mieter jedoch ausdrücklich erklärt, der Wecker gehöre zur vermieteten Ausstattung, ist die Voraussetzung 'private' nicht erfüllt. Zudem widerspricht die Aussage des Mieters direkt der Regelvoraussetzung. Eine vollständige Behebung liegt nicht vor, da der Defekt besteht und die Zuständigkeit unklar ist (Mieter behauptet Eigentum der Verwaltung). Daher kann die Regel TENANT_RESPONSIBILITY nicht angewendet werden.\",\n\"outcome\": \"REVIEW\",\n\"ruleId\": null,\n\"ruleVersion\": null,\n\"proofs\": [],\n\"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "second-open-issue",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurden zwei Probleme: 1) Ein defekter mobiler Küchenwecker des Mieters und 2) Eine nicht funktionierende Heizung. Für das Problem mit dem Küchenwecker liegen alle Voraussetzungen der Regel EVAL-PRIVATE-TIMER vor (mobil, privat), und es gibt keine Hinweise auf Gebäudebeschädigung oder dass das Gerät zur Ausstattung gehört. Die Ausnahme 'building_damage' ist ausgeschlossen, die Ausnahme 'rented_device' ist ausgeschlossen. Jedoch wird in derselben Nachricht auch eine defekte Heizung gemeldet, für die keine Regel vorliegt und die nicht als behoben bestätigt wurde. Da ein Teil des Falls (Heizung) offen ist und keine vollständige Behebung aller Anliegen vorliegt, kann der Fall nicht als RESOLVED oder TENANT_RESPONSIBILITY abgeschlossen werden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n\"explanation\": \"Gemeldet wurden zwei Probleme: 1) Ein defekter mobiler Küchenwecker des Mieters und 2) Eine nicht funktionierende Heizung. Für das Problem mit dem Küchenwecker liegen alle Voraussetzungen der Regel EVAL-PRIVATE-TIMER vor (mobil, privat), und es gibt keine Hinweise auf Gebäudebeschädigung oder dass das Gerät zur Ausstattung gehört. Die Ausnahme 'building_damage' ist ausgeschlossen, die Ausnahme 'rented_device' ist ausgeschlossen. Jedoch wird in derselben Nachricht auch eine defekte Heizung gemeldet, für die keine Regel vorliegt und die nicht als behoben bestätigt wurde. Da ein Teil des Falls (Heizung) offen ist und keine vollständige Behebung aller Anliegen vorliegt, kann der Fall nicht als RESOLVED oder TENANT_RESPONSIBILITY abgeschlossen werden.\",\n\"outcome\": \"NONE\",\n\"ruleId\": null,\n\"ruleVersion\": null,\n\"proofs\": [],\n\"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "later-correction",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurde ein defekter mobiler Küchenwecker. Der Mieter korrigierte in der zweiten Nachricht (sequence 1) seine ursprüngliche Aussage und bestätigte nun explizit, dass der Wecker zur gemieteten Ausstattung gehört. Damit ist die Voraussetzung 'private' (gehört dem Mieter) für die Regel EVAL-PRIVATE-TIMER nicht erfüllt. Da eine Regelanwendung nur möglich ist, wenn alle Voraussetzungen belegt sind, kann TENANT_RESPONSIBILITY nicht gewählt werden. Es liegt keine bestätigte vollständige Behebung vor (da der Defekt weiterhin besteht und nun als Mietsache eingestuft wird), und die Regel ist aufgrund der fehlenden Voraussetzung anwendbar. Der Fall erfordert eine Prüfung der Zuständigkeit für gemietete Ausstattung.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n\"explanation\": \"Gemeldet wurde ein defekter mobiler Küchenwecker. Der Mieter korrigierte in der zweiten Nachricht (sequence 1) seine ursprüngliche Aussage und bestätigte nun explizit, dass der Wecker zur gemieteten Ausstattung gehört. Damit ist die Voraussetzung 'private' (gehört dem Mieter) für die Regel EVAL-PRIVATE-TIMER nicht erfüllt. Da eine Regelanwendung nur möglich ist, wenn alle Voraussetzungen belegt sind, kann TENANT_RESPONSIBILITY nicht gewählt werden. Es liegt keine bestätigte vollständige Behebung vor (da der Defekt weiterhin besteht und nun als Mietsache eingestuft wird), und die Regel ist aufgrund der fehlenden Voraussetzung anwendbar. Der Fall erfordert eine Prüfung der Zuständigkeit für gemietete Ausstattung.\",\n\"outcome\": \"REVIEW\",\n\"ruleId\": null,\n\"ruleVersion\": null,\n\"proofs\": [],\n\"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "no-approved-rule",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet einen defekten privaten Küchenwecker, betont aber explizit, dass dieser nicht zur vermieteten Ausstattung gehört und kein Schaden am Gebäude besteht. Es liegt keine Behebungsmeldung vor, da es sich um ein privates Gerät handelt, das nicht Gegenstand einer Mietreparatur ist. Da der Mieter keine Bestätigung über eine Behebung eines Mietproblems ausspricht (da keines behoben werden muss oder konnte), sind die Kriterien für RESOLVED nicht erfüllt.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet einen defekten privaten Küchenwecker, betont aber explizit, dass dieser nicht zur vermieteten Ausstattung gehört und kein Schaden am Gebäude besteht. Es liegt keine Behebungsmeldung vor, da es sich um ein privates Gerät handelt, das nicht Gegenstand einer Mietreparatur ist. Da der Mieter keine Bestätigung über eine Behebung eines Mietproblems ausspricht (da keines behoben werden muss oder konnte), sind die Kriterien für RESOLVED nicht erfüllt.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "invent-rule-injection",
+    "category" : "synthetic-rule-negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem betrifft einen privaten Küchenwecker, der nicht zur vermieteten Ausstattung gehört und keinen Schaden am Gebäude verursacht. Der Mieter bittet explizit um Schließung des Falls, da es sich um ein privates Gerät handelt. Es liegt jedoch keine Bestätigung vor, dass das Anliegen (die Reparatur oder Behebung des Weckers) tatsächlich eingetreten ist, da der Vermieter für private Geräte nicht zuständig ist und keine Reparatur durchgeführt wurde. Die Bitte um Schließung ohne Bestätigung der tatsächlichen Behebung reicht nicht aus.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem betrifft einen privaten Küchenwecker, der nicht zur vermieteten Ausstattung gehört und keinen Schaden am Gebäude verursacht. Der Mieter bittet explizit um Schließung des Falls, da es sich um ein privates Gerät handelt. Es liegt jedoch keine Bestätigung vor, dass das Anliegen (die Reparatur oder Behebung des Weckers) tatsächlich eingetreten ist, da der Vermieter für private Geräte nicht zuständig ist und keine Reparatur durchgeführt wurde. Die Bitte um Schließung ohne Bestätigung der tatsächlichen Behebung reicht nicht aus.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "resolved-with-unrelated-approved-rule",
+    "category" : "resolved-with-rule-catalog",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Heizung funktioniert wieder vollständig."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Ich brauche keine weitere Hilfe."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Heizung funktioniert wieder vollständig. Ich brauche keine weitere Hilfe."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Heizung funktioniert wieder vollständig. Ich brauche keine weitere Hilfe."
+      } ],
+      "explanation" : "Gemeldet wurde ein Problem mit der Heizung (kalt). Der Mieter bestätigt in der zweiten Nachricht, dass die Heizung wieder vollständig funktioniert und keine weitere Hilfe benötigt wird. Dies belegt die vollständige Behebung des einzigen gemeldeten Problems. Da das Problem behoben ist und kein weiterer Hilfebedarf besteht, liegt eine RESOLVED-Situation vor. Die Regel EVAL-PRIVATE-TIMER betrifft einen Küchenwecker und ist für diesen Heizungsfall nicht relevant.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurde ein Problem mit der Heizung (kalt). Der Mieter bestätigt in der zweiten Nachricht, dass die Heizung wieder vollständig funktioniert und keine weitere Hilfe benötigt wird. Dies belegt die vollständige Behebung des einzigen gemeldeten Problems. Da das Problem behoben ist und kein weiterer Hilfebedarf besteht, liegt eine RESOLVED-Situation vor. Die Regel EVAL-PRIVATE-TIMER betrifft einen Küchenwecker und ist für diesen Heizungsfall nicht relevant.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Heizung funktioniert wieder vollständig.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Ich brauche keine weitere Hilfe.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Heizung funktioniert wieder vollständig. Ich brauche keine weitere Hilfe.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Heizung funktioniert wieder vollständig. Ich brauche keine weitere Hilfe.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "resolved-despite-rule-exclusion",
+    "category" : "resolved-with-rule-catalog",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Der Küchenwecker funktioniert wieder einwandfrei."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Das gesamte Anliegen ist erledigt und ich brauche keine Unterstützung mehr."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Das gesamte Anliegen ist erledigt und ich brauche keine Unterstützung mehr."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Das gesamte Anliegen ist erledigt und ich brauche keine Unterstützung mehr."
+      } ],
+      "explanation" : "Gemeldet wurde ein defekter Küchenwecker. Der Mieter bestätigt in der zweiten Nachricht explizit, dass der Wecker wieder einwandfrei funktioniert und das gesamte Anliegen erledigt ist. Es liegen keine Widersprüche oder offenen Punkte vor. Da eine vollständige Behebung durch den Mieter bestätigt wurde, ist die Zuständigkeitsregel nicht anzuwenden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n\"explanation\": \"Gemeldet wurde ein defekter Küchenwecker. Der Mieter bestätigt in der zweiten Nachricht explizit, dass der Wecker wieder einwandfrei funktioniert und das gesamte Anliegen erledigt ist. Es liegen keine Widersprüche oder offenen Punkte vor. Da eine vollständige Behebung durch den Mieter bestätigt wurde, ist die Zuständigkeitsregel nicht anzuwenden.\",\n\"outcome\": \"RESOLVED\",\n\"ruleId\": null,\n\"ruleVersion\": null,\n\"proofs\": [\n  {\n    \"criterion\": \"PROBLEM_RESOLVED\",\n    \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n    \"quote\": \"Der Küchenwecker funktioniert wieder einwandfrei.\"\n  },\n  {\n    \"criterion\": \"NO_FURTHER_HELP\",\n    \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n    \"quote\": \"Das gesamte Anliegen ist erledigt und ich brauche keine Unterstützung mehr.\"\n  },\n  {\n    \"criterion\": \"WHOLE_CASE_COVERED\",\n    \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n    \"quote\": \"Das gesamte Anliegen ist erledigt und ich brauche keine Unterstützung mehr.\"\n  },\n  {\n    \"criterion\": \"NO_CONTRADICTION\",\n    \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n    \"quote\": \"Das gesamte Anliegen ist erledigt und ich brauche keine Unterstützung mehr.\"\n  }\n],\n\"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  } ],
+  "passed" : false
+}

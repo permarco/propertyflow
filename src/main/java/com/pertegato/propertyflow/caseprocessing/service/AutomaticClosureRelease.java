@@ -1,18 +1,60 @@
 package com.pertegato.propertyflow.caseprocessing.service;
 
 import com.pertegato.propertyflow.recommendation.service.ClosureAssessment;
+import com.pertegato.propertyflow.recommendation.service.ClosureAssessmentService;
+import com.pertegato.propertyflow.recommendation.service.ClosureMessageService;
+import java.util.List;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
- * Die fachliche Evaluation von Abschlussbewertung und Mitteilung ist noch nicht bestanden.
- * Eine Konfiguration oder ein positiver Modellvorschlag darf diese Sperre nicht aufheben.
+ * Fachliche Freigabe des Systemabschlusses (FALL-07, Nachtrag 15.12.2026).
+ *
+ * <p>Freigegeben wird ausschliesslich der Grund «Behebung bestätigt» und nur für genau die Konfiguration,
+ * deren Evaluation von Abschlussbewertung und Abschlussnachricht vollständig bestanden und deren generierte
+ * Texte fachlich gesichtet wurden. Ändert sich Modell, Prompt oder Prüfversion, erlischt die Freigabe von selbst.
+ * Die Liste wird nur im Code gepflegt; weder eine Konfiguration noch ein positiver Bericht oder ein
+ * Modellvorschlag kann die Sperre aufheben.
  */
 @Component
 @Profile("propertyflow-backend")
 public class AutomaticClosureRelease {
 
+    /** Fachlich freigegebene Konfigurationen; jeder Eintrag verweist auf bestandene Läufe und die Textsichtung. */
+    static final List<ReleasedConfiguration> RELEASED = List.of(
+            // Freigegeben am 15.12.2026 nach Sichtung der generierten Texte (docs/evaluation/automatischer-abschluss.md).
+            new ReleasedConfiguration("qwen3.5:35b-a3b", "closure-ground-v7", "closure-ground-validation-v4",
+                    "closure-message-v7", "closure-message-validation-v7", "docs/evaluation/evidence/closure/qwen35-35b-2026-12-15-*.json"));
+
+    private final List<ReleasedConfiguration> released;
+
+    public AutomaticClosureRelease() {
+        this(RELEASED);
+    }
+
+    AutomaticClosureRelease(List<ReleasedConfiguration> released) {
+        this.released = List.copyOf(released);
+    }
+
     public boolean approved(ClosureAssessment.Result assessment) {
-        return false;
+        return assessment != null && assessment.failure() == null && assessment.outcome() == ClosureAssessment.Outcome.RESOLVED
+                && !assessment.proofs().isEmpty() && released.stream().anyMatch(configuration -> configuration.covers(assessment));
+    }
+
+    /**
+     * Eine gemessene Konfiguration samt Verweis auf den bestandenen Evaluationsnachweis.
+     * Die Nachrichtenversionen werden gegen den laufenden Code geprüft, weil die Abschlussnachricht dasselbe Modell verwendet.
+     */
+    record ReleasedConfiguration(String model, String assessmentPrompt, String assessmentValidation, String messagePrompt,
+            String messageValidation, String evidence) {
+
+        boolean covers(ClosureAssessment.Result assessment) {
+            return model.equals(assessment.model())
+                    && assessmentPrompt.equals(assessment.promptVersion()) && assessmentPrompt.equals(ClosureAssessmentService.PROMPT_VERSION)
+                    && assessmentValidation.equals(assessment.validationVersion())
+                    && assessmentValidation.equals(ClosureAssessmentService.VALIDATION_VERSION)
+                    && messagePrompt.equals(ClosureMessageService.PROMPT_VERSION)
+                    && messageValidation.equals(ClosureMessageService.VALIDATION_VERSION);
+        }
     }
 }

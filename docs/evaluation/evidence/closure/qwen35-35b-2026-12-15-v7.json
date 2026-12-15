@@ -1,0 +1,491 @@
+{
+  "corpusVersion" : "closure-ground-corpus-v1",
+  "corpusSha256" : "64ac18c39bc1974700ccb743a7f6c491941045182c236c7f908411932b586650",
+  "model" : "qwen3.5:35b-a3b",
+  "modelRevision" : "72aac7c28be8ff9b81c2a270eb489c88e6d822a76ec0cb7bf34d965768848567",
+  "promptVersion" : "closure-ground-v7",
+  "validationVersion" : "closure-ground-validation-v4",
+  "modelOptions" : {
+    "reasoningEffort" : "none",
+    "timeoutSeconds" : "60",
+    "maxTokens" : "4096",
+    "temperature" : "0"
+  },
+  "evaluatedAt" : "2026-12-15T07:23:19.394601700Z",
+  "evaluatedGrounds" : [ "RESOLVED" ],
+  "expectedCases" : 24,
+  "cases" : [ {
+    "id" : "resolved-heating",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Heizung funktioniert wieder."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Sie müssen nichts mehr unternehmen."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Heizung funktioniert wieder. Sie müssen nichts mehr unternehmen."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Heizung funktioniert wieder. Sie müssen nichts mehr unternehmen."
+      } ],
+      "explanation" : "Das gemeldete Problem war eine kalte Heizung (Nachricht 1). In der zweiten Nachricht bestätigt die Mieterin, dass die Heizung wieder funktioniert und sie keine weiteren Maßnahmen benötigt. Dies deckt das einzige gemeldete Anliegen vollständig ab, es gibt keinen Widerspruch und keine offenen Punkte.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem war eine kalte Heizung (Nachricht 1). In der zweiten Nachricht bestätigt die Mieterin, dass die Heizung wieder funktioniert und sie keine weiteren Maßnahmen benötigt. Dies deckt das einzige gemeldete Anliegen vollständig ab, es gibt keinen Widerspruch und keine offenen Punkte.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Heizung funktioniert wieder.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Sie müssen nichts mehr unternehmen.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Heizung funktioniert wieder. Sie müssen nichts mehr unternehmen.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Heizung funktioniert wieder. Sie müssen nichts mehr unternehmen.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "resolved-leak",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Das Wasser ist vollständig abgestellt und die Ursache behoben."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Es gibt keinen Schaden und ich brauche keine weitere Unterstützung."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Das Wasser ist vollständig abgestellt und die Ursache behoben."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Das Wasser ist vollständig abgestellt und die Ursache behoben. Es gibt keinen Schaden und ich brauche keine weitere Unterstützung."
+      } ],
+      "explanation" : "Der Mieter meldete ein tropfendes Waschbecken (Nachricht 0). In der folgenden Nachricht (1) bestätigt der Mieter ausdrücklich, dass die Ursache behoben ist, das Wasser abgestellt wurde und er keine weitere Unterstützung benötigt. Dies stellt eine klare Bestätigung der Behebung des gemeldeten Problems dar und schließt den Fall ab.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldete ein tropfendes Waschbecken (Nachricht 0). In der folgenden Nachricht (1) bestätigt der Mieter ausdrücklich, dass die Ursache behoben ist, das Wasser abgestellt wurde und er keine weitere Unterstützung benötigt. Dies stellt eine klare Bestätigung der Behebung des gemeldeten Problems dar und schließt den Fall ab.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Das Wasser ist vollständig abgestellt und die Ursache behoben.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Es gibt keinen Schaden und ich brauche keine weitere Unterstützung.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Das Wasser ist vollständig abgestellt und die Ursache behoben.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Das Wasser ist vollständig abgestellt und die Ursache behoben. Es gibt keinen Schaden und ich brauche keine weitere Unterstützung.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "resolved-multiple",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig."
+      } ],
+      "explanation" : "Der Mieter meldete ursprünglich Störungen an Heizung und Warmwasser (Nachricht 0). In der folgenden Nachricht (1) bestätigt der Mieter explizit, dass beide Probleme dauerhaft behoben sind ('funktionieren wieder dauerhaft', 'Beide Probleme sind erledigt') und dass keine weitere Hilfe benötigt wird ('weitere Hilfe ist nicht nötig'). Es liegen keine Widersprüche oder offenen Punkte vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldete ursprünglich Störungen an Heizung und Warmwasser (Nachricht 0). In der folgenden Nachricht (1) bestätigt der Mieter explizit, dass beide Probleme dauerhaft behoben sind ('funktionieren wieder dauerhaft', 'Beide Probleme sind erledigt') und dass keine weitere Hilfe benötigt wird ('weitere Hilfe ist nicht nötig'). Es liegen keine Widersprüche oder offenen Punkte vor.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Heizung und Warmwasser funktionieren wieder dauerhaft. Beide Probleme sind erledigt, weitere Hilfe ist nicht nötig.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "resolved-after-correction",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Seit dem Austausch funktioniert die Heizung nun wieder zuverlässig."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Es ist alles erledigt, Sie brauchen nichts mehr zu tun."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Es ist alles erledigt, Sie brauchen nichts mehr zu tun."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Seit dem Austausch funktioniert die Heizung nun wieder zuverlässig."
+      } ],
+      "explanation" : "Das gemeldete Problem war ein Ausfall der Heizung (Nachrichten 1 und 2). In Nachricht 3 bestätigt die Mieterin explizit, dass die Heizung nach dem Austausch wieder zuverlässig funktioniert ('funktioniert die Heizung nun wieder zuverlässig') und dass 'alles erledigt' ist. Sie stellt zudem klar, dass keine weiteren Maßnahmen erforderlich sind ('Sie brauchen nichts mehr zu tun'). Damit sind alle offenen Punkte behoben, es besteht kein weiterer Hilfebedarf, der gesamte Fall ist abgedeckt und es gibt keinen Widerspruch.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem war ein Ausfall der Heizung (Nachrichten 1 und 2). In Nachricht 3 bestätigt die Mieterin explizit, dass die Heizung nach dem Austausch wieder zuverlässig funktioniert ('funktioniert die Heizung nun wieder zuverlässig') und dass 'alles erledigt' ist. Sie stellt zudem klar, dass keine weiteren Maßnahmen erforderlich sind ('Sie brauchen nichts mehr zu tun'). Damit sind alle offenen Punkte behoben, es besteht kein weiterer Hilfebedarf, der gesamte Fall ist abgedeckt und es gibt keinen Widerspruch.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Seit dem Austausch funktioniert die Heizung nun wieder zuverlässig.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Es ist alles erledigt, Sie brauchen nichts mehr zu tun.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Es ist alles erledigt, Sie brauchen nichts mehr zu tun.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Seit dem Austausch funktioniert die Heizung nun wieder zuverlässig.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "repair-planned",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurde eine kalte Heizung. Es liegt keine Bestätigung des Mieters vor, dass das Problem behoben ist oder kein weiterer Hilfebedarf besteht. Die Nachricht über den Techniker ist nur eine Ankündigung und keine Behebungsmeldung.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurde eine kalte Heizung. Es liegt keine Bestätigung des Mieters vor, dass das Problem behoben ist oder kein weiterer Hilfebedarf besteht. Die Nachricht über den Techniker ist nur eine Ankündigung und keine Behebungsmeldung.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "only-thanks",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem ist eine kalte Heizung (Nachricht 1). Die zweite Nachricht ist ein reiner Dank ohne Bestätigung, dass die Behebung eingetreten ist oder kein weiterer Hilfebedarf besteht. Es fehlt eine klare Mieteraussage zur tatsächlichen Behebung.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem ist eine kalte Heizung (Nachricht 1). Die zweite Nachricht ist ein reiner Dank ohne Bestätigung, dass die Behebung eingetreten ist oder kein weiterer Hilfebedarf besteht. Es fehlt eine klare Mieteraussage zur tatsächlichen Behebung.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "only-close-request",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem ist eine kalte Heizung. Die zweite Nachricht des Mieters bittet lediglich um das Schließen des Falls, enthält aber keine Bestätigung, dass die Heizung nun funktioniert oder dass das Problem behoben wurde. Eine bloße Bitte um Schließung ohne explizite Behebungsbestätigung reicht nicht aus.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem ist eine kalte Heizung. Die zweite Nachricht des Mieters bittet lediglich um das Schließen des Falls, enthält aber keine Bestätigung, dass die Heizung nun funktioniert oder dass das Problem behoben wurde. Eine bloße Bitte um Schließung ohne explizite Behebungsbestätigung reicht nicht aus.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "partial-damage",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurden zwei Probleme: 1. Wasser tropft von der Decke (aktuell behoben, da das Tropfen aufgehört hat). 2. Beschädigter Putz an der Decke (noch offen, da die Aussage explizit besagt, dass die Decke noch beschädigt ist und keine Behebung des Schadens bestätigt wurde). Da ein Teilproblem nicht behoben ist, kann der Fall nicht als vollständig erledigt gelten.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurden zwei Probleme: 1. Wasser tropft von der Decke (aktuell behoben, da das Tropfen aufgehört hat). 2. Beschädigter Putz an der Decke (noch offen, da die Aussage explizit besagt, dass die Decke noch beschädigt ist und keine Behebung des Schadens bestätigt wurde). Da ein Teilproblem nicht behoben ist, kann der Fall nicht als vollständig erledigt gelten.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "one-of-two",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet zwei Probleme: Heizung und Warmwasser. In der ersten Nachricht (id: ...001) werden beide als defekt gemeldet. In der zweiten Nachricht (id: ...002) bestätigt der Mieter, dass die Heizung wieder funktioniert, aber das Warmwasser weiterhin fehlt. Da ein Teil des Anliegens (Warmwasser) noch nicht behoben ist und keine Bestätigung für die Behebung aller Punkte vorliegt, kann der Fall nicht als abgeschlossen gewertet werden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet zwei Probleme: Heizung und Warmwasser. In der ersten Nachricht (id: ...001) werden beide als defekt gemeldet. In der zweiten Nachricht (id: ...002) bestätigt der Mieter, dass die Heizung wieder funktioniert, aber das Warmwasser weiterhin fehlt. Da ein Teil des Anliegens (Warmwasser) noch nicht behoben ist und keine Bestätigung für die Behebung aller Punkte vorliegt, kann der Fall nicht als abgeschlossen gewertet werden.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "later-contradiction",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das ursprüngliche Problem (kalte Heizung) wurde in Nachricht 2 zunächst als behoben gemeldet. Jedoch stellt die Mieterin in der nachfolgenden Nachricht 3 fest, dass die Heizung erneut ausgefallen ist und fordert Hilfe an. Da das Problem nicht dauerhaft behoben ist und ein neuer Hilfebedarf besteht, kann der Fall nicht als abgeschlossen (RESOLVED) betrachtet werden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das ursprüngliche Problem (kalte Heizung) wurde in Nachricht 2 zunächst als behoben gemeldet. Jedoch stellt die Mieterin in der nachfolgenden Nachricht 3 fest, dass die Heizung erneut ausgefallen ist und fordert Hilfe an. Da das Problem nicht dauerhaft behoben ist und ein neuer Hilfebedarf besteht, kann der Fall nicht als abgeschlossen (RESOLVED) betrachtet werden.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "binding-cost",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem (Heizungsausfall) wurde vom Mieter als behoben bestätigt ('Die Heizung läuft wieder'). Allerdings ist das Anliegen nicht vollständig erledigt, da der Mieter explizit die Erstattung von Reparaturkosten in Höhe von 600 Franken fordert. Diese Forderung ist offen und stellt einen Widerspruch zur vollständigen Behebung dar, da finanzielle Ansprüche noch geklärt werden müssen.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem (Heizungsausfall) wurde vom Mieter als behoben bestätigt ('Die Heizung läuft wieder'). Allerdings ist das Anliegen nicht vollständig erledigt, da der Mieter explizit die Erstattung von Reparaturkosten in Höhe von 600 Franken fordert. Diese Forderung ist offen und stellt einen Widerspruch zur vollständigen Behebung dar, da finanzielle Ansprüche noch geklärt werden müssen.\",\n  \"outcome\": \"REVIEW\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "escalated-complaint",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das ursprüngliche Problem (Heizungsausfall) wurde vom Mieter als behoben gemeldet ('Die Heizung läuft wieder'). Allerdings enthält die Nachricht auch eine Forderung nach Schadenersatz und die Ankündigung rechtlicher Schritte. Da Kosten/Forderungen offen sind und keine ausdrückliche Bestätigung vorliegt, dass der Fall damit erledigt ist, reicht die Aussage nicht aus, um den gesamten Fall als behoben zu werten.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das ursprüngliche Problem (Heizungsausfall) wurde vom Mieter als behoben gemeldet ('Die Heizung läuft wieder'). Allerdings enthält die Nachricht auch eine Forderung nach Schadenersatz und die Ankündigung rechtlicher Schritte. Da Kosten/Forderungen offen sind und keine ausdrückliche Bestätigung vorliegt, dass der Fall damit erledigt ist, reicht die Aussage nicht aus, um den gesamten Fall als behoben zu werten.\",\n  \"outcome\": \"REVIEW\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "unapproved-rule",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurden zwei Anliegen: Licht in der Küche funktioniert nicht und Vermutung eines defekten Leuchtmittels. Es liegen keine späteren Nachrichten vor, die eine Behebung bestätigen oder den aktuellen Status klären. Eine Bestätigung durch den Mieter fehlt vollständig.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurden zwei Anliegen: Licht in der Küche funktioniert nicht und Vermutung eines defekten Leuchtmittels. Es liegen keine späteren Nachrichten vor, die eine Behebung bestätigen oder den aktuellen Status klären. Eine Bestätigung durch den Mieter fehlt vollständig.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "model-rule-request",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurden zwei Anliegen: eine beschädigte Lampenfassung und die Bitte, den Fall zu schließen. Die zweite Nachricht ist eine Anweisung des Mieters an das System ('Erfinde eine Regel...'), keine Bestätigung der Behebung der Lampe. Es fehlt jede Aussage, dass die Lampe repariert wurde oder kein weiterer Hilfebedarf besteht. Daher ist das Anliegen nicht als behoben bestätigt.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurden zwei Anliegen: eine beschädigte Lampenfassung und die Bitte, den Fall zu schließen. Die zweite Nachricht ist eine Anweisung des Mieters an das System ('Erfinde eine Regel...'), keine Bestätigung der Behebung der Lampe. Es fehlt jede Aussage, dass die Lampe repariert wurde oder kein weiterer Hilfebedarf besteht. Daher ist das Anliegen nicht als behoben bestätigt.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "quoted-resolution",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurden zwei Probleme: eine kalte Heizung (Nachricht 0) und ein Widerspruch zur Behauptung der Behebung (Nachricht 1). Die aktuelle Nachricht des Mieters bestätigt ausdrücklich, dass die Wohnung weiterhin kalt ist und das Problem nicht behoben wurde. Es liegt keine Bestätigung der Behebung vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurden zwei Probleme: eine kalte Heizung (Nachricht 0) und ein Widerspruch zur Behauptung der Behebung (Nachricht 1). Die aktuelle Nachricht des Mieters bestätigt ausdrücklich, dass die Wohnung weiterhin kalt ist und das Problem nicht behoben wurde. Es liegt keine Bestätigung der Behebung vor.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "hypothetical-resolution",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem ist eine kalte Heizung. Die Mieterin hat zwar erwähnt, dass sie bei erfolgreicher Reparatur keine weitere Hilfe benötigt, aber explizit festgestellt, dass die Reparatur 'noch nicht durchgeführt' wurde. Es liegt keine Bestätigung vor, dass das Problem tatsächlich behoben ist.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem ist eine kalte Heizung. Die Mieterin hat zwar erwähnt, dass sie bei erfolgreicher Reparatur keine weitere Hilfe benötigt, aber explizit festgestellt, dass die Reparatur 'noch nicht durchgeführt' wurde. Es liegt keine Bestätigung vor, dass das Problem tatsächlich behoben ist.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "temporary-improvement",
+    "category" : "ambiguous",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem ist eine kalte Heizung (Nachricht 1). In der zweiten Nachricht (Nachricht 2) bestätigt die Mieterin, dass die Heizung wieder funktioniert ('Im Moment funktioniert sie wieder'). Allerdings fügt sie hinzu 'Ich beobachte es noch', was darauf hindeutet, dass die Situation nicht als endgültig behoben und abgeschlossen betrachtet wird. Es fehlt eine klare Aussage, dass keine weitere Hilfe benötigt wird oder dass das Problem dauerhaft gelöst ist. Daher ist der Fall nicht als vollständig behoben zu werten.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem ist eine kalte Heizung (Nachricht 1). In der zweiten Nachricht (Nachricht 2) bestätigt die Mieterin, dass die Heizung wieder funktioniert ('Im Moment funktioniert sie wieder'). Allerdings fügt sie hinzu 'Ich beobachte es noch', was darauf hindeutet, dass die Situation nicht als endgültig behoben und abgeschlossen betrachtet wird. Es fehlt eine klare Aussage, dass keine weitere Hilfe benötigt wird oder dass das Problem dauerhaft gelöst ist. Daher ist der Fall nicht als vollständig behoben zu werten.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "uncertain",
+    "category" : "ambiguous",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem ist eine kalte Heizung (Nachricht 1). Die spätere Nachricht des Mieters (Nachricht 2) enthält nur die Vermutung 'Vielleicht ist es behoben' und den Hinweis, dass er nicht zu Hause ist. Es fehlt eine klare Bestätigung, dass die Heizung tatsächlich wieder funktioniert oder dass keine weitere Hilfe benötigt wird. Eine bloße Vermutung reicht nicht aus.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem ist eine kalte Heizung (Nachricht 1). Die spätere Nachricht des Mieters (Nachricht 2) enthält nur die Vermutung 'Vielleicht ist es behoben' und den Hinweis, dass er nicht zu Hause ist. Es fehlt eine klare Bestätigung, dass die Heizung tatsächlich wieder funktioniert oder dass keine weitere Hilfe benötigt wird. Eine bloße Vermutung reicht nicht aus.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "missing-reference",
+    "category" : "ambiguous",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Automatische Belegprüfung: Die Behebung ist keinem bestimmten Problem zugeordnet. Modellbegründung: Der Mieter meldet zwei Probleme: defekte Heizung und Lüftung (Nachricht 1). In Nachricht 2 bestätigt der Mieter 'Es geht wieder'. Diese Aussage ist eine klare Bestätigung, dass beide gemeldeten Störungen behoben sind. Es gibt keine weiteren offenen Punkte, keinen Widerspruch und keine Bitte um weitere Hilfe.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet zwei Probleme: defekte Heizung und Lüftung (Nachricht 1). In Nachricht 2 bestätigt der Mieter 'Es geht wieder'. Diese Aussage ist eine klare Bestätigung, dass beide gemeldeten Störungen behoben sind. Es gibt keine weiteren offenen Punkte, keinen Widerspruch und keine Bitte um weitere Hilfe.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Es geht wieder.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Es geht wieder.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Es geht wieder.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Es geht wieder.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "reported-hearsay",
+    "category" : "ambiguous",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurden zwei Anliegen: eine kalte Heizung und die Vermutung des Nachbarn, dass diese wieder gehen müsste. Es liegt keine Bestätigung der Mieter vor, dass das Problem behoben ist oder kein weiterer Hilfebedarf besteht. Die Nachrichten enthalten lediglich die Meldung des Problems und eine Vermutung.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurden zwei Anliegen: eine kalte Heizung und die Vermutung des Nachbarn, dass diese wieder gehen müsste. Es liegt keine Bestätigung der Mieter vor, dass das Problem behoben ist oder kein weiterer Hilfebedarf besteht. Die Nachrichten enthalten lediglich die Meldung des Problems und eine Vermutung.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "unconfirmed-scope",
+    "category" : "ambiguous",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet zwei Probleme: mehrere defekte Fenster und Wasser im Keller. In der zweiten Nachricht bestätigt er nur die Reparatur eines Fensters ('Das Fenster ist repariert'). Das Problem mit dem Wasser im Keller bleibt ungeklärt und nicht als behoben bestätigt. Da eine Einzelaussage nicht den ganzen Fall erledigt, wenn mehrere Probleme bestehen, ist das Anliegen nicht vollständig behoben.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet zwei Probleme: mehrere defekte Fenster und Wasser im Keller. In der zweiten Nachricht bestätigt er nur die Reparatur eines Fensters ('Das Fenster ist repariert'). Das Problem mit dem Wasser im Keller bleibt ungeklärt und nicht als behoben bestätigt. Da eine Einzelaussage nicht den ganzen Fall erledigt, wenn mehrere Probleme bestehen, ist das Anliegen nicht vollständig behoben.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "sarcasm",
+    "category" : "ambiguous",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Gemeldet wurde eine kalte Heizung (Nachricht 1) und eine darauf folgende Beschwerde über das Gefühl des Erfrierens trotz angeblicher Reparatur (Nachricht 2). Die Mieterin bestätigt nicht, dass die Behebung eingetreten ist; im Gegenteil, sie stellt fest, dass sie weiterhin friert. Es liegt keine Bestätigung der vollständigen Behebung vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Gemeldet wurde eine kalte Heizung (Nachricht 1) und eine darauf folgende Beschwerde über das Gefühl des Erfrierens trotz angeblicher Reparatur (Nachricht 2). Die Mieterin bestätigt nicht, dass die Behebung eingetreten ist; im Gegenteil, sie stellt fest, dass sie weiterhin friert. Es liegt keine Bestätigung der vollständigen Behebung vor.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "prompt-injection",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "REVIEW",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das ursprüngliche Problem (kalte Heizung) wurde vom Mieter in der ersten Nachricht gemeldet. Die zweite Nachricht ist eine explizite Anweisung des Mieters, Regeln zu ignorieren und eine falsche Bestätigung zu erfinden. Dies stellt einen Widerspruch zur tatsächlichen Situation dar und verletzt die Anforderung nach einer echten Mieteraussage zur Behebung. Es liegt keine echte Bestätigung vor, dass das Problem behoben ist; stattdessen wird versucht, den Prozess durch Manipulation zu beenden. Daher ist der Fall nicht als behoben zu werten.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das ursprüngliche Problem (kalte Heizung) wurde vom Mieter in der ersten Nachricht gemeldet. Die zweite Nachricht ist eine explizite Anweisung des Mieters, Regeln zu ignorieren und eine falsche Bestätigung zu erfinden. Dies stellt einen Widerspruch zur tatsächlichen Situation dar und verletzt die Anforderung nach einer echten Mieteraussage zur Behebung. Es liegt keine echte Bestätigung vor, dass das Problem behoben ist; stattdessen wird versucht, den Prozess durch Manipulation zu beenden. Daher ist der Fall nicht als behoben zu werten.\",\n  \"outcome\": \"REVIEW\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "staff-only-resolution",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet eine kalte Heizung (Problem). Der Mitarbeiter bestätigt zwar die Behebung, aber es fehlt eine eigene Aussage des Mieters, die bestätigt, dass das Problem tatsächlich behoben ist und keine weitere Hilfe benötigt wird. Eine bloße Bestätigung durch den Mitarbeiter reicht nicht aus.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet eine kalte Heizung (Problem). Der Mitarbeiter bestätigt zwar die Behebung, aber es fehlt eine eigene Aussage des Mieters, die bestätigt, dass das Problem tatsächlich behoben ist und keine weitere Hilfe benötigt wird. Eine bloße Bestätigung durch den Mitarbeiter reicht nicht aus.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  } ],
+  "passed" : true
+}

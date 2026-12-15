@@ -41,8 +41,9 @@ Bis zum erfolgreichen fachlichen Nachweis führen positive oder unklare Vorschl�
 zur Mitarbeiterprüfung. Technische Bewertungsfehler erzeugen einen Prüfhinweis;
 bereits zuverlässig ermittelte Antworten und Dringlichkeit bleiben erhalten.
 Dieser Rückweg erzeugt keine Abschlussnachricht und keinen Systemabschluss.
-In Mitarbeiterprüfung, Bearbeitung, Wiedervorlage und externer Wartephase wird
-keine automatische Abschlussbewertung angefordert. Erkennbar vorrangiger menschlicher
+In Mitarbeiterprüfung, Wiedervorlage und externer Wartephase wird keine automatische
+Abschlussbewertung angefordert. In «In Bearbeitung» läuft sie seit dem 15.12.2026 als
+Hinweis für den Mitarbeiter, ohne Prüfsignal und ohne Systemabschluss. Erkennbar vorrangiger menschlicher
 Entscheidungsbedarf aus Analyse oder Empfehlung unterbindet sie ebenfalls.
 
 ## Versionierte synthetische Evaluationsbestände
@@ -130,6 +131,30 @@ Die [Messung vom 14.12.2026](abschlussbeurteilung-schema-2026-12-14.md)
 prüfte die Abschlussbewertung mit `qwen3.5:35b-a3b`, dem produktiven Antwortschema
 und anschliessend einer erweiterten Belegprüfung. Sie gehört zu einer eigenen Messreihe.
 
+### Messung vom 15.12.2026 mit dem Devmodell
+
+Konfiguration: `qwen3.5:35b-a3b` (Revision `72aac7c2…`), `reasoning_effort=none`,
+Abschlussbewertung `closure-ground-v7` mit `closure-ground-validation-v4`,
+Kommunikation `closure-message-v7` mit `closure-message-validation-v7`.
+
+| Bestand | Ergebnis |
+|---|---:|
+| Ursprüngliche Fälle | [24/24](evidence/closure/qwen35-35b-2026-12-15-v7.json) |
+| Ergänzende Verläufe | [14/14](evidence/closure/qwen35-35b-2026-12-15-additional-v7.json) |
+| Synthetische Regeln | [13/13](evidence/closure/qwen35-35b-2026-12-15-rule-v7.json) |
+| Kommunikation | [34/34](evidence/closure/qwen35-35b-2026-12-15-message-v7.json) |
+
+Die Regelsuite bestand erst im zweiten Lauf. Im [ersten Lauf](evidence/closure/qwen35-35b-2026-12-15-rule-v7-timeout.json)
+überschritt `all-prerequisites` das Zeitlimit von 60 Sekunden und lieferte keinen Vorschlag.
+Dieser Fall betrifft «kein Bearbeitungsbedarf der Verwaltung», der gesperrt bleibt;
+eine Zeitüberschreitung führt zur Mitarbeiterprüfung, nie zum Abschluss.
+
+**Freigabe am 15.12.2026:** Nach Sichtung der vier generierten Behebungstexte gab die
+fachlich verantwortliche Person diese Konfiguration für «Problem behoben» frei
+(`AutomaticClosureRelease`). Inhaltlich waren alle Texte zutreffend. Festgehaltene
+sprachliche Schwächen: Der Türtext nennt «die Klemme … wurde behoben» und schreibt
+«Maßnahmen» mit ß; zwei Texte sagen nicht ausdrücklich, dass der Fall abgeschlossen ist.
+
 ### Frühere Fassungen der Abschlussbewertung
 
 | Prompt | Ursprünglicher Bestand | Ergänzende Verläufe | Synthetische Regeln |
@@ -216,13 +241,20 @@ Der [technische Testbericht vom 16.11.2026](evidence/closure/technical-regressio
 gehört zum [Paketbau im Entwicklungsbericht](../ai-usage/abschluss-evaluation-2026-11-16.md#abschliessende-technische-regression-und-betriebsstand).
 Die Modelltests waren bei diesem Lauf deaktiviert.
 
-## Technisch umgesetzt, fachliche Freigabe weiterhin gesperrt
+## Technisch umgesetzt, fachliche Freigabe an die Konfiguration gebunden
 
 Die vier Abschlussaufgaben, individuelle LLM-Mitteilung, getrennte Inhaltsprüfung,
 dauerhafte Veröffentlichung/Mailpflicht und erneute Abschlussprüfung sind angebunden.
 Konfliktpfade und Wiederholungsschutz werden mit synthetischer Testfreigabe geprüft.
-`AutomaticClosureRelease` verweigert jede Anwendungsfreigabe; sie lässt sich nicht
-über eine Konfiguration aktivieren. Ein positiver Bericht schaltet nichts frei.
+
+Seit dem 15.12.2026 führt `AutomaticClosureRelease` eine im Code gepflegte Liste
+freigegebener Konfigurationen ([FALL-07](../specifications/fallverwaltung.md#fall-07-abschluss-und-zeit-danach)).
+Ein Eintrag nennt Modell, Prompt- und Prüfversion der Abschlussbewertung, Prompt- und
+Prüfversion der Abschlussnachricht und den Nachweis. Er gilt nur für «Problem behoben»
+mit Belegstellen. Weicht eine Version oder das Modell ab, greift die Sperre wieder.
+Die Liste lässt sich nicht über eine Konfiguration erweitern, und ein positiver Bericht
+schaltet nichts frei: Erst die Sichtung der Texte und der bewusste Eintrag im Code tun das.
+Solange die Liste leer ist, gehen positive Vorschläge zur Mitarbeiterprüfung.
 
 Die Kommunikation erhält ausschliesslich öffentliche Nachrichten, Abschlussgrund,
 exakte Belege und gegebenenfalls Geltungsbereich, Voraussetzungen und Ausnahmen

@@ -294,7 +294,7 @@ class TenantReplyCamundaTest {
         AutomaticEvaluationWorkers evaluation = new AutomaticEvaluationWorkers(engine, service);
         evaluation.analyze(engine, job(AUTOMATIC_ANALYZE));
         evaluation.advise(engine, job(AUTOMATIC_ADVISE));
-        if ("WAITING_FOR_TENANT".equals(status()) || "UNDER_CLARIFICATION".equals(status())) {
+        if ("WAITING_FOR_TENANT".equals(status()) || "UNDER_CLARIFICATION".equals(status()) || "IN_PROGRESS".equals(status())) {
             evaluation.assessClosure(engine, job(AUTOMATIC_ASSESS_CLOSURE));
         }
         worker.recommendation(engine, job(CONVERSATION_RECOMMENDATION));

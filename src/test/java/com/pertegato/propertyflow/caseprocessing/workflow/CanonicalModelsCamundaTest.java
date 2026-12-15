@@ -1456,7 +1456,7 @@ class CanonicalModelsCamundaTest {
 
     private void receive(String text, ConversationEvaluationService central) throws Exception {
         ConversationEvaluationWorkers tenant = prepareTenantEvaluation(text, central);
-        boolean assessClosure = Set.of("UNDER_CLARIFICATION", "WAITING_FOR_TENANT").contains(status());
+        boolean assessClosure = Set.of("UNDER_CLARIFICATION", "WAITING_FOR_TENANT", "IN_PROGRESS").contains(status());
         ActivatedJob analysis = sharedAnalysisJob(TenantMessageBpmnConstants.CallActivity.EVALUATE_MESSAGE);
         runEvaluationStages(new AutomaticEvaluationWorkers(engine, central), analysis, assessClosure);
         tenant.recommendation(engine, job(CONVERSATION_RECOMMENDATION));
