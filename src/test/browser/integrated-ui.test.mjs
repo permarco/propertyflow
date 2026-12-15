@@ -186,8 +186,9 @@ test('Registrierung: Eigentum, Logout und getrennte Mitarbeiterrolle', async t =
 test('Liste: Volltext, Memo, Filter, sieben Sortierungen, Rücksprung und Fehlererholung', { timeout: 120000 }, async t => {
     const { page } = await fixture(t, staffOptions());
     const needle = 'Suche' + randomUUID().replaceAll('-', '');
-    const c = await createCase(page, { title: needle + ' Zulu', description: 'Küche, Fenster!' });
-    await createCase(page, { title: needle + ' Alpha', description: 'Küche, Fenster!' });
+    // Die Liste braucht nur gespeicherte Fälle; ihr Prozessstand ist für Suche und Sortierung unerheblich.
+    const c = await createCase(page, { title: needle + ' Zulu', description: 'Küche, Fenster!' }, { awaitReview: false });
+    await createCase(page, { title: needle + ' Alpha', description: 'Küche, Fenster!' }, { awaitReview: false });
     await page.goto(base + '/mitarbeiter/faelle?q=' + needle);
     assert.equal(await page.locator('#results tbody tr').count(), 2);
     for (const key of ['title', 'unit', 'received', 'contact', 'followUp', 'urgency', 'status']) {

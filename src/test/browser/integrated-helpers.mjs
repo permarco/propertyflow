@@ -26,7 +26,9 @@ export async function login(page, email, route = '/anmelden') {
     await page.waitForURL(/\/(mieter|mitarbeiter)\/faelle/);
 }
 
-export async function createCase(page, fields = {}) {
+// awaitReview: false für Tests, die nur einen gespeicherten Fall brauchen. Sie hängen dann nicht von der
+// Laufzeit des Camunda-Prozesses bis zur Mitarbeiterprüfung ab.
+export async function createCase(page, fields = {}, { awaitReview = true } = {}) {
     await page.goto(base + '/mieter/fall');
     const csrf = await page.locator('#intake-form input[name=csrf]').inputValue();
     const form = { csrf, operation: randomUUID(), title: 'Backendprüfung ' + randomUUID(), unit: 'Testweg 2',
@@ -36,11 +38,13 @@ export async function createCase(page, fields = {}) {
     const tenantUrl = base + response.headers().location;
     await page.goto(tenantUrl);
     const id = (await page.locator('#case-head .eyebrow').innerText()).trim();
+    const result = { id, tenantUrl, staffUrl: `${base}/mitarbeiter/faelle/${id}`, form };
+    if (!awaitReview) return result;
     await until(async () => {
         await page.reload();
         return (await page.locator('#case-status').innerText()).trim() === 'Mitarbeiterprüfung erforderlich';
     }, 'Fallaufnahme und manuelle Prüfung ohne KI');
-    return { id, tenantUrl, staffUrl: `${base}/mitarbeiter/faelle/${id}`, form };
+    return result;
 }
 
 export async function review(page, c) {
