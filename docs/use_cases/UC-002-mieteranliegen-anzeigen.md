@@ -35,50 +35,48 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 
 ## Main Success Scenario
 
-1. Die Mitarbeiterin oder der Mitarbeiter öffnet die Fallübersicht.
-2. PropertyFlow autorisiert den Zugriff und lädt standardmässig nur aktive Fälle.
-3. Die Liste zeigt die sieben Spalten Fall (Case-ID und ursprünglicher Betreff), Objekt/Wohnung, Eingang, Letzte Aktion des Mieters, Wiedervorlage, Dringlichkeit und Bearbeitungsstatus. Eine zusätzliche Zusammenfassung sowie die Anzeige fallbezogener Problemhinweise entfallen.
-4. Noch nicht bewertete Fälle erscheinen zuerst. Danach folgen bewertete Fälle nach absteigender Dringlichkeit. Innerhalb gleicher Bewertung steht der älteste letzte Mieterkontakt zuerst; die eindeutige Fallreferenz stabilisiert vollständige Gleichstände.
-5. Bei Bedarf nutzt die Mitarbeiterin oder der Mitarbeiter die Volltextsuche, den Dringlichkeitsfilter, den Button für abgeschlossene Fälle oder die auf-/absteigende Sortierung einer beliebigen Spalte. Texteingaben lösen die Suche nach einer Sekunde Eingabepause aus; Filteränderungen wirken sofort. In der normalen Bedienung ist kein Such- oder Anwenden-Button erforderlich.
-6. PropertyFlow wendet Suche, Filter und Sortierung auf die gesamte ausgewählte Treffermenge an und zeigt höchstens 50 Fälle je Seite. Weitere Treffer sind über «Vorwärts» und «Rückwärts» erreichbar.
-7. Die sichtbare Liste aktualisiert gespeicherte Änderungen zusätzlich alle 20 Sekunden über PropertyFlow. Aktuelle Auswahl, Seite, Sucheingabetext, Fokus und Leseposition folgen dem Verhalten aus Screen 02. Die Live-Suche wartet nicht auf diesen periodischen Abruf. Manuelles Aktualisieren bleibt verfügbar.
-8. Die Mitarbeiterin oder der Mitarbeiter öffnet einen Fall über die Case-ID. PropertyFlow autorisiert den Aufruf erneut und öffnet die separate Mitarbeiter-Falldetailseite gemäss UC-003.
+1. Die Mitarbeiterin oder der Mitarbeiter öffnet die Fallübersicht. PropertyFlow prüft die Berechtigung und zeigt standardmässig die aktiven Fälle.
+2. Die Person sichtet Betreff, Dringlichkeit und Bearbeitungsstatus. Sie kann nach Fällen suchen, nach Dringlichkeit filtern, abgeschlossene Fälle einblenden und die Treffer sortieren.
+3. PropertyFlow berücksichtigt die gesamte Auswahl und zeigt die passenden Fälle seitenweise. Bei der automatischen Aktualisierung bleibt die Auswahl erhalten.
+4. Die Person öffnet einen Fall über die Case-ID. PropertyFlow prüft den Zugriff erneut und öffnet die [Detailansicht gemäss UC-003](UC-003-mieteranliegen-details-anzeigen.md).
+
+Die [Spalten der Übersicht](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#3-inhalte-und-spalten) und die [Bedienung von Suche, Filtern und Sortierung](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#4-suche-filter-und-sortierung) sind in UI2 festgelegt.
 
 ## Alternative Flows
 
 ### A1: Keine Fälle oder keine passenden Treffer
 
-**Trigger:** Es gibt keine Fälle oder die aktuelle Auswahl liefert keine Treffer.
-
-1. Bei erfolgreich geladener Standardauswahl ohne aktive Fälle erscheint «Heute nichts zu bearbeiten.» statt der Liste. Standardauswahl bedeutet: keine Suche, Dringlichkeit «Alle» und abgeschlossene Fälle ausgeblendet. Dies gilt auch, wenn noch gar keine Fälle existieren; ein Datumsfilter wird nicht eingeführt.
-2. Liefert eine Suche oder ein einschränkender Filter keine Treffer, erscheint «Keine Fälle für diese Auswahl.»; Suche und Filter bleiben erhalten, Zurücksetzen wird angeboten. Sind abgeschlossene Fälle eingeblendet und existieren insgesamt keine Fälle, erscheint «Keine Fälle verfügbar.».
-3. Gibt es keine aktiven Fälle, bleibt der Button zum Einblenden abgeschlossener Fälle verfügbar. Der Leerzustand behauptet nicht, dass überhaupt keine Fälle existieren. Die automatische Aktualisierung läuft weiter und zeigt neu hinzugekommene aktive Fälle an.
+Die Übersicht unterscheidet zwischen fehlenden aktiven Fällen, einem leeren
+Fallbestand und einer Auswahl ohne Treffer. Die Person kann ihre Auswahl ändern.
+Neue passende Fälle erscheinen bei der nächsten Aktualisierung.
+[Leerzustände in UI2](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#86-leere-liste-und-keine-suchtreffer) · [ÜB-AK-05](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-05)
 
 ### A2: Liste kann nicht geladen oder aktualisiert werden
 
-**Trigger:** Der erste Listenabruf oder ein späterer Aktualisierungsabruf scheitert technisch.
-
-1. Beim fehlgeschlagenen Erstabruf zeigt das System «Die Fallübersicht konnte nicht geladen werden.» und bietet «Erneut versuchen» an.
-2. Bei gescheitertem Erstabruf wird keine erfolgreiche leere oder unvollständige Liste vorgetäuscht.
-3. Bei gescheiterter späterer Aktualisierung bleiben zuvor gelesene Daten mit «Aktualisierung momentan nicht möglich. Stand: …» und dem letzten erfolgreichen Lesezeitpunkt sichtbar. Die Wiederholung folgt Screen 02; konkrete Wartezeiten bleiben technisch zu bestimmen.
+Ein Ladefehler bleibt als solcher erkennbar. Bei einer fehlgeschlagenen
+Aktualisierung bleiben der letzte erfolgreiche Stand und die Eingaben sichtbar.
+[Fehleranzeige und Wiederholung](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#87-lade--und-aktualisierungsfehler) · [ÜB-AK-11](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-11)
 
 ### A3: Abgeschlossene Fälle ein- oder ausblenden
 
-1. Der Button nimmt abgeschlossene Fälle zusätzlich in die Auswahl auf oder schliesst sie wieder aus.
-2. Suche, Dringlichkeitsfilter und Sortierung bleiben erhalten; die Auswahl beginnt auf Seite 1.
-3. Der Buttontext zeigt die jeweils nächste Aktion an.
+Mit «Abgeschlossene Fälle» lässt sich die Auswahl um abgeschlossene Fälle
+erweitern und wieder auf aktive Fälle beschränken. Suchtext, Dringlichkeitsfilter
+und Sortierung bleiben erhalten.
+[Schalter in UI2](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#84-abgeschlossene-fälle-zusätzlich-eingeblendet) · [ÜB-AK-03](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-03)
 
 ### A4: Geänderte Fälle oder entfallene Seite
 
-1. Ein neuer Status, Mieterkontakt oder eine wirksame Dringlichkeitsänderung ordnet Fälle entsprechend der gewählten Sortierung neu ein. Die Ansicht springt nicht zum Listenanfang; die Leseposition bleibt soweit möglich erhalten. Eine Aktualisierung darf keinen unbeabsichtigten Klick auf einen anderen Fall verursachen.
-2. Ein abgeschlossener Fall entfällt bei der Standardauswahl. Sein Abschluss beendet die Aktualisierung der übrigen Liste nicht.
-3. Entfällt die gewählte Seite, wechselt die Ansicht auf die letzte gültige Seite derselben Auswahl und erklärt dies kurz, beispielsweise von Seite 3 von 3 auf Seite 2 von 2. Suche, Filter und Sortierung bleiben erhalten; bei null Treffern erscheint die zur aktuellen Auswahl passende Leermeldung aus A1.
+Die Liste berücksichtigt geänderte Fälle gemäss der aktuellen Auswahl und
+Sortierung. Entfällt die bisherige Seite, erklärt die Übersicht den Wechsel.
+[Leseposition und Seitenwechsel](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#85-mehrere-seiten-und-änderungen-bei-aktualisierung) · [ÜB-AK-12](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-12)
 
 ### A5: Zugriff wird verweigert
 
-1. Aufrufer ohne Mitarbeiterberechtigung und Mieter erhalten keine Fallliste, Suchtreffer oder Zähler.
-2. Bei einer ausdrücklichen serverseitigen Zugriffsverweigerung enden automatische Abrufe; Falldaten werden aus dem sichtbaren Ergebnisbereich entfernt. Ein normaler Ladefehler ist davon zu unterscheiden.
-3. Fehlt die Anmeldung oder ist sie abgelaufen, bietet PropertyFlow die Mitarbeiteranmeldung gemäss UC-006 an. Eine gültige Anmeldung ohne Mitarbeiterberechtigung führt zu einem Zugriffshinweis.
+Ohne Mitarbeiterberechtigung gibt PropertyFlow weder Falldaten noch Trefferzahlen aus.
+Entfällt der Zugriff, leert die Ansicht den Ergebnisbereich und stoppt die Abrufe.
+Bei fehlender oder abgelaufener Anmeldung bietet sie die [Anmeldung](UC-006-mitarbeiter-anmelden.md) an.
+Bei gültiger Anmeldung ohne Mitarbeiterrolle erscheint ein Zugriffshinweis.
+[Zugriffsregeln in UI2](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#6-rechte-und-datenabgrenzung) · [ÜB-AK-14](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-14)
 
 ## Postconditions
 
@@ -103,23 +101,35 @@ Die acht Bearbeitungsstatus und die intern gespeicherten Gründe für «Mitarbei
 
 ### UC-002-BR-002: Volltextsuche und Filter
 
-Die Suche gehört ausschliesslich zur Mitarbeiterliste und umfasst Falldaten, gespeicherte veröffentlichte externe Nachrichten sowie sämtliche gespeicherten internen Memos. Externe Entwürfe, ungespeicherte Eingaben und KI-Teilantworten sind ausgeschlossen. E-Mail-Zustellung ist keine Voraussetzung für die Durchsuchbarkeit einer veröffentlichten Nachricht. Mehrere Fundstellen desselben Falls ergeben nur einen Listeneintrag.
+Jeder passende Fall erscheint genau einmal. Die Suche umfasst die freigegebenen
+Fallfelder, veröffentlichte externe Nachrichten unabhängig von der Mailzustellung
+und gespeicherte interne Memos. Externe Entwürfe, ungespeicherte Eingaben und KI-Teilantworten
+bleiben ausgeschlossen. Die Suche erlaubt dem Sprachmodell keinen Zugriff auf interne Memos für die
+Kommunikation mit Mietern. Dafür gilt [KOM-02](../specifications/fallkommunikation.md#kom-02-llm-kommunikation-ohne-interne-memos).
 
-Die Suche findet vollständige Wörter und Teilwörter und ignoriert dabei Gross-/Kleinschreibung. Bei mehreren Suchwörtern müssen alle innerhalb desselben Falls vorkommen (UND-Verknüpfung); jedes darf ein Teilwort sein, unabhängig von seiner Gross-/Kleinschreibung. Die Fundstellen dürfen auf verschiedene zulässige Felder, Nachrichten und interne Memos verteilt sein oder im selben Wort liegen. Ein fehlendes Suchwort schliesst den Fall aus. Satz- und Sonderzeichen werden in Eingabe und durchsuchbaren Inhalten ignoriert; Leerzeichen bleiben Suchworttrenner, Buchstaben und Ziffern bleiben erhalten. «REQ2026001» findet «REQ-2026-001», «Heiz, kalt!» entspricht «Heiz kalt». Eine Eingabe ohne verbleibende Suchwörter wirkt wie eine leere Suche. Originaltexte und Suchumfang bleiben erhalten. Beispiele und Prüfkriterien stehen in Screen 02, Abschnitt 4 und ÜB-AK-13.
-
-Der Dringlichkeitsfilter bietet «Alle», «Kritisch», «Hoch», «Normal», «Niedrig» und «Noch nicht bewertet». Es gibt keinen zusätzlichen Bearbeitungsstatus- oder Hinweisfilter. Suche und Filter wirken gemeinsam; abgeschlossene Fälle gehören nur bei eingeschaltetem Button zum Suchumfang. Interne Suchbarkeit erweitert keine LLM-Kommunikationsgrundlage nach KOM-02.
+Alle Suchwörter müssen im selben Fall vorkommen. UI2 legt die
+[Volltextsuche](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#volltextsuche-über-fälle-und-nachrichten) einschliesslich Teilwörtern und Sonderzeichen
+([ÜB-AK-13](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-13)) sowie den Dringlichkeitsfilter ([ÜB-AK-16](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-16)) fest.
 
 ### UC-002-BR-003: Sortierung, Zeitmodell und Seiten
 
-Standardsortierung und Sortierfunktion aller sieben Spalten folgen Screen 02. Der erste Klick auf einen Spaltentitel sortiert aufsteigend und zeigt ↑, der zweite Klick absteigend und zeigt ↓. Weitere Klicks wechseln die Richtung; bei einer anderen Spalte beginnt die Sortierung aufsteigend. Nur der aktiv gewählte Spaltentitel zeigt den Richtungspfeil. «Fall» sortiert nach ursprünglichem Betreff A–Z bzw. Z–A. Die Sortierauswahl erhält Suche und Filter und beginnt auf Seite 1. «Letzte Aktion des Mieters» verwendet den Zeitvertrag nach FALL-08, nicht den letzten beliebigen Fall- oder Systemzugriff. Suche und Sortierung gelten vor der Aufteilung in Seiten mit maximal 50 Fällen. Weitere Sortierwerte folgen Screen 02; der genaue technische Textvergleich wird bei der Umsetzung konkretisiert; Teilwortsuche und UND-Verknüpfung sind vereinbart.
-
-Die zusätzliche Spalte «Wiedervorlage» folgt FALL-11. Sie zeigt das gespeicherte Datum oder «–», wenn kein Termin gesetzt ist. Sie ist auf- und absteigend sortierbar; Fälle ohne Termin stehen gemäss Screen 02 in beiden Richtungen zuletzt. Neue oder geänderte Termine sowie entfernte Termine werden mit der Liste aktualisiert. Bearbeitung und Löschen des Termins erfolgen in UI3.
+Suche, Filter und Sortierung wirken vor der Seiteneinteilung auf die gesamte
+Treffermenge. UI2 definiert die Reihenfolge ([ÜB-AK-03](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-03)) und die Seitengrösse
+([ÜB-AK-12](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-12)). Für «Letzte Aktion des Mieters» gilt
+[FALL-08](../specifications/fallverwaltung.md#fall-08-nachvollziehbarkeit) ([ÜB-AK-15](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-15)).
+Die Wiedervorlage folgt [FALL-11](../specifications/fallverwaltung.md#fall-11-wiedervorlage)
+([ÜB-AK-17](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-17)). Mitarbeitende bearbeiten den Termin im Falldetail.
 
 ### UC-002-BR-004: Aktualisierung und Rechte
 
-Die schmale Darstellung ist vereinbart: Jeder Fall erscheint als kompakter Block mit den sieben beschrifteten Angaben untereinander. Suche, Filter und eine Sortierauswahl mit ↑/↓ stehen darüber. Case-ID bleibt Link; die Grundfunktionen entsprechen der breiten Ansicht.
+PropertyFlow prüft jeden Zugriff und liefert den gespeicherten fachlichen Stand.
+Der Browser fragt Camunda nicht direkt ab. Eine verspätete Antwort darf die neue
+Auswahl nicht überschreiben. Die [Sequenz in UI2](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#automatische-suche-und-filteranwendung)
+zeigt diesen Fall beim Filterwechsel während einer Eingabepause.
 
-PropertyFlow liefert den gespeicherten fachlichen Stand und prüft jeden Zugriff; der Browser liest Camunda nicht direkt. Live-Suche, sofortige Filteranwendung und periodische Aktualisierung werden gemeinsam koordiniert, damit keine überholte Antwort die aktuelle Auswahl überschreibt. Ohne JavaScript bleiben Suche und Filter über einen Formularbutton als Fallback nutzbar; Sortierung, Seitennavigation und manuelles Aktualisieren erfolgen über SSR-Seitenaufrufe. Pausen, Fehlerbehandlung und Eingabeerhalt folgen Screen 02.
+UI2 beschreibt die Eingabepause und die Bedienung ohne JavaScript ([ÜB-AK-10](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-10)),
+die [automatische und manuelle Aktualisierung](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#5-aktionen-und-aktualisierung)
+([ÜB-AK-11](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-11)) sowie die Bedienung auf schmalen Bildschirmen ([ÜB-AK-09](../frontend/ansicht-02-mitarbeiter-falluebersicht.md#ueb-ak-09)).
 
 ## Gemeinsame fachliche Grundlage
 
@@ -130,5 +140,5 @@ PropertyFlow liefert den gespeicherten fachlichen Stand und prüft jeden Zugriff
 - [Benachrichtigungen und Zustellung](../specifications/benachrichtigungen-und-zustellung.md): Versandhinweise und fachliche Benachrichtigungsauslöser.
 
 Die [BPMN-Dokumentation](../architecture/bpmn/README.md) beschreibt die Prozessübergänge.
-[Screen 03](../frontend/ansicht-03-mitarbeiter-falldetail.md) zeigt, wie bei der Rückkehr
+[Screen 03](../frontend/ansicht-03-mitarbeiter-falldetail.md#6-bestätigte-bedienung-und-randfälle) zeigt, wie bei der Rückkehr
 zur Übersicht Suche, Filter, Sortierung und die zuletzt gewählte Seite erhalten bleiben.

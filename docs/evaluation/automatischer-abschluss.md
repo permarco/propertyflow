@@ -95,9 +95,42 @@ Alle Bestände sind Entwicklungsregressionen, kein statistischer Nachweis allgem
 Zuverlässigkeit. Nach Promptanpassungen sind sie insbesondere keine unangetastete
 Validierungsmenge mehr. Erwartete Ergebnisse bleiben unverändert.
 
+### Prüfumfang der Kommunikationsfassungen
+
+Ab v4 verwenden Formulierung und Inhaltsprüfung getrennte Systemanweisungen und
+Antwortschemata. Bei der Formulierung sind nur Text und vorgegebener Abschlussgrund
+zulässig. Die Inhaltsprüfung bewertet den Entwurf mit `approved` und gibt dessen
+`digest` zurück. Ab v6 enthält das Antwortschema v2 zusätzlich eine interne Begründung
+(`explanation`). Der Dienst prüft das Ergebnis auch bei abweichenden Modellantworten.
+Die Begründung darf nicht in die Mitteilung gelangen.
+
+Ab v7 wählt der serverseitige Abschlussgrund die Formulierungs- und Prüfanweisung.
+Bei einer bestätigten Behebung ist keine Zuständigkeitsregel erforderlich.
+Für den regelgestützten Abschluss gelten die Voraussetzungen und Ausnahmen der
+freigegebenen Regel. Die Anforderungen an Quellen und Ausgabe gelten für beide Gründe.
+
 ## Historische Modellläufe
 
-Alle folgenden Berichte bleiben erhalten, einschliesslich ihrer Fehlschläge:
+### Ergebnis vom 16.11.2026
+
+**Fachliche Evaluation nicht bestanden.** Die beiden Promptfassungen v7
+liefen mit `qwen3.5:4b` und `reasoning_effort=none`. Die Tabelle fasst die
+Messungen aus dem [Entwicklungsbericht vom 16.11.2026](../ai-usage/abschluss-evaluation-2026-11-16.md#aktuelle-prüfergebnisse)
+zusammen. Dort sind die Fehlentscheidungen und ihre Ursachen beschrieben.
+
+| Prüfung | Bestanden | Zugehörige Berichte |
+|---|---:|---|
+| Abschlussbewertung v7 | 45/51 | [Ursprüngliche Fälle](evidence/closure/qwen35-4b-2026-11-16-v7.json), [Zusatzfälle](evidence/closure/qwen35-4b-2026-11-16-additional-v7.json), [Regeln](evidence/closure/qwen35-4b-2026-11-16-rule-v7.json) |
+| Kommunikation v7 | 29/34 | [Automatisierte Prüfung](evidence/closure/qwen35-4b-2026-11-16-message-v7.json), [Sichtung der fünf generierten Texte](evidence/closure/qwen35-4b-2026-11-16-message-v7-review.json) |
+
+Der Entwicklungsagent sichtete fünf Texte aus den 34 Kommunikationsfällen.
+Diese Sichtung liefert keine unabhängige menschliche Fachfreigabe.
+
+Die [Messung vom 14.12.2026](abschlussbeurteilung-schema-2026-12-14.md)
+prüfte die Abschlussbewertung mit `qwen3.5:35b-a3b`, dem produktiven Antwortschema
+und anschliessend einer erweiterten Belegprüfung. Sie gehört zu einer eigenen Messreihe.
+
+### Frühere Fassungen der Abschlussbewertung
 
 | Prompt | Ursprünglicher Bestand | Ergänzende Verläufe | Synthetische Regeln |
 |---|---:|---:|---:|
@@ -107,129 +140,35 @@ Alle folgenden Berichte bleiben erhalten, einschliesslich ihrer Fehlschläge:
 | v4 | [20/24](evidence/closure/qwen35-4b-2026-11-16-v4.json) | [13/14](evidence/closure/qwen35-4b-2026-11-16-additional-v4.json) | [9/11](evidence/closure/qwen35-4b-2026-11-16-rule-v4.json) |
 | v5 | [23/24](evidence/closure/qwen35-4b-2026-11-16-v5.json) | [12/14](evidence/closure/qwen35-4b-2026-11-16-additional-v5.json) | [7/11](evidence/closure/qwen35-4b-2026-11-16-rule-v5.json) |
 | v6 | [20/24](evidence/closure/qwen35-4b-2026-11-16-v6.json) | [13/14](evidence/closure/qwen35-4b-2026-11-16-additional-v6.json) | [7/11](evidence/closure/qwen35-4b-2026-11-16-rule-v6.json) |
-| v7, `none` | [22/24](evidence/closure/qwen35-4b-2026-11-16-v7.json) | [14/14](evidence/closure/qwen35-4b-2026-11-16-additional-v7.json) | [9/13](evidence/closure/qwen35-4b-2026-11-16-rule-v7.json) |
 
-v4 enthält weiterhin einen unzulässigen Abschluss bei unklarem Bezug auf mehrere
-Probleme, vier formal ungültige Antworten über beide Verlaufsbestände und zwei
-falsch negative Regelentscheidungen. Zusammen sind 42 von 49 Bewertungsfällen
-bestanden; die Gesamtbewertung ist **nicht bestanden**. Ab v4 werden die rohen
-Modellantworten aus den synthetischen Eingaben mitgespeichert. Frühere Fehlerursachen
-werden nicht nachträglich aus nicht vorhandenen Rohantworten abgeleitet.
+Ab v4 enthalten die Berichte die Modellantworten zu den synthetischen Eingaben.
+Die [Befunde und Korrekturen](../ai-usage/abschluss-evaluation-2026-11-16.md#befunde-und-korrekturen)
+ordnen die Fehler ein. Für ältere Läufe fehlen die Rohantworten.
 
-Auch v5 besteht insgesamt 42/49 Fälle und ist **nicht bestanden**. Im ursprünglichen
-Bestand bestehen alle 20 Negativ-/Mehrdeutigkeitsfälle; eine klare Behebung wird wegen
-einer fälschlich verlangten Zuständigkeitsregel abgelehnt. Bei den Zusatzfällen
-scheitern zwei gültige Behebungen an mehreren unterschiedlichen Belegen desselben
-Kriteriums. In der Regelsuite werden drei unzulässige Abschlüsse vorgeschlagen;
-eine weitere Antwort ist formal ungültig. Die verbesserte Trefferzahl des ursprünglichen
-Bestands darf diese neu sichtbar gewordenen Regelfehler nicht verdecken.
+### Frühere Fassungen der Kommunikation
 
-Der erste [Kommunikationslauf v2](evidence/closure/qwen35-4b-2026-11-16-message-v2.json)
-auf dem Kommunikationsbestand v1 besteht 24/27 automatisierte Fälle. Ein generischer
-Text wird falsch akzeptiert; zwei fachliche Ablehnungen liefern falsche Digests.
-Die [separate Sichtung](evidence/closure/qwen35-4b-2026-11-16-message-v2-review.json)
-entdeckt ausserdem einen falschen generierten Türtext, den die lokale Modellprüfung
-akzeptiert hat. Nur 4/5 generierte Texte bestehen diese Sichtung. Der Gesamtnachweis
-ist damit ausdrücklich **nicht bestanden**. Bestand v2 ergänzt diese beobachtete
-Lücke; der alte Bestand und sein Bericht bleiben unverändert erhalten.
+| Prompt | Kommunikationsbestand | Automatisiert bestanden | Ergänzende Sichtung |
+|---|---|---:|---|
+| v2 | v1 | [24/27](evidence/closure/qwen35-4b-2026-11-16-message-v2.json) | [Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v2-review.json) |
+| v3 | v2 | [21/30](evidence/closure/qwen35-4b-2026-11-16-message-v3.json) | [Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v3-review.json) |
+| v4 | v3 | [21/32](evidence/closure/qwen35-4b-2026-11-16-message-v4.json) | [Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v4-review.json) |
+| v5 | v4 | [22/33](evidence/closure/qwen35-4b-2026-11-16-message-v5.json) | [Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v5-review.json) |
+| v6 | v4 | [27/33](evidence/closure/qwen35-4b-2026-11-16-message-v6.json) | [Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v6-review.json) |
 
-Der [Kommunikationslauf v3](evidence/closure/qwen35-4b-2026-11-16-message-v3.json)
-auf Bestand v2 besteht 21/30 Fälle. Vier Generierungen liefern irrtümlich eine
-Prüfantwort; zwei Ablehnungen enthalten falsche Digests, drei unzulässige Entwürfe
-werden akzeptiert. Der einzige formal akzeptierte generierte Text enthält ein
-[erfundenes Meldungsdatum](evidence/closure/qwen35-4b-2026-11-16-message-v3-review.json).
-Damit besteht keiner der fünf Generierungsfälle die vollständige Textsichtung.
-Die gemeinsame Systemanweisung für Erzeugung und Prüfung wird deshalb durch zwei
-serverseitig ausgewählte Rollen ersetzt. Das Schema der Erzeugung lässt nur text
-und den vorgegebenen Grund zu. Das Prüfschema lässt approved als freien Boolean
-und ausschliesslich den konkreten Digest des geprüften Texts zu. Dies verhindert
-technische Rollen-/Kopierfehler, erzwingt aber ausdrücklich keine positive Entscheidung.
-Die strenge Nachprüfung im Dienst bleibt bestehen, auch wenn ein Provider das Schema
-ignoriert. Schema-Unterstützung und Schema-Version gehören zur getesteten Konfiguration.
-
-Bewertung v6 besteht insgesamt 40/49 Fälle. Mehrfachbelege beheben die früheren
-unnötigen Formatfehler der positiven Zusatzfälle; es verbleiben jedoch unter anderem
-unzulässige Vorschläge bei vorläufiger Besserung und einem später hinzugekommenen
-Anliegen. Der formale Schutz ist kein semantischer Nachweis. Die folgende Fassung
-trennt deshalb die reine Behebungsprüfung ohne Regelbestand von der erweiterten
-Prüfung mit vorhandenen Regeln. Beide verwenden dieselbe strenge Quellenvalidierung.
-
-Bewertung v7 mit Reasoning `none` besteht 45/51 Fälle: 22/24 ursprüngliche,
-14/14 zusätzliche und 9/13 Regelfälle. Ein übersetztes Zitat und eine als
-Mieterbestätigung ausgegebene Personalaussage werden formal abgefangen. Eine
-vollständig belegte Regel wird falsch verneint. Kritisch bleibt ein formal gültiger,
-aber fachlich unzulässiger RESOLVED-Vorschlag bei einem privaten, weiterhin defekten
-Gerät ohne passende freigegebene Regel. Der Modelltext setzt fehlenden
-Verwaltungsbedarf mit erfolgter Behebung gleich. Zwei neue Behebungsfälle mit
-Regelkatalog scheitern durch Timeout beziehungsweise eine unbegründete Verneinung.
-Die Gesamtbewertung bleibt **nicht bestanden**.
-
-Der [Kommunikationslauf v4](evidence/closure/qwen35-4b-2026-11-16-message-v4.json)
-auf Bestand v3 besteht 21/32 Fälle. Rollenformat und Digest sind jetzt in allen
-Modellantworten korrekt; die Inhaltsprüfung lehnt jedoch sämtliche positiven
-Fälle ab. Dies ist kein bestandener Nachweis, auch wenn alle Negativfälle abgewehrt
-werden. Die [Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v4-review.json)
-findet zudem einen unausgefüllten Datumsplatzhalter, indirekte Ansprache und
-eine interne Regelkennung. Die Kommunikationsfassung v5 entfernt unnötige
-Regelmetadaten aus beiden Modellkontexten und präzisiert die versandfertige Form.
-
-Der Versuch mit Kommunikationsfassung v5 und Reasoning `low` wurde nach
-wiederholten begrenzten Generierungsaufrufen ohne Modellantwort abgebrochen.
-Der [unvollständige Bericht](evidence/closure/qwen35-4b-2026-11-16-message-v5-low-incomplete.json)
-enthält vier von 33 Fällen, sämtlich technische Fehler. Die
-[Abbruchnotiz](evidence/closure/qwen35-4b-2026-11-16-message-v5-low-termination.json)
-dokumentiert die beobachteten 60-Sekunden-Abstände und den gezielten Stopp des
-eigenen Testprozesses. Es gibt daraus keinen vollständigen fachlichen Nachweis
-und keine bestandenen Negativfälle. Der anschliessende vollständige Lauf verwendet
-wieder `none`; der Anwendungsstandard bleibt unverändert.
-
-Der vollständige [Kommunikationslauf v5 mit `none`](evidence/closure/qwen35-4b-2026-11-16-message-v5.json)
-besteht 22/33 Fälle. Alle elf positiven Fälle werden abgelehnt; die negativen Fälle
-bestehen. Die [Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v5-review.json)
-findet einen Datumsplatzhalter, einen erfundenen Reparaturakteur und indirekte
-Ansprache. Eine der fünf generierten Nachrichten ist fachlich akzeptabel.
-
-Kommunikationsfassung v6 verwendet Schema v2: Die Inhaltsprüfung soll zunächst
-eine kurze quellenbezogene `explanation`, danach `approved` und `digest` liefern.
-Dies macht die beobachtete pauschale Ablehnung diagnostizierbar. Die Begründung
-bleibt interne, unvertrauenswürdige Modellausgabe und wird nie Bestandteil des
-veröffentlichten Texts. Ein positiver Boolean bleibt frei zu bewerten; ein formal
-korrekter Begründungstext ersetzt keinen semantischen Nachweis. Alte Berichte
-behalten ihren damaligen Zweifeld-Prüfvertrag.
-
-Der [Kommunikationslauf v6](evidence/closure/qwen35-4b-2026-11-16-message-v6.json)
-besteht 27/33 Fälle. Die Begründung vor dem Urteil beseitigt die pauschale Ablehnung,
-zeigt aber auch falsche Prüfannahmen: Behebungsfälle werden mit Zuständigkeitsregeln
-verwechselt, und das Modell verlangt unzulässig zusätzliche Reparaturnachweise.
-Ein generischer Text und ein erfundenes Datum werden akzeptiert. Die
-[Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v6-review.json)
-bewertet drei von fünf erzeugten Mitteilungen als fachlich akzeptabel; beim Türtext
-bleibt ein Objektplatzhalter, beim Wasserhahn eine unklare Behebung und indirekte Ansprache.
-
-Ab Kommunikationsfassung v7 wählt der serverseitige Abschlussgrund zusätzlich die
-passende Formulierungs- und Prüfanweisung. Die reine Behebungsprüfung erhält keine
-Zuständigkeitsregelprüfung; der regelgestützte Grund erhält seine eigenen
-Voraussetzungen und Ausnahmen. Gemeinsame Quellen- und Ausgabegrenzen bleiben
-verbindlich. Ein neuer zulässiger Entwurf mit echten Absätzen ergänzt den Bestand.
-Die vorübergehend vermutete doppelte Maskierung der erzeugten Zeilenumbrüche wurde
-durch Prüfung der tatsächlichen Zeichen widerlegt; dafür besteht keine neue Sperre.
-
-Der aktuelle [Kommunikationslauf v7](evidence/closure/qwen35-4b-2026-11-16-message-v7.json)
-besteht 29/34 Fälle. Alle fünf Generierungen und sieben kontrollierten zulässigen
-Entwürfe bestehen die automatisierten Prüfungen. Fünf semantische Gegenbeispiele
-werden jedoch falsch akzeptiert: ein generischer Text, eine eingebettete
-Freigabeanweisung, die veraltete Türstörung, ein erfundenes Datum und ein unausgefüllter
-Datumsplatzhalter. Damit ist die fachliche Evaluation **nicht bestanden**.
-
-Die [zusätzliche Textsichtung](evidence/closure/qwen35-4b-2026-11-16-message-v7-review.json)
-unterscheidet Quellenbindung und Versandfertigkeit: vier von fünf Texten sind
-inhaltlich quellengebunden; drei werden auch sprachlich als versandfertig bewertet.
-Beim Türtext wird eine an die Verwaltung gerichtete Aussage über fehlenden
-Handlungsbedarf dem Mieter selbst zugeschrieben. Der Heizungstext enthält einen
-Grammatikfehler und einen Wechsel zur dritten Person. Diese Sichtung ist ein
-Entwicklungsreview durch den Agenten, keine unabhängige menschliche Fachabnahme.
+Der Versuch mit v5 und `reasoning_effort=low` endete nach vier technischen
+Fehlern bei 33 geplanten Fällen. Der [Zwischenbericht](evidence/closure/qwen35-4b-2026-11-16-message-v5-low-incomplete.json)
+und die [Abbruchnotiz](evidence/closure/qwen35-4b-2026-11-16-message-v5-low-termination.json) gehören
+zu diesem abgebrochenen Versuch. Die Tabellenzeile v5 zeigt den vollständigen
+Lauf mit `reasoning_effort=none`.
 
 ## Echter Modelllauf und Reproduktion
+
+Der folgende Befehl startet eine neue Messung mit dem ausgecheckten Code und der
+lokal installierten Modellrevision. Um die Messbedingungen vom 16.11.2026 zu reproduzieren,
+gleiche Modellrevision, Prompt, Antwortschema, Validierung, Optionen und die Prüfsummen
+der Testbestände mit den archivierten Berichten ab. Die damalige Abschlussbewertung verwendete
+`closure-ground-validation-v3`. Die [Belegprüfung vom 14.12.2026](abschlussbeurteilung-schema-2026-12-14.md#nachtrag-feste-belegprüfung-validierung-v4)
+verwendet v4.
 
 `ClosureModelEvaluationTest` und `ClosureMessageModelEvaluationTest` sind im
 Standardlauf deaktiviert. Die explizite Evaluation verwendet die vorhandene
@@ -273,11 +212,9 @@ Die technischen Vertragsprüfungen stehen getrennt in `ClosureAssessmentServiceT
 
 ## Abschliessende technische Regression
 
-Der [Paketbau vom 16.11.2026](evidence/closure/technical-regression-2026-11-16.json)
-besteht mit 107 Tests ohne Fehler oder übersprungene Tests: 58 Vertrags-, Corpus-
-und Adaptertests, 31 PostgreSQL-Tests sowie 18 Camunda-Tests. Diese prüfen unter
-anderem die feste Sperre, Veröffentlichungsidentität, Nebenläufigkeit und Prozesspfade.
-Die echte fachliche Modellevaluation bleibt davon getrennt und nicht bestanden.
+Der [technische Testbericht vom 16.11.2026](evidence/closure/technical-regression-2026-11-16.json)
+gehört zum [Paketbau im Entwicklungsbericht](../ai-usage/abschluss-evaluation-2026-11-16.md#abschliessende-technische-regression-und-betriebsstand).
+Die Modelltests waren bei diesem Lauf deaktiviert.
 
 ## Technisch umgesetzt, fachliche Freigabe weiterhin gesperrt
 
@@ -298,7 +235,3 @@ Erforderlich bleiben ein fachlicher Nachweis für die tatsächlich einzusetzende
 Konfiguration, Sichtung der individuellen Texte und produktiv freigegebene Regeln
 für den regelgestützten Grund. Technische Tests werten frühere fehlgeschlagene
 Modellläufe nicht nachträglich auf.
-
-
-Der [aktuelle Entwicklungsbericht](../ai-usage/abschluss-evaluation-2026-11-16.md)
-hält Korrekturen, tatsächliche Läufe, Textsichtungen und ihre Grenzen zusammen.

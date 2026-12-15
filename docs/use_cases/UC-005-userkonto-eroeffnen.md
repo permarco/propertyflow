@@ -32,35 +32,27 @@ classDef goal fill:#334155,stroke:#6d8eae,color:#ffffff
 style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 ```
 
-## Flussdiagramm · Anmeldung für Web und MCP
+<a id="flussdiagramm--anmeldung-für-web-und-mcp"></a>
 
-Mieter und Mitarbeitende nutzen denselben Anmeldedienst für PropertyFlow-Web und den MCP-Client im LLM-Chat. Solange die Anmeldung im selben Browserprofil gültig ist, genügt sie für beide Zugänge. Die Web-Anwendung verwendet eine Browsersitzung. Der MCP-Client erhält nach Freigabe ein eigenes OAuth-Zugriffstoken für den MCP-Endpunkt über HTTP. Die Verwaltung richtet Mitarbeiterkonten ein. Mitarbeitende melden sich gemäss [UC-006](UC-006-mitarbeiter-anmelden.md) mit einem E-Mail-Einmalcode an.
+## Flussdiagramm · Mieterkonto eröffnen und E-Mail bestätigen
+
+[UI4](../frontend/ansicht-04-login.md#3-flussdiagramm--anmeldung-und-rückkehr) zeigt die gemeinsame Anmeldung für Web und MCP.
+Bei der Registrierung bestätigt der Code die angegebene E-Mail-Adresse.
+Die Registrierung vergibt oder ändert keine Mitarbeiterrolle.
 
 ```mermaid
 flowchart TD
-    Web(["PropertyFlow-Web öffnen"])
-    Chat(["PropertyFlow im LLM-Chat verbinden"])
-    Sitzung{"Gültige Anmeldung im Browser vorhanden?"}
-    Anmelden["Persönlich anmelden · E-Mail-Einmalcode für Mitarbeitende und Mieter"]
-    Pruefung{"Anmeldung erfolgreich?"}
-    Anmeldung["Sitzung beim gemeinsamen Anmeldedienst eröffnen"]
-    Ziel{"Welcher Zugang wurde angefragt?"}
-    Faelle(["Web-Sitzung eröffnen und Fälle gemäss Berechtigung anzeigen"])
-    Freigabe{"Gibt die angemeldete Person dem LLM-Chat Zugriff?"}
-    Token["MCP-Client erhält per OAuth ein Zugriffstoken für MCP über HTTP"]
-    Zugriff(["PropertyFlow prüft bei jedem MCP-Aufruf Token, Rolle, delegierte Aktion und Fallberechtigung"])
-    Ende(["Verbindung endet ohne Zugriffstoken"])
-
-    Web --> Sitzung
-    Chat -->|"öffnet denselben Anmeldedienst im Browser"| Sitzung
-    Sitzung -->|"Ja"| Ziel
-    Sitzung -->|"Nein"| Anmelden --> Pruefung
-    Pruefung -->|"Nein · erneut versuchen"| Anmelden
-    Pruefung -->|"Ja"| Anmeldung --> Ziel
-    Ziel -->|"Web"| Faelle
-    Ziel -->|"LLM-Chat"| Freigabe
-    Freigabe -->|"Ja"| Token --> Zugriff
-    Freigabe -->|"Nein"| Ende
+    Start(["«Userkonto eröffnen» wählen"]) --> Mail["E-Mail-Adresse eingeben<br/>und Code anfordern"]
+    Mail --> Code["Einmalcode eingeben und<br/>«E-Mail bestätigen» wählen"]
+    Code --> Pruefung{"Code für diese Adresse<br/>und Registrierung gültig?"}
+    Pruefung -->|Nein| Fehler["Keine Aktivierung<br/>Eingabe prüfen"]
+    Fehler -->|Korrigieren| Code
+    Fehler -->|Neuer Code| Mail
+    Pruefung -->|Ja| Konto{"Mieterkonto für diese<br/>Adresse vorhanden?"}
+    Konto -->|Nein| Neu["Mieterkonto aktivieren"]
+    Konto -->|Ja| Bestehend["Bestehendes Konto öffnen"]
+    Neu --> Faelle(["«Meine Fälle» anzeigen"])
+    Bestehend --> Faelle
 ```
 
 ## Preconditions
@@ -87,7 +79,7 @@ Die Oberfläche zeigt den passenden Hinweis und ermöglicht eine Korrektur oder 
 
 ### A3: Für die Adresse besteht bereits ein Konto
 
-Es bleibt bei einem Mieterkonto für die Adresse. Die Person kann sich gemäss [UC-022](UC-022-mieter-anmelden.md) anmelden. Für die öffentliche Rückmeldung gelten die [gemeinsamen Einmalcode-Regeln](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
+Nach erfolgreicher Verifikation öffnet PropertyFlow das bestehende Mieterkonto. Es entsteht kein zweites Konto. Die spätere Anmeldung folgt [UC-022](UC-022-mieter-anmelden.md). Für die öffentliche Rückmeldung gelten die [gemeinsamen Einmalcode-Regeln](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
 
 ## Postconditions
 
