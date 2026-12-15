@@ -2,7 +2,9 @@
 
 ## Status
 
-**Entschieden am 17.11.2026. Umsetzung offen.**
+**Entschieden am 17.11.2026.**
+
+[Umsetzung und Nachweise zur Schreibbestätigung](../../use_cases/umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)
 
 ## Kontext
 

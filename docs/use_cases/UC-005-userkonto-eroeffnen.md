@@ -6,7 +6,7 @@
 **Use Case Name:** Userkonto eröffnen  
 **Primary Actor:** Mieterin / Mieter  
 **Goal:** Ein freiwilliges Mieterkonto mit verifizierter E-Mail-Adresse eröffnen und alle Fälle mit derselben aktuellen Kontaktadresse im Konto sehen.  
-**Status:** Im integrierten PostgreSQL-Backend umgesetzt: Registrierung mit Codeprüfung, persistentes Mieterkonto und automatische Fallzuordnung. MCP bleibt separat offen. [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md)
+**Status:** Im integrierten PostgreSQL-Backend umgesetzt: Registrierung mit Codeprüfung, persistentes Mieterkonto und automatische Fallzuordnung. [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md)
 
 **Fachliche Grundlage:** [ADR-005](../architecture/adr/ADR-005-zugriffsmodell.md) beschreibt Konto, Fallzuordnung und MCP-Zugriff. [ADR-004](../architecture/adr/ADR-004-tokenbasierter-mieterzugriff.md) regelt den persönlichen Fall-Link. Ein Anliegen kann gemäss [UC-001](UC-001-mieteranliegen-einreichen.md) ohne Konto eingereicht werden.
 
@@ -120,7 +120,10 @@ Zugriffssperren, mieteröffentliche Inhalte, Nachrichten und leere Konten.
 `tenant-registration.test.mjs` prüft mit Mailpit den vollständigen Browserablauf
 von Gast-Anliegen über Registrierung bis zur neuen Fallanlage und Abmeldung.
 Start und Ausführung: [Testanleitung](../../src/test/README.md).
-UC-005-AK-03 bleibt bis zur MCP-Integration offen.
+
+Für **UC-005-AK-03** belegt der [MCP-Test mit Claude Code](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)
+den Abruf eigener Fälle. Ein direkter Vergleich der Falllisten und sichtbaren
+Inhalte in Web und MCP für dasselbe Konto ist dort nicht dokumentiert.
 
 **Ausgeführt am 13.11.2026:** Java: 58 bestanden, 1 optionaler Live-Ollama-Test
 übersprungen; JavaScript: 6 bestanden; Browser mit Test-Mailpit: 50 bestanden,

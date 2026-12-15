@@ -50,7 +50,7 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 ```
 
 Mieter können ein Anliegen als Gast melden und ihren Fall über den persönlichen
-Link einsehen oder ergänzen. Der geplante MCP-Zugang setzt ein persönliches
+Link einsehen oder ergänzen. Der MCP-Zugang setzt ein persönliches
 Konto und eine Delegation voraus. Das erste Werkzeug für Mieter ist
 [«Fallstand abrufen»](UC-023-mcp-zugriff-delegieren.md#erstes-mcp-werkzeug-für-mieter--fallstand-abrufen).
 
@@ -89,8 +89,8 @@ classDef goal fill:#334155,stroke:#6d8eae,color:#ffffff
 style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 ```
 
-Mitarbeitende können im geplanten MCP-Zugang den LLM-Chat mit PropertyFlow
-verbinden. Der MCP-Client darf im Rahmen der Mitarbeiterrolle nur ausdrücklich
+Mitarbeitende können den LLM-Chat über MCP mit PropertyFlow verbinden.
+Der MCP-Client darf im Rahmen der Mitarbeiterrolle nur ausdrücklich
 delegierte und freigegebene Aktionen aufrufen. Kritische Aktionen erfordern die
 vorgesehene menschliche Freigabe. Für «Mit KI formulieren» sieht der Zielablauf
 einen Modellaufruf durch PropertyFlow vor. [UC-023](UC-023-mcp-zugriff-delegieren.md) ·
@@ -178,11 +178,11 @@ Im Zielablauf gibt der führende Camunda-Fallprozess die zulässigen Mitarbeiter
 | [UC-006 · Mitarbeiter anmelden](UC-006-mitarbeiter-anmelden.md) | E-Mail-Einmalcode in der Demo. |
 | [UC-007 · Mitarbeiterkonto anlegen](UC-007-mitarbeiterkonto-anlegen.md) | Kontoverwaltung und Ersteinrichtung im Zielablauf spezifiziert. |
 | [UC-022 · Mieter anmelden](UC-022-mieter-anmelden.md) | Anmeldung mit bestehendem Mieterkonto in der Demo. |
-| [UC-023 · MCP-Zugriff freigeben und widerrufen](UC-023-mcp-zugriff-delegieren.md) | Delegierter Zugriff und «Fallstand abrufen» im Zielablauf spezifiziert. |
+| [UC-023 · MCP-Zugriff freigeben und widerrufen](UC-023-mcp-zugriff-delegieren.md) | [Delegation, Widerruf und Nachweise](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff). |
 | [UC-024 · Persönlichen Fall-Link ersetzen](UC-024-fall-link-widerrufen-oder-ersetzen.md) | HTTP-Zielvertrag für administrativen Linkersatz beschrieben. Prüfverfahren und Umsetzung offen. |
 | [UC-025 · Fall-Kontaktadresse ändern](UC-025-fall-kontaktadresse-aendern.md) | HTTP-Zielvertrag für geprüfte Adresskorrektur mit Linkersatz beschrieben. Prüfverfahren und Umsetzung offen. |
 | [UC-026 · Aus PropertyFlow abmelden](UC-026-abmelden.md) | Lokale Web-Abmeldung in der Demo. |
-| [UC-029 · Mitarbeiterzugriff entziehen](UC-029-mitarbeiterzugriff-entziehen.md) | Zielvertrag für Kontosperre und Rollenentzug beschrieben. Umsetzung für Web und MCP geplant. |
+| [UC-029 · Mitarbeiterzugriff entziehen](UC-029-mitarbeiterzugriff-entziehen.md) | Kontosperre und Rollenentzug gelten ab dem nächsten Zugriff auch für bestehende MCP-Delegationen. |
 
 ## Bezug zur Architektur
 

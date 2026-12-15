@@ -1,14 +1,14 @@
 # Screen 04 – Anmeldung per E-Mail-Einmalcode
 
 **Projekt:** PropertyFlow – FFHS CAS AISE  
-**Status:** Der reguläre Mitarbeiter-Login per E-Mail-Einmalcode ist umgesetzt. Mieteranmeldung und Selbstregistrierung sind in der Frontend-Demo umgesetzt. Die Weiterführung zu MCP beschreibt das Zielbild.\
-**Stand:** 14.11.2026\
+**Status:** Mieter und Mitarbeitende melden sich im regulären Backend per E-Mail-Einmalcode an. [MCP-Zugriff und Abnahme](../use_cases/umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)\
+**Stand:** 15.12.2026\
 **Darstellung:** Serverseitig gerendertes Formular mit Thymeleaf.
 
-Der reguläre Login prüft das Mitarbeiterkonto in PostgreSQL und versendet den
-Einmalcode per SMTP. Nach der Anmeldung öffnet die zuvor angeforderte
-Mitarbeiterseite oder die Fallübersicht. Die
-[Service-Anbindung und ihre Abnahmetests](../architecture/zugriffsvertrag-mitarbeiter-login.md)
+Mitarbeitende melden sich unter `/anmelden` an. PropertyFlow prüft das Konto in
+PostgreSQL und versendet den Einmalcode per SMTP. Beim regulären Webzugriff
+öffnet sich danach die zulässige Mitarbeiterseite oder die Fallübersicht.
+Die [Service-Anbindung und ihre Abnahmetests](../architecture/zugriffsvertrag-mitarbeiter-login.md)
 beschreiben beide Einstiege.
 
 ## 1. Zweck und Umfang
@@ -25,12 +25,13 @@ Die Rückmeldung zur Code-Anforderung folgt den [Regeln für E-Mail-Einmalcodes]
 Erst ein gültiger Code aktiviert ein neues Mieterkonto oder öffnet das bestehende Konto.
 Mitarbeiterrollen werden über die Registrierung weder vergeben noch geändert.
 
-Nach erfolgreicher Anmeldung gelangen Mieter zu «Meine Fälle» (`/mieter/faelle`).
+Nach der Registrierung oder der regulären Anmeldung unter `/mieter/anmelden`
+gelangen Mieter zu «Meine Fälle» (`/mieter/faelle`).
 Die Übersicht umfasst auch frühere Gast-Anliegen derselben aktuellen Kontaktadresse
 und bietet «Neues Anliegen melden». Eigene Fallansichten unter `/mieter/faelle/{id}`
 zeigen nur mieteröffentliche Inhalte und erlauben Nachrichten ausschliesslich in aktiven Fällen.
 Jeder Zugriff prüft die serverseitige Konto-Adresse. Die Kopfzeile zeigt «Meine Fälle»,
-die angemeldete Adresse und [«Abmelden»](../specifications/fallzugriff-und-sicherheit.md#web-abmeldung). Die Daten bleiben bis zum Neustart im Arbeitsspeicher.
+die angemeldete Adresse und [«Abmelden»](../specifications/fallzugriff-und-sicherheit.md#web-abmeldung).
 
 ## 2. Felder, Aktionen und Rückmeldungen
 
@@ -63,7 +64,7 @@ Die Entwürfe zeigen in jeder Grösse zwei aufeinanderfolgende Zustände der Mit
 flowchart TD
     Web(["Geschützte PropertyFlow-Seite öffnen"])
     Chat(["PropertyFlow im LLM-Chat verbinden"])
-    Sitzung{"Gültige Anmeldung beim gemeinsamen Anmeldedienst?"}
+    Sitzung{"Gültige Anmeldung beim <br>gemeinsamen Anmeldedienst?"}
     Adresse["E-Mail-Adresse eingeben und Code anfordern"]
     Code["Neutralen Hinweis anzeigen · Einmalcode eingeben"]
     Pruefung{"Code gültig und unverbraucht?"}
@@ -74,7 +75,8 @@ flowchart TD
     Ziel(["Angeforderte Seite öffnen"])
     KeinZugriff(["Zugriffshinweis anzeigen"])
     Freigabe{"Angeforderte MCP-Rechte erlauben?"}
-    Token(["MCP-Client erhält ein OAuth-Zugriffstoken für MCP über HTTP"])
+    Austausch["Client tauscht den Autorisierungscode mit PKCE ein"]
+    Token(["Client erhält ein MCP-Zugriffstoken"])
     Ende(["Verbindung ohne Zugriffstoken beenden"])
 
     Web --> Sitzung
@@ -89,14 +91,15 @@ flowchart TD
     Berechtigung -->|"Ja"| Ziel
     Berechtigung -->|"Nein"| KeinZugriff
     Zugang -->|"MCP"| Freigabe
-    Freigabe -->|"Ja"| Token
+    Freigabe -->|"Ja"| Austausch --> Token
     Freigabe -->|"Nein"| Ende
 ```
 
 ## 4. Übergänge und serverseitige Prüfungen
 
 - Code-Anforderung, Gültigkeit, Einmalverwendung und Kontozuordnung folgen den [Regeln für E-Mail-Einmalcodes](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung). Für die Mitarbeiterrolle gilt die serverseitige Prüfung nach [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen).
-- Nach erfolgreicher Anmeldung öffnet PropertyFlow das zulässige interne Ziel oder setzt die geprüfte OAuth-Anfrage gemäss den Regeln für [gemeinsame Anmeldung und MCP-Delegation](../specifications/fallzugriff-und-sicherheit.md#gemeinsame-anmeldung-und-mcp-delegation) fort.
+- Beim Verbinden eines Clients setzt PropertyFlow nach der Anmeldung die geprüfte OAuth-Anfrage fort. Die Person kann die [MCP-Delegation](../specifications/fallzugriff-und-sicherheit.md#gemeinsame-anmeldung-und-mcp-delegation) erlauben oder ablehnen.
+- Öffnet die Person eine [Schreibbestätigung](../architecture/adr/ADR-006-mcp-mieterwerkzeuge-und-nachrichtenfreigabe.md#ablauf-der-bestätigung) ohne gültige Sitzung, gelangt sie nach der Anmeldung zurück zur Bestätigungsseite. Erst dort entscheidet sie über die vorbereitete Aktion.
 
 ## 5. Prüfkriterien
 

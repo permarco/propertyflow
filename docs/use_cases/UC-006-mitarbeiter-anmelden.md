@@ -7,7 +7,7 @@
 **Primary Actor:** Mitarbeiterin / Mitarbeiter der Immobilienverwaltung  
 **Supporting Actors:** Verwaltung für die Kontobereitstellung, E-Mail-Dienst für die Zustellung und optional der MCP-Client im LLM-Chat  
 **Goal:** Sich mit einem E-Mail-Einmalcode persönlich anmelden und die zugewiesenen Mitarbeiterfunktionen in PropertyFlow nutzen.  
-**Status:** Mitarbeiteranmeldung und geschützter Mitarbeiterbereich sind in der lokalen Frontend-Demo umgesetzt. Der MCP-Zugang beschreibt das Zielbild.
+**Status:** [Mitarbeiteranmeldung im Backend](umsetzungsstand-2026-11-16.md) · [MCP-Delegation und Nachweise](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)
 
 **Fachliche Grundlage:** [ADR-005](../architecture/adr/ADR-005-zugriffsmodell.md#mitarbeiteridentität) beschreibt Mitarbeiteridentität, gemeinsamen Anmeldedienst und MCP-Autorisierung. Die Mitarbeiterübersicht folgt [UC-002](UC-002-mieteranliegen-anzeigen.md).
 
@@ -19,10 +19,10 @@ Die Felder, Rückmeldungen und Übergänge der Anmeldeansicht beschreibt [Screen
 flowchart LR
 MITARBEITER["Mitarbeiterin / Mitarbeiter"]:::participant
 MAIL["E-Mail-Dienst (System)"]:::participant
-MCP["MCP-Client im LLM-Chat (geplant) (System)"]:::participant
+MCP["MCP-Client im LLM-Chat (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
-    UC(["UC-006 · Mitarbeiter anmelden"]):::goal
+    UC(["UC-006 · Mitarbeiter <br> anmelden"]):::goal
 end
 
 MITARBEITER --- UC

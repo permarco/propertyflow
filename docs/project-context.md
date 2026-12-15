@@ -28,11 +28,11 @@ die Detaildokumentation nicht.
 Das reguläre Profil `propertyflow-backend` verwendet PostgreSQL, Flyway und
 externes Camunda. Acht ausführbare BPMN-Modelle liegen unter
 `src/main/resources/bpmn`; Workflowtests verwenden dieselben Dateien.
-MCP-OAuth, delegierte Werkzeuge und die Bestätigung wichtiger Schreibaktionen
-sind im Backend vorhanden. Der vollständige Nachweis im ChatGPT-Workspace,
-die fachlichen Freigaben und die Betriebsabnahme bleiben offen.
-Der MCP-HTTP-Test prüft den regulären OAuth-Ablauf in einem isolierten
-PostgreSQL-Schema. Das frühere Profil `frontend-demo` ist abgelöst.
+Das frühere Profil `frontend-demo` ist abgelöst.
+
+Die [Nachweise zu UC-023](use_cases/umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff) unterscheiden die
+automatisierten MCP-Tests vom lokalen Test mit Claude Code. Die fachlichen
+Freigaben bleiben offen.
 
 [Umsetzungsmatrix](use_cases/umsetzungsstand-2026-11-16.md) ·
 [MCP-Vertrag](specifications/mcp-werkzeuge.md) ·

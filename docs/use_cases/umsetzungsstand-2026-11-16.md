@@ -7,8 +7,8 @@ Diese Übersicht ersetzt die historischen Implementierungsangaben
 in der ursprünglichen Use-Case-Liste. Die fachlichen Anforderungen der einzelnen
 Use Cases bleiben verbindlich. «Umgesetzt» bedeutet nicht automatisch vollständig
 produktiv abgenommen. Die Modellevaluation ist zurückgestellt.
-MCP wurde seit der ursprünglichen Fassung im regulären Backend ergänzt. Die
-zugehörigen automatisierten Nachweise ersetzen keine Abnahme im ChatGPT-Workspace.
+Der Abschnitt [MCP-Zugriff](#uc-023-mcp-zugriff) führt seit dem 15.12.2026
+die Nachweise für das Backend und die einzelnen Clients zusammen.
 
 ## Zuordnung von Oberfläche, Java, Speicherung und Prozess
 
@@ -36,13 +36,32 @@ zugehörigen automatisierten Nachweise ersetzen keine Abnahme im ChatGPT-Workspa
 | 020 | E-Mail-Eingang | Nicht implementiert | Sichere Eingangskanal-Spezifikation und Umsetzung offen; Mailpit ist kein implementierter Eingangskanal |
 | 021 | KI-Rückfrage | Freigegebener Fragenkatalog und automatische Fragerunden implementiert | Freie interaktive Vorschläge nicht vollständig umgesetzt; technische Katalogtests vorhanden |
 | 022 | Mieter anmelden | Neu: `/mieter/anmelden`, dauerhaftes Konto, E-Mail-Einmalcode | Neuanmeldung nach Neustart; keine dauerhaften Sitzungscookies als Identitätsersatz |
-| 023 | MCP delegieren | OAuth mit PKCE, persistenten Delegationen, Scopes und Widerruf; Backend-Werkzeuge und browsergebundene Schreibbestätigung implementiert | `McpOAuthFlowTest`, `BackendMcpConfigurationTest` und persistente MCP-Diensttests; vollständiger ChatGPT-Workspace-Nachweis und Betriebsfreigabe offen |
+| 023 | [MCP-Zugriff delegieren](UC-023-mcp-zugriff-delegieren.md) | OAuth mit PKCE, persistente Delegationen, Widerruf und Browserbestätigung für Schreibaktionen sind im Backend umgesetzt. | [Nachweise und offene Abnahmen](#uc-023-mcp-zugriff) |
 | 024 | Fall-Link ersetzen | Neu: separate Fallzugangsverwaltung, serverseitige Prüfung, `CaseAccessAdministrationService` | Atomarer Ersatz, Audit, Outbox, Wiederholungsschutz; unabhängig von Camunda |
 | 025 | Kontaktadresse ändern | Neu: bestätigte Zieladresse, gleichzeitiger Linkersatz, ursprüngliche Adresse erhalten | Kontozugriff wechselt ab nächster Anfrage; Browser-/DB-Prüfung |
 | 026 | Abmelden | Gemeinsamer Logout für Mitarbeiter- und Mietersitzung | CSRF-Prüfung, Sitzung invalidieren; Browserprüfung |
 | 027 | [Kritisch entscheiden](UC-027-kritische-fallentscheidung-treffen.md) | Umgesetzt über die Mitarbeiterprüfung und «Bearbeitung fortsetzen» ([UC-012](UC-012-fall-fachlich-steuern.md)). | `CriticalReviewCamundaTest` prüft den Ablauf. Gemäss [Entscheid vom 25.11.2026](UC-027-kritische-fallentscheidung-treffen.md#entscheid-vom-25112026) ist kein eigener Freigabe-, Ablehnungs- oder Klärungsablauf vorgesehen. Die Fortsetzung allein gibt weder Kosten noch Aufträge frei. |
 | 028 | Antwortbedarf aufheben | Mitarbeiteraktion mit persistentem Auftrag und Prozessprüfung | Technische Umsetzung vorhanden; nicht separat im neuen Kontenbrowserlauf geprüft |
 | 029 | Mitarbeiterzugriff entziehen | Neu: Kontosperre/Rollenentzug, persönliches Audit, Absende-ID und letzter-Administrator-Schutz | Bereits offene Websitzung verliert Rechte; Parallelität geprüft. `McpOAuthFlowTest` prüft den Entzug von Mitarbeiter-Scopes; Workspace-Abnahme separat |
+
+## UC-023 MCP-Zugriff
+
+Das reguläre Backend unterstützt OAuth mit PKCE und speichert Delegationen
+in PostgreSQL. Der Endpunkt `/mcp` ist [standardmässig deaktiviert](../../dev/README.md#mcp-fallstand-mit-oauth).
+Mieter und Mitarbeitende können einem Client Rechte ihrer Rolle erteilen und
+die Verbindung unter «Verbundene Apps» widerrufen. Mit einem Schreibrecht kann
+der Client eine Aktion vorbereiten. Die Person bestätigt die Daten im Browser
+gemäss [ADR-006](../architecture/adr/ADR-006-mcp-mieterwerkzeuge-und-nachrichtenfreigabe.md#entscheidung).
+
+| Nachweis | Geprüfter Umfang |
+| --- | --- |
+| [OAuth](../../src/test/java/com/pertegato/propertyflow/access/oauth/McpOAuthFlowTest.java) und [HTTP mit PostgreSQL](../../src/test/java/com/pertegato/propertyflow/caseprocessing/mcp/FallstandMcpHttpTest.java) | Die automatisierten Tests prüfen Anmeldung, Zustimmung, PKCE, Fallabruf und Widerruf. Der OAuth-Test simuliert zusätzlich den Entzug der Mitarbeiterrolle. |
+| [Werkzeugaufruf](../../src/test/java/com/pertegato/propertyflow/caseprocessing/mcp/BackendMcpConfigurationTest.java), [Bestätigungsseite](../../src/test/java/com/pertegato/propertyflow/caseprocessing/controller/McpMessageConfirmationWebTest.java) und [Speicherung](../../src/test/java/com/pertegato/propertyflow/caseprocessing/service/PersistentMcpMessageConfirmationsTest.java) | Die Tests prüfen die Bestätigung mit dem richtigen Konto, Abbruch, Ablauf und Widerruf sowie die einmalige Ausführung einer bestätigten Meldung. |
+| [Claude Code am 25.11.2026](../abgabe/block-3-services.md#3-mcp-werkzeug) | Der Testmieter konnte eigene Fälle auflisten und einen eigenen Fall lesen. Fremde und unbekannte Fälle ergaben dieselbe Ablehnung. Nach dem Widerruf wurde `meldung_erstellen` abgewiesen. Dieser Lauf belegt keine erfolgreiche Schreibaktion. |
+
+**Noch offen** sind die [vollständige Abnahme im ChatGPT-Workspace](../specifications/mcp-werkzeuge.md#chatgpt-abnahme)
+einschliesslich URL-Modus, Browserbestätigung und Fortsetzung des Aufrufs
+sowie die separate Betriebsfreigabe.
 
 ## Datenbankstand
 
@@ -72,6 +91,8 @@ Ein eigener GitHub-Job prüft den integrierten Betrieb mit PostgreSQL, Camunda u
 Mailpit; lokale Nachweise und Grenzen stehen im oben verlinkten Prüfbericht und
 in [Betrieb, BPMN und CI](../architecture/betriebsuebersicht-und-ci-2026-11-16.md).
 
-Weiter offen: MCP-Gesamtabnahme im ChatGPT-Workspace und Betriebsfreigabe, E-Mail-Eingang, auditierte Klärung/Wiederaufnahme ungewisser Aufträge und
-vollständige Ausfall-/Parallelitätsmatrix aller KI- und Prozessphasen.
+Neben den [offenen MCP-Abnahmen](#uc-023-mcp-zugriff) stehen der E-Mail-Eingang,
+die auditierte Klärung oder Wiederaufnahme ungewisser Aufträge und die
+vollständige Ausfall- und Parallelitätsmatrix aller KI- und Prozessphasen aus.
+
 Der automatische Abschluss bleibt bis zur bestandenen Evaluation und Freigabe gesperrt.

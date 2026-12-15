@@ -1,8 +1,6 @@
 # PropertyFlow - MCP-Werkzeuge
 
-**Status:** Die Werkzeuge sind im Backend implementiert. Der Nachweis mit
-einem echten MCP-Client ist am 25.11.2026 mit Claude Code erbracht; ChatGPT
-bleibt möglich, braucht aber eine öffentliche HTTPS-Adresse.
+**Status:** [Backend-Umsetzung, Client-Nachweise und offene Abnahmen](../use_cases/umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)
 
 Diese Spezifikation definiert die MCP-Werkzeuge für Mieter und Bewirtschaftung
 im regulären PropertyFlow-Backend mit PostgreSQL. Web und MCP verwenden dieselben
@@ -72,8 +70,8 @@ Delegation wirkt beim nächsten Aufruf. Massgeblich ist
 
 ### Anmeldung und Delegation im Browser
 
-1. Die Person wählt in ChatGPT das PropertyFlow-Plugin und startet die Verbindung.
-2. ChatGPT leitet zur PropertyFlow-Anmeldung weiter. Eine gültige PropertyFlow-Sitzung
+1. Die Person startet im MCP-Client die Verbindung zu PropertyFlow.
+2. Der Client leitet zur PropertyFlow-Anmeldung weiter. Eine gültige PropertyFlow-Sitzung
    im selben Browserprofil kann wiederverwendet werden. Sonst meldet sich die Person
    wie in der Web-App per E-Mail-Einmalcode an.
 3. PropertyFlow zeigt den Client und die angefragten Rechte an. Die Person kann
@@ -329,65 +327,49 @@ Bis dieser Nachweis erbracht ist, gilt die Bestätigung auf der
 PropertyFlow-Seite gemäss ADR-006.
 Siehe [OpenAI-Dokumentation zu interaktiven Plugin-Oberflächen](https://developers.openai.com/plugins/reference).
 
-Der gesamte Ablauf für Mieter und Mitarbeitende ist im Browser nutzbar.
-Anmeldung, Erteilen und Widerrufen der Delegation sowie die Bestätigung
-einer Schreibaktion erfolgen über Weboberflächen. Die Bestätigung der
-konkreten Aktion findet auf der PropertyFlow-Seite statt. Der Nutzer kann
-den Ablauf ohne lokal installierten MCP-Client und ohne manuelles Kopieren
-von Zugriffstokens abschliessen.
+### Erster Nachweis für Block 3
 
-**Entschieden am 25.11.2026:** Der Nachweis mit einem echten MCP-Client
-erfolgt mit Claude Code. Es ruft den MCP-Server vom eigenen Rechner aus auf und
-braucht deshalb weder Tunnel noch öffentliche Adresse. ChatGPT ruft Werkzeuge
-dagegen über die Server von OpenAI auf, auch aus der Desktop-App. Einrichtung
-und Sicherheitsabwägung zur Callback-Adresse siehe
-[Dev-Anleitung](../../dev/README.md#claude-code-als-lokaler-mcp-client).
+**Entschieden am 25.11.2026:** Für den [lokalen Nachweis](../abgabe/block-3-services.md#3-mcp-werkzeug)
+kam Claude Code zum Einsatz. Der Client erreicht den MCP-Server auf demselben
+Rechner ohne Tunnel oder öffentliche Adresse. Die [Dev-Anleitung](../../dev/README.md#claude-code-als-lokaler-mcp-client)
+beschreibt die Einrichtung und die Wahl der Callback-Adresse.
+
+Der integrierte Spring Authorization Server verwendet einen vorregistrierten
+öffentlichen Client und Authorization Code mit PKCE. Das Zugriffstoken gilt
+15 Minuten. Danach ist eine neue Autorisierung erforderlich. Unter
+[«Verbundene Apps»](#verbundene-apps) lässt sich der Zugriff vorzeitig widerrufen.
 
 Ein Client, der alle angebotenen Scopes gleichzeitig anfordert, erhält über
 `propertyflow.mcp.oauth.role` (`tenant` oder `staff`) nur die Scopes einer
-Rolle angeboten. Ohne Angabe bleiben alle Scopes angeboten. Ergebnis des Laufs
-siehe [Abgabe Block 3, Abschnitt 3](../abgabe/block-3-services.md#3-mcp-werkzeug).
+Rolle angeboten. Ohne Angabe bleiben alle Scopes angeboten.
 
-**Ursprünglich geplanter Zielclient war ChatGPT im Browser.** PropertyFlow wird als eigenes
-MCP-Plugin angebunden. ChatGPT erreicht den MCP-Endpunkt des regulären Backends
-über HTTPS oder einen unterstützten sicheren Tunnel. Der erste Nachweis nutzt
-synthetische Fälle und getrennte Testkonten für Mieter und Bewirtschaftung.
+### ChatGPT-Abnahme
+
+Für diese Prüfung wird der MCP-Endpunkt über eine erreichbare HTTPS-Adresse
+oder einen unterstützten sicheren Tunnel in ChatGPT registriert. ChatGPT soll
+die Werkzeuge einlesen und in der vorhandenen Oberfläche ohne zusätzliche
+interaktive Karte anbieten. Der Test verwendet synthetische Fälle in PostgreSQL
+und getrennte Testkonten für Mieter und Bewirtschaftung. Anmeldung, Delegation,
+Widerruf und Bestätigung sollen im Browser ohne lokalen MCP-Client und ohne
+manuelle Übergabe von Zugriffstokens gelingen.
+
 Für den Schreibnachweis braucht es einen ChatGPT-Workspace mit freigeschalteten
 MCP-Schreibrechten. OpenAI dokumentiert diese Unterstützung für Business,
 Enterprise und Edu sowie Lesezugriff für Pro.
 Siehe [OpenAI-Dokumentation zur MCP-Anbindung](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
-### Erster Nachweis für Block 3
+Für den Lesezugriff erteilt ein angemeldeter Mieter ChatGPT das Leserecht und
+ruft mit `fallstand_abrufen` einen eigenen Fall ab. Fremde und unbekannte Fälle
+müssen dieselbe Rückmeldung ergeben. Nach einem Widerruf muss der nächste
+Aufruf scheitern.
 
-Zuerst wird `fallstand_abrufen` mit einem verifizierten Mieterkonto, OAuth
-und synthetischen Fällen aus PostgreSQL erprobt. Das reguläre Backend enthält
-den Fallabruf und einen integrierten Spring Authorization Server. Der Zugriff
-ist standardmässig deaktiviert. Die erste Variante kennt einen vorregistrierten
-öffentlichen Client und verwendet Authorization Code mit PKCE sowie ein
-15 Minuten gültiges und widerrufbares Zugriffstoken. Die Browseranmeldung
-verwendet die bestehenden Konten. Die Einwilligung lässt sich unter
-«Verbundene Apps» löschen. Nach Ablauf des Zugriffstokens ist eine neue
-Autorisierung nötig. Einrichtung siehe [Dev-Anleitung](../../dev/README.md#mcp-fallstand-mit-oauth).
+Für den Schreibzugriff muss ChatGPT die Bestätigungsseite öffnen und den
+MCP-Aufruf nach der Entscheidung im Browser fortsetzen. Das Backend fordert
+die Bestätigung mit `input_required` an, wenn der Client die Revision
+`2026-07-28` verwendet und den URL-Modus unterstützt. Bei `2025-11-25`
+oder fehlendem URL-Modus bleibt der Schreibvorgang gesperrt. Eine Bestätigung
+im Chat oder ein vom Modell gesendeter Wert genügt nicht.
 
-Der PropertyFlow-Endpunkt
-wird in ChatGPT als benutzerdefinierter MCP-Server registriert. ChatGPT liest
-die Werkzeugdefinition über MCP ein. Die erste Verbindung verwendet die
-vorhandene ChatGPT-Oberfläche ohne zusätzliche interaktive Karte.
-
-Der erste Meilenstein ist erreicht, wenn sich der Mieter im Browser anmelden,
-ChatGPT das Leserecht erteilen und einen eigenen Fall abrufen kann. Derselbe
-Client muss beim Abruf eines fremden Falls dieselbe Rückmeldung erhalten wie
-beim Abruf eines unbekannten Falls. Nach einem Widerruf wird der nächste
-Aufruf abgewiesen. Der Nachweis für Schreibwerkzeuge umfasst zusätzlich
-die Bestätigung im Browser und die Fortsetzung des MCP-Aufrufs.
-
-Vor der Umsetzung ist der Zielclient gegen seine tatsächlich unterstützte
-Protokollrevision und den URL-Modus zu prüfen. Der bisherige Test verwendet
-`2025-11-25`. In der Revision `2026-07-28` kann der Server den zusätzlichen
-Schritt über `input_required` anfordern. Für einen Client ohne Unterstützung
-des Bestätigungsablaufs bleibt der Schreibvorgang gesperrt. Für ChatGPT ist
-der URL-Modus ein eigener Abnahmepunkt. Eine ChatGPT-interne Bestätigung oder
-ein vom Modell gesendeter Bestätigungswert reicht für die Freigabe nicht aus.
 Siehe die [Elicitation-Spezifikation 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation)
 und die [Elicitation-Spezifikation 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation).
 
@@ -417,7 +399,7 @@ und die [Elicitation-Spezifikation 2026-07-28](https://modelcontextprotocol.io/s
 | Bereinigung mit Einträgen auf beiden Seiten der konfigurierten Frist ausführen. | Nur abgelaufene MCP-Audit-Einträge werden gelöscht. Die anderen Audit-Tabellen behalten ihre Einträge. |
 | Mitarbeiter verwendet die Bestätigung für eine andere Aktion oder einen veralteten Fallstand. Alternativ ist der Fallprozess nicht erreichbar. | Der Dienst weist die Veröffentlichung ab und protokolliert das Ergebnis. |
 
-Der geplante Abgabenachweis zeigt den Ablauf auf beiden Seiten. Der Mieter
+Für die ChatGPT-Abnahme ist der Ablauf auf beiden Seiten zu prüfen. Der Mieter
 findet einen eigenen Fall und bestätigt seine Ergänzung. Die Bewirtschaftung
 findet den Fall in ihrer Übersicht, liest den Verlauf und bestätigt eine
 Rückfrage. Ein abgewiesener Schreibversuch belegt die serverseitige Prüfung.

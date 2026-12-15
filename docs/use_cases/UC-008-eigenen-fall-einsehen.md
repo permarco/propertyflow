@@ -6,7 +6,7 @@
 **Use Case Name:** Eigenen Fall einsehen  
 **Primary Actor:** Mieterin / Mieter mit persönlichem Fall-Link oder verifiziertem Mieterkonto  
 **Goal:** Den aktuellen Bearbeitungsstand und den sichtbaren Verlauf eines berechtigten Falls einsehen.  
-**Status:** Der Web-Zugriff per Fall-Link und Mieterkonto ist in der lokalen Demo mit Fällen im Arbeitsspeicher umgesetzt. Dauerhafte Speicherung, produktive Token-Verwaltung und MCP-Delegation folgen separat.
+**Status:** [Fallzugriff per Link und Mieterkonto](umsetzungsstand-2026-11-16.md) · [MCP-Delegation und Nachweise](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)
 
 **Fachliche Grundlage:** [ZUG-03](../specifications/fallzugriff-und-sicherheit.md#zug-03-direkter-linkaufruf-und-tokenprüfung), [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen), [KOM-01](../specifications/fallkommunikation.md#kom-01-interne-und-externe-nachrichten), [DRING-07](../specifications/dringlichkeitsbewertung.md#dring-07-änderungshistorie-und-mietertransparenz) und [UI1](../frontend/ansicht-01-mieter-fallansicht.md).
 

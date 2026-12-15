@@ -1,17 +1,17 @@
 # Fallzugriff und Sicherheit
 
-**Status:** Zentrale Spezifikation des persönlichen Fall-Links, der Kontozugriffe und der MCP-Autorisierung. Technische Umsetzung und Sicherheitsparameter im Review.\
-**Stand:** 12.11.2026
+**Status:** Zentrale Spezifikation des persönlichen Fall-Links, der Kontozugriffe und der MCP-Autorisierung. Offene Sicherheitsparameter bleiben im Review.\
+**Stand:** 12.11.2026, MCP-Zugriff am 15.12.2026 abgeglichen
 
 **Geltungsbereich:** Mieterzugriff über Fall-Link oder Konto, Mitarbeiteranmeldung und Kontoverwaltung, delegierte MCP-Zugriffe sowie Schutz und Versand persönlicher Fall-Links.
 
-**Backendstand 16.11.2026:** Persistente Mieterkonten, Codeanmeldung,
-Mitarbeiterkontoverwaltung und die separate geprüfte Fallzugangsverwaltung sind
-implementiert. Die historischen Demoangaben weiter unten sind keine aktuelle
-Implementierungsgrenze. [Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md) ·
-[Prüfverfahren und technische Annahmen](../architecture/konten-und-zugangsverwaltung-2026-11-16.md).
-MCP/OAuth bleibt ein eigener offener Ausbau. Die Kontoanlage vergibt weiterhin
-keine zusätzlichen Verwaltungsrechte.
+**Backendstand:** Seit dem 16.11.2026 sind persistente Mieterkonten, Codeanmeldung,
+Mitarbeiterkontoverwaltung und die separate geprüfte Fallzugangsverwaltung integriert.
+Die Kontoanlage vergibt keine zusätzlichen Verwaltungsrechte.
+Die [Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md) zeigt den aktuellen
+Stand einschliesslich der [MCP-Nachweise und offenen Abnahmen](../use_cases/umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff).
+Die früheren Demoangaben und die [technischen Annahmen vom 16.11.2026](../architecture/konten-und-zugangsverwaltung-2026-11-16.md)
+beschreiben den damaligen Stand.
 
 ## Zweck und Verbindlichkeit
 
@@ -116,8 +116,7 @@ im Profil `propertyflow-backend` persistente PostgreSQL-Konten und Fälle. Die
 verifizierte Konto-Adresse stammt aus der Sitzung; Formularwerte ändern weder
 Zuordnung noch Rolle. Es gelten die [gemeinsamen Einmalcode-Regeln](#e-mail-einmalcode-für-registrierung-und-anmeldung).
 Sitzungswechsel, CSRF, Eigentum, Rollenentzug und Neustartpersistenz werden im
-integrierten Testbetrieb geprüft. OAuth-/MCP-Delegation bleibt ausdrücklich ein
-separater Arbeitsumfang. Die [Testanleitung](../../src/test/README.md) und
+integrierten Testbetrieb geprüft. Die [Testanleitung](../../src/test/README.md) und
 [Übertragungsmatrix](../architecture/frontend-demo-ablosung-2026-11-16.md) beschreiben
 Prüfaufbau und verbleibende Prototypabhängigkeiten.
 
@@ -196,9 +195,22 @@ Anmeldevertrag zu konkretisieren.
 
 ### Gemeinsame Anmeldung und MCP-Delegation
 
-Web und MCP nutzen für Mieter und Mitarbeitende denselben Anmeldedienst. Eine gültige Anmeldung im selben Browserprofil kann für beide Zugänge verwendet werden. Der MCP-Client erhält nach der Freigabe durch die Person ein eigenes OAuth-Zugriffstoken für den MCP-Endpunkt über HTTP. Der persönliche Fall-Link gilt als Browserzugang für seinen Fall.
+Web und MCP nutzen denselben Anmeldedienst. Mieter und Mitarbeitende können
+eine gültige Anmeldung im selben Browserprofil wiederverwenden.
+Die Person entscheidet, welche Rechte ihrer Rolle sie dem Client erteilt. Der Client tauscht den Autorisierungscode mit PKCE gegen ein
+eigenes OAuth-Zugriffstoken für den MCP-Endpunkt. Der persönliche Fall-Link
+gilt ausschliesslich für den Browserzugriff auf diesen Fall.
 
-Web und MCP verwenden dieselben fachlichen Anwendungsdienste. Bei MCP prüft PropertyFlow das Zugriffstoken, das aktuelle Konto und seine Rolle, die Delegation an den Client, die Berechtigung am konkreten Fall und den fachlichen Zustand. Für kritische Aktionen prüft der Dienst die vorgesehene menschliche Freigabe für genau diese Handlung. Ein Widerruf der Delegation sperrt den betroffenen MCP-Zugriff bei der nächsten Anfrage. Bei Schreibversuchen protokolliert PropertyFlow Benutzer-ID, Kanal, gegebenenfalls MCP-Client, Aktion, Fallreferenz, Zeitpunkt und Ergebnis.
+Web und MCP verwenden dieselben fachlichen Anwendungsdienste. Bei jedem MCP-Aufruf
+prüft PropertyFlow das Zugriffstoken, das aktuelle Konto und seine Rolle, die
+delegierte Aktion, die Fallberechtigung und den fachlichen Zustand. Ein Widerruf
+unter «Verbundene Apps» sperrt den betroffenen Zugriff ab der nächsten Anfrage.
+
+Ein delegiertes Schreibrecht erlaubt die Vorbereitung. Vor der Ausführung
+bestätigt die angemeldete Person die konkrete Aktion und die angezeigten Daten
+auf der [Bestätigungsseite von PropertyFlow](../architecture/adr/ADR-006-mcp-mieterwerkzeuge-und-nachrichtenfreigabe.md#ablauf-der-bestätigung).
+Bei Schreibversuchen protokolliert PropertyFlow Benutzer-ID, Kanal, gegebenenfalls
+MCP-Client, Aktion, Fallreferenz, Zeitpunkt und Ergebnis.
 
 Kontaktadresse, Fallzuordnung, Absenderrolle, Status, Sichtbarkeit, Veröffentlichungskennzeichen und Zeitstempel werden serverseitig bestimmt beziehungsweise geprüft. Tool-Argumente, manipulierte Pfade, Formularfelder und Modelltexte erweitern keine Berechtigungen. PropertyFlow verantwortet die Autorisierung. Der Browser greift ausschliesslich über PropertyFlow auf Fallfunktionen zu. Zugriffstokens, Einmalcodes und Sitzungsschlüssel gehören weder in Audit-Protokolle noch in Camunda-Prozessvariablen, LLM-Prompts, RAG-Indizes oder Tool-Kontexte.
 
