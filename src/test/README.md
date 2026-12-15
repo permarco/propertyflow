@@ -35,7 +35,7 @@ sind dadurch nicht nötig.
 zufälligen lokalen Port. Er prüft Anmeldung per Einmalcode, OAuth mit PKCE,
 Fallstandabruf mit delegiertem Zugriff und Widerruf über echtes HTTP. Er
 migriert ein eigenes Schema in `propertyflow_test` und entfernt es anschliessend.
-In CI läuft der Test im PostgreSQL-Integrationsjob. `McpOAuthFlowTest`,
+Die CI führt den Test in der Gruppe `postgres` ohne Camunda aus. `McpOAuthFlowTest`,
 `BackendMcpConfigurationTest` und die persistenten Diensttests ergänzen die
 Prüfungen. Die ChatGPT-Workspace-Abnahme ist separat.
 
@@ -201,34 +201,63 @@ Unter Linux zusätzlich die Playwright-Systemabhängigkeiten installieren (`inst
 
 ## Isolierte integrierte Browserprüfung für CI
 
+Der [GitHub-Workflow](../../.github/workflows/tests.yml) verteilt die Prüfungen
+auf **sieben Browserjobs**. In der Matrix `integrated-browsers` laufen
+`ui` und `accounts` für je drei Browser. Dazu kommt ein Job für
+Lighthouse. Jeder Job verwendet das JAR aus `build` und hat zwölf Minuten Zeit.
+
+| Suite | Browser in der CI | Was wird geprüft? |
+|---|---|---|
+| `ui` | Chromium, Firefox, WebKit | Fallaufnahme, Zusammenspiel von Mietern und Mitarbeitern, Operate, Seitennavigation mit 51 gespeicherten Fällen, Such- und Schreibfehler, Barrierefreiheit und Tastaturbedienung |
+| `accounts` | Chromium, Firefox, WebKit | Kontenverwaltung, gespeicherte Konten nach einem Backendneustart und Sitzungsablauf nach 65 Sekunden Leerlauf |
+| `performance` | Chrome (Matrixwert `chromium`) | Lighthouse misst die Fallaufnahme, die Mieterfallansicht sowie Fallübersicht und Falldetail der Mitarbeiter. Der Median aus drei gültigen Desktop-Messungen muss pro Seite mindestens 90 Punkte erreichen. |
+
+Nur die `ui`-Jobs führen zusätzlich die `stage3`-Tests aus. Sie prüfen, wie
+das Backend-JavaScript auf Fehler und verzögerte Antworten reagiert. Die CI
+prüft Java und JavaScript im Build und führt die PostgreSQL- und Camunda-Tests
+getrennt von den Browserjobs aus.
+
+### Lokal ausführen
+
+Nach der [Installation der Browserwerkzeuge](#browser-werkzeuge-installieren)
+kannst Du beide funktionalen Suiten für einen Browser ausführen.
+
 ```powershell
 .\mvnw.cmd verify
 $env:PROPERTYFLOW_TEST_BROWSER = 'chromium' # alternativ firefox, webkit oder msedge
+$env:PROPERTYFLOW_BROWSER_SUITE = 'all'
 node src/test/browser/run-integrated-regression.mjs
+```
+
+`all` ist der Standard. Mit `PROPERTYFLOW_PERFORMANCE=true` kommt bei `all`
+Lighthouse dazu. Für eine einzelne Suite setzt Du `PROPERTYFLOW_BROWSER_SUITE`
+auf `ui`, `accounts` oder `performance`.
+
+Die ergänzenden `stage3`-Tests startest Du separat.
+
+```powershell
 node --test --test-concurrency=1 src/test/browser/stage3/*.test.mjs
 ```
 
-Der portable Runner startet PostgreSQL, Camunda und Mailpit über `dev/compose.integration.yaml`, richtet das Mitarbeiterkonto ein, deployt die acht BPMNs aus dem JAR und startet das echte Backend. Er prüft Mieter-/Mitarbeiterinteraktionen, Operate, Kontenverwaltung, Backendneustart und echte Sitzungsabläufe nach 65 Sekunden Leerlauf. Fallaufnahme, 51 persistente Fälle mit Seitennavigation, Such-/Schreibfehler, Barrierefreiheit und Tastatur werden gegen diese Instanz geprüft. Externe KI ist deaktiviert; manuelle Arbeit muss möglich bleiben.
+### Getrennte Testumgebung
 
-Die Ports 8084, 8086, 26506, 5440, 8028 und 1028 müssen frei sein. Belegte Ports werden nicht übernommen. Die Container und Datenbanken gehören ausschliesslich diesem Lauf; die Entwicklungsdatenbank bleibt erhalten. Testkonten und Link-Schlüssel werden für den Lauf neu eingerichtet. Der Runner entfernt die eigenen Container auch bei Fehlern.
+Der [Runner](browser/run-integrated-regression.mjs) startet für jeden Lauf
+PostgreSQL, Camunda und Mailpit über [Docker Compose](../../dev/compose.integration.yaml).
+Er richtet ein Mitarbeiterkonto und einen eigenen Link-Schlüssel ein, stellt die
+acht BPMN-Modelle aus dem JAR bereit und startet das integrierte Backend.
+Die Testinstanz fragt ausstehende Workflow-Aufträge häufiger ab. Die externe KI
+bleibt deaktiviert. Die manuelle Bearbeitung muss auch ohne KI funktionieren.
 
-`stage3` prüft dieselben Backend-JavaScript-Dateien mit kontrollierten Fehlerantworten und verzögerten Antworten. Das sind ergänzende Adaptertests, keine In-Memory-Fachsimulation. Die alte Frontend-Demo ist kein Testziel mehr. [Übertragungsmatrix und Annahmen](../../docs/architecture/frontend-demo-ablosung-2026-11-16.md).
+Die Ports 8084 (Backend), 8086 und 26506 (Camunda), 5440 (PostgreSQL) sowie
+8028 und 1028 (Mailpit) müssen frei sein. Der Runner übernimmt keine belegten
+Ports. Er entfernt seine Container auch bei Fehlern. Die Entwicklungsdatenbank
+bleibt erhalten. Die [Übertragungsmatrix](../../docs/architecture/frontend-demo-ablosung-2026-11-16.md)
+zeigt, welche Tests die frühere Frontend-Demo abgelöst haben.
 
-Die drei Browserjobs in [`.github/workflows/tests.yml`](../../.github/workflows/tests.yml) verwenden diesen identischen Ablauf. Zusätzlich laufen Java-/JavaScript-Regression und PostgreSQL-/Camunda-Vertragstests. Derselbe Einstieg kann in GitLab mit Java, Node, Docker Compose und Playwright genutzt werden, beispielsweise auf einem isolierten Linux-Shell-Runner mit lokal erreichbaren Docker-Portfreigaben. Parallele Matrixjobs benötigen getrennte Runnerumgebungen. Remote-CI wird erst durch einen tatsächlichen Push/Lauf nachgewiesen.
-
-In CI laufen Oberflächen- und Kontentests parallel je Browser. In der
-Kontengruppe bleiben Prüfung, Backendneustart und tatsächlicher Sitzungsablauf
-zusammen. Ein separater Chromium-Job misst die Performance mit Lighthouse.
-Jeder Job baut seinen eigenen Teststack auf. Die UI-Jobs haben inklusive
-JavaScript-Fehlerprüfungen zehn Minuten Zeit, die übrigen acht Minuten.
-Die Testinstanz fragt ausstehende Workflow-Aufträge häufiger ab.
-
-Lokal startet der Runner standardmässig alle funktionalen Prüfungen. Mit
-`PROPERTYFLOW_BROWSER_SUITE=ui`, `accounts` oder `performance` lässt sich eine
-Gruppe einzeln ausführen. Mit `PROPERTYFLOW_PERFORMANCE=true` läuft Lighthouse
-auch im vollständigen lokalen Durchlauf. Lighthouse verwendet echte Fall-URLs.
-Pro Seite zählt der Median aus drei gültigen Desktop-Messungen. Er muss
-mindestens 90 Punkte erreichen.
+Parallele Jobs benötigen getrennte Umgebungen. Auch unter GitLab kann ein
+isolierter Linux-Shell-Runner mit Java, Node, Docker Compose, Playwright und
+lokal erreichbaren Docker-Ports diese Prüfungen ausführen. Ein erfolgreicher
+CI-Lauf lässt sich erst in der jeweiligen Pipeline bestätigen.
 
 Diagnosen stehen unter `target/integrated-e2e/` und `target/frontend-quality/`.
 Die temporäre Sitzungsdatei unter `target/integrated-e2e/run-*/` bleibt lokal.
