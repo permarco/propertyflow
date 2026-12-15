@@ -7,7 +7,7 @@
 **Primary Actor:** Mieterin oder Mieter  
 **Supporting Actor:** E-Mail-Dienst  
 **Goal:** Ein Anliegen per E-Mail einreichen oder einen bestehenden Fall über einen sicher zugeordneten Mail-Eingang ergänzen.  
-**Status:** Eingangskanal aus der Vision. Die sichere Annahme, Feldbelegung und Fallzuordnung benötigen einen eigenen Kanalvertrag.
+**Status:** [E-Mail-Eingang noch nicht umgesetzt](umsetzungsstand-2026-11-16.md#uc-020)
 
 **Fachliche Grundlage:** [Vision](../vision.md#1-erfassung-und-strukturierung-von-mieteranliegen) · [FALL-01 bis FALL-03](../specifications/fallverwaltung.md#fall-01-fallidentität-und-erfassungskanal) · [KOM-03](../specifications/fallkommunikation.md#kom-03-asynchrone-fallkommunikation)
 

@@ -7,7 +7,7 @@
 **Primary Actor:** Mitarbeitende der Immobilienbewirtschaftung  
 **Supporting Actor:** Camunda-Fallprozess\
 **Goal:** Einen aktiven Fall nachvollziehbar abschliessen, wenn für die Immobilienverwaltung kein weiterer Bearbeitungsbedarf besteht.  
-**Status:** Der manuelle Abschluss ist in der lokalen Frontend-Demo vorhanden. Automatische Abschlüsse, dauerhafte Speicherung, Camunda-Abstimmung und Fallbenachrichtigungen gehören zum Zielbild.
+**Status:** [Manueller Abschluss und Sperre des automatischen Abschlusses](umsetzungsstand-2026-11-16.md#uc-014)
 
 ## Use-Case-Diagramm
 

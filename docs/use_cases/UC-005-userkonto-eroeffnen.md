@@ -6,7 +6,7 @@
 **Use Case Name:** Userkonto eröffnen  
 **Primary Actor:** Mieterin / Mieter  
 **Goal:** Ein freiwilliges Mieterkonto mit verifizierter E-Mail-Adresse eröffnen und alle Fälle mit derselben aktuellen Kontaktadresse im Konto sehen.  
-**Status:** Im integrierten PostgreSQL-Backend umgesetzt: Registrierung mit Codeprüfung, persistentes Mieterkonto und automatische Fallzuordnung. [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md)
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-005)
 
 **Fachliche Grundlage:** [ADR-005](../architecture/adr/ADR-005-zugriffsmodell.md) beschreibt Konto, Fallzuordnung und MCP-Zugriff. [ADR-004](../architecture/adr/ADR-004-tokenbasierter-mieterzugriff.md) regelt den persönlichen Fall-Link. Ein Anliegen kann gemäss [UC-001](UC-001-mieteranliegen-einreichen.md) ohne Konto eingereicht werden.
 
@@ -106,24 +106,31 @@ Es bleibt bei einem Mieterkonto für die Adresse. Die Person kann sich gemäss [
 
 ## Lokale Umsetzung und Nachweise
 
-`/registrieren` führt durch Kontoeröffnung und Verifikation, `/anmelden` dient der
-späteren Anmeldung. Nach erfolgreicher Verifikation öffnet `/mieter/faelle` die Übersicht.
-Ein Konto ohne passende Fälle erhält eine leere Übersicht mit «Neues Anliegen melden».
-Die Code- und Anforderungslimits der Demo stehen in [ZUG-04 · E-Mail-Einmalcode](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
+Über `/registrieren` eröffnen Mieter ein Konto und bestätigen ihre Adresse.
+Für die spätere Anmeldung verwenden sie `/mieter/anmelden`. Nach erfolgreicher
+Verifikation öffnet sich «Meine Fälle» unter `/mieter/faelle`. Ohne zugehörige
+Fälle erscheint eine leere Übersicht mit «Neues Anliegen melden».
+Für Anforderung und Prüfung des Codes gilt [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
 Ungültige Eingaben, fehlgeschlagene Zustellung und fehlgeschlagene Verifikation
-aktivieren kein Konto. Die Sitzung und der CSRF-Wert werden nach erfolgreicher
-Verifikation erneuert.
+aktivieren kein Konto. Nach erfolgreicher Verifikation erneuert PropertyFlow
+die Sitzungs-ID und den CSRF-Wert.
 
-`TenantRegistrationTest` prüft Aktivierung, Ablauf, Einmaligkeit, Parallelzugriffe,
-Anforderungslimits und bestehende Rollen. `StaffAccessWebTest` prüft UC-005-AK-01,
-Zugriffssperren, mieteröffentliche Inhalte, Nachrichten und leere Konten.
-`tenant-registration.test.mjs` prüft mit Mailpit den vollständigen Browserablauf
-von Gast-Anliegen über Registrierung bis zur neuen Fallanlage und Abmeldung.
-Start und Ausführung: [Testanleitung](../../src/test/README.md).
+Der [Browsertest](../../src/test/browser/dev-accounts.test.mjs) prüft für
+**UC-005-AK-01** die Registrierung mit zwei eigenen Gastfällen und den
+abgewiesenen Zugriff auf einen fremden Fall. Für **UC-005-AK-02** prüft
+[`TenantOtpServiceTest`](../../src/test/java/com/pertegato/propertyflow/access/service/TenantOtpServiceTest.java) ungültige, abgelaufene und bereits verwendete
+Codes. Die [Testanleitung](../../src/test/README.md#konten-und-fallzugänge-im-integrierten-backend)
+beschreibt die Ausführung.
 
 Für **UC-005-AK-03** belegt der [MCP-Test mit Claude Code](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)
 den Abruf eigener Fälle. Ein direkter Vergleich der Falllisten und sichtbaren
 Inhalte in Web und MCP für dasselbe Konto ist dort nicht dokumentiert.
+
+### Historischer Testlauf der Frontend-Demo
+
+Damals prüften `TenantRegistrationTest` und `StaffAccessWebTest` unter anderem
+Aktivierung, Zugriffssperren, Rollen und leere Konten. `tenant-registration.test.mjs`
+prüfte mit Mailpit den Ablauf von der Gastmeldung bis zur Abmeldung.
 
 **Ausgeführt am 13.11.2026:** Java: 58 bestanden, 1 optionaler Live-Ollama-Test
 übersprungen; JavaScript: 6 bestanden; Browser mit Test-Mailpit: 50 bestanden,

@@ -6,7 +6,7 @@
 **Primary Actor:** Angemeldeter Mieter oder Mitarbeiter  
 **Supporting Actor:** MCP-Client im LLM-Chat  
 **Goal:** Einem Client ausgewählte PropertyFlow-Aktionen erlauben und diese Berechtigung wieder entziehen können.  
-**Status:** [Umsetzung, Nachweise und offene Abnahmen](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff) · [Dev-Anleitung](../../dev/README.md#mcp-fallstand-mit-oauth)
+**Status:** [Umsetzung der Delegation](umsetzungsstand-2026-11-16.md#uc-023) · [Client-Nachweise und offene Abnahmen](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff) · [Dev-Anleitung](../../dev/README.md#mcp-fallstand-mit-oauth)
 
 ## Use-Case-Diagramm
 

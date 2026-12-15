@@ -6,7 +6,7 @@
 **Primary Actor:** Berechtigter Mitarbeiter der Immobilienverwaltung  
 **Supporting Actor:** Camunda-Fallprozess\
 **Goal:** Bei einem kritischen Prüfgrund nach FALL-10 entscheidet ein Mensch über das weitere Vorgehen, und die Entscheidung ist am Fall nachvollziehbar.  
-**Status:** Umgesetzt über die Mitarbeiterprüfung und «Bearbeitung fortsetzen» ([UC-012](UC-012-fall-fachlich-steuern.md)). Ein eigenständiger Freigabe-, Ablehnungs- oder Klärungsablauf ist nicht vorgesehen (Entscheid vom 25.11.2026).
+**Status:** [Mitarbeiterprüfung und «Bearbeitung fortsetzen»](umsetzungsstand-2026-11-16.md#uc-027) · [Entscheid vom 25.11.2026](#entscheidung-uc-027)
 
 ## Use-Case-Diagramm
 
@@ -25,6 +25,8 @@ classDef participant fill:#1e293b,stroke:#94a3b8,color:#ffffff
 classDef goal fill:#334155,stroke:#6d8eae,color:#ffffff
 style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 ```
+
+<a id="entscheidung-uc-027"></a>
 
 ## Entscheid vom 25.11.2026
 

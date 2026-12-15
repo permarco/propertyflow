@@ -6,7 +6,7 @@
 **Use Case Name:** Antwortbedarf aufheben  
 **Primary Actor:** Berechtigte Person der Immobilienbewirtschaftung  
 **Goal:** Eine gegenstandslos gewordene Rückfrage im aktiven Fall als nicht mehr erforderlich kennzeichnen und ihren Verlauf erhalten.  
-**Status:** Das manuelle Aufheben und die Verlaufsanzeige sind in der lokalen Demo mit Fällen im Arbeitsspeicher umgesetzt. Dauerhafte Audit-Zuordnung und Abstimmung mit Camunda sind vorgesehen.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-028)
 
 **Fachliche Grundlage:** [KOM-03](../specifications/fallkommunikation.md#antwortbedarf-durch-mitarbeiter-aufheben), [FALL-05](../specifications/fallverwaltung.md#status-nach-manuellem-aufheben-des-antwortbedarfs) und [UI3](../frontend/ansicht-03-mitarbeiter-falldetail.md#antwortbedarf-aufheben).
 

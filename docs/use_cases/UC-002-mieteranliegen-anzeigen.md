@@ -7,7 +7,7 @@
 **Primary Actor:** Immobilienbewirtschaftung  
 **Goal:** Fälle in der Mitarbeiter-Fallübersicht sichten, suchen, filtern und sortieren sowie einen Fall zur Detailprüfung öffnen.
 
-**Status:** Im integrierten Backend mit PostgreSQL und Camunda umgesetzt. Die UI-Regression verwendet reale Fallaufnahme und persistierte Fälle; siehe [Übertragungsmatrix](../architecture/frontend-demo-ablosung-2026-11-16.md). Die fachliche Modellevaluation bleibt zurückgestellt.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-002) · [UI-Regression im integrierten Backend](../architecture/frontend-demo-ablosung-2026-11-16.md)
 
 **Darstellung und Bedienung:** [Screen 02 – Mitarbeiter-Fallübersicht](../frontend/ansicht-02-mitarbeiter-falluebersicht.md) führt die vereinbarten Listenfunktionen und den technischen Wireframe.
 
@@ -129,4 +129,6 @@ PropertyFlow liefert den gespeicherten fachlichen Stand und prüft jeden Zugriff
 - [Fallkommunikation](../specifications/fallkommunikation.md): Nachrichten-/Memo-Sichtbarkeit, Suchumfang und Kommunikations-LLM-Grenze.
 - [Benachrichtigungen und Zustellung](../specifications/benachrichtigungen-und-zustellung.md): Versandhinweise und fachliche Benachrichtigungsauslöser.
 
-Konkrete Prozessübergänge und das BPMN-Mapping bleiben an den zentralen Quellen zu konkretisieren. Die fachliche Bedienung des Mitarbeiterdetails einschliesslich Rückkehr mit erhaltener Suche, Filterung, Sortierung und zuletzt gewählter Seite ist in Screen 03 bestätigt. Visuelle Ausgestaltung und technische Umsetzung folgen separat.
+Die [BPMN-Dokumentation](../architecture/bpmn/README.md) beschreibt die Prozessübergänge.
+[Screen 03](../frontend/ansicht-03-mitarbeiter-falldetail.md) zeigt, wie bei der Rückkehr
+zur Übersicht Suche, Filter, Sortierung und die zuletzt gewählte Seite erhalten bleiben.

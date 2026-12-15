@@ -6,7 +6,7 @@
 **Use Case Name:** Internes Memo erfassen  
 **Primary Actor:** Berechtigte Person der Immobilienbewirtschaftung  
 **Goal:** Eine interne Abklärung, fachliche Prüfung oder Massnahme am Fall dokumentieren.  
-**Status:** Das Speichern und Anzeigen von Mitarbeitermemos ist in der lokalen Demo mit Fällen im Arbeitsspeicher umgesetzt. Der Camunda-gesteuerte Ablauf, dauerhafte Speicherung und persönliche Audit-Zuordnung sind vorgesehen.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-011)
 
 **Fachliche Grundlage:** [KOM-01](../specifications/fallkommunikation.md#kom-01-interne-und-externe-nachrichten), [KOM-02](../specifications/fallkommunikation.md#kom-02-llm-kommunikation-ohne-interne-memos), [KOM-04](../specifications/fallkommunikation.md#kom-04-nachrichtensperre-nach-fallabschluss) und [UI3](../frontend/ansicht-03-mitarbeiter-falldetail.md#kommunikation-und-verlauf).
 

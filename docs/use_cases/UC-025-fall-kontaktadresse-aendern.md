@@ -5,7 +5,7 @@
 **Use Case ID:** UC-025  
 **Primary Actor:** Für die Adressänderung zuständige Person der Verwaltung  
 **Goal:** Die aktuelle Kontaktadresse eines Falls nach einem geprüften Wechsel korrigieren und die Fallzuordnung entsprechend aktualisieren.  
-**Status:** Im integrierten Backend umgesetzt: geprüfte Zieladresse, atomarer Linkersatz und Neuzuordnung beim nächsten Kontozugriff. [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md)
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-025)
 
 ## Use-Case-Diagramm
 

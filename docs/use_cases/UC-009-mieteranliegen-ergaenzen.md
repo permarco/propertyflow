@@ -7,9 +7,9 @@
 **Primary Actor:** Mieterin / Mieter mit Zugang zum Fall  
 **Supporting Actors:** Camunda für die synchrone Korrelation und die nachgelagerte Verarbeitung, E-Mail-Dienst für die Benachrichtigung<br>
 **Goal:** Eine Ergänzung oder Antwort im bestehenden Fall hinterlegen und die bestätigte Übergabe an den Fallprozess erkennen.<br>
-**Status:** Schreiben über Fall-Link und Mieterkonto ist in der lokalen Demo mit Fällen im Arbeitsspeicher umgesetzt. Dauerhafte Speicherung, fachliche Camunda-Verarbeitung und Fallbenachrichtigung sind vorgesehen.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-009)
 
-Für den Zielablauf setzen Ergänzungen einen laufenden Fallprozess und erreichbares Camunda voraus. PropertyFlow meldet den Erfolg erst nach Speicherung und bestätigter Korrelation. Bei technischem Fehler oder Timeout erhält der Browser `500` und behält den Text im Formular. [SS-003](../architecture/schnittstellenentwurf-block-3.md#ss-003--camunda-integrationsvertrag)
+Ergänzungen setzen einen laufenden Fallprozess und erreichbares Camunda voraus. PropertyFlow meldet den Erfolg erst nach Speicherung und bestätigter Korrelation. Bei technischem Fehler oder Timeout erhält der Browser `500` und behält den Text im Formular. [SS-003](../architecture/schnittstellenentwurf-block-3.md#ss-003--camunda-integrationsvertrag)
 
 **Fachliche Grundlage:** [UI1](../frontend/ansicht-01-mieter-fallansicht.md#44-ablauf-beim-senden-einer-weiteren-nachricht), [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen), [KOM-03/04](../specifications/fallkommunikation.md#kom-03-asynchrone-fallkommunikation) und [DRING-05](../specifications/dringlichkeitsbewertung.md#dring-05-erst--und-neubewertung-im-prozess).
 
@@ -18,8 +18,8 @@ Für den Zielablauf setzen Ergänzungen einen laufenden Fallprozess und erreichb
 ```mermaid
 flowchart LR
 MIETER["Mieterin / Mieter mit Fallzugang"]:::participant
-CAMUNDA["Camunda (geplant) (System)"]:::participant
-MAIL["E-Mail-Dienst (geplant) (System)"]:::participant
+CAMUNDA["Camunda (System)"]:::participant
+MAIL["E-Mail-Dienst (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
     UC(["UC-009 · Anliegen ergänzen oder Rückfrage beantworten"]):::goal

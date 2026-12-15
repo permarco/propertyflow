@@ -6,7 +6,7 @@
 **Use Case Name:** Mieteranliegen im Detail anzeigen  
 **Primary Actor:** Immobilienbewirtschaftung  
 **Goal:** Ein ausgewähltes Mieteranliegen mit den für die fachliche Prüfung relevanten Informationen anzeigen.  
-**Status:** Im integrierten Backend mit PostgreSQL und Camunda umgesetzt. Die UI-Regression verwendet reale Fallaufnahme und persistierte Fälle; siehe [Übertragungsmatrix](../architecture/frontend-demo-ablosung-2026-11-16.md). Die fachliche Modellevaluation bleibt zurückgestellt.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-003) · [UI-Regression im integrierten Backend](../architecture/frontend-demo-ablosung-2026-11-16.md)
 
 ## Use-Case-Diagramm
 
@@ -38,7 +38,7 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 5. Die Immobilienbewirtschaftung prüft die bereits vorliegenden Analyse- und Bearbeitungsergebnisse sowie offenen Prüfbedarf.
 6. Die Immobilienbewirtschaftung kann aus einer kurzen fachlichen Eingabe eine externe Nachricht mit KI formulieren lassen, als Stream prüfen, bearbeiten und bewusst senden (UC-004).
 
-Die Auswahl aus [Screen 02](../frontend/ansicht-02-mitarbeiter-falluebersicht.md) öffnet eine eigene Detailseite. [Screen 03](../frontend/ansicht-03-mitarbeiter-falldetail.md) hält die bestätigte Grundanordnung und Bedienung fest: Falltitel, Status und Dringlichkeit oben, Verlauf links sowie Falldaten und Aktionen rechts. «Zur Fallübersicht» erhält Suche, Filter, Sortierung und zuletzt gewählte Seite gemäss den UI2-Regeln. Die manuelle Dringlichkeitsänderung erfolgt über «Dringlichkeit ändern», Stufenauswahl und «Speichern» nach [DRING-06](../specifications/dringlichkeitsbewertung.md#dring-06-manuelle-anpassung): Systembewertungen dürfen die manuelle Einstufung nicht überschreiben; wirksame Änderungen werden nach DRING-07 historisiert und dem Mieter angezeigt. Die optionale Begründung bleibt intern. Visuelle Ausgestaltung und technische Umsetzung folgen separat.
+Die Auswahl aus [Screen 02](../frontend/ansicht-02-mitarbeiter-falluebersicht.md) öffnet eine eigene Detailseite. [Screen 03](../frontend/ansicht-03-mitarbeiter-falldetail.md) hält die bestätigte Grundanordnung und Bedienung fest: Falltitel, Status und Dringlichkeit oben, Verlauf links sowie Falldaten und Aktionen rechts. «Zur Fallübersicht» erhält Suche, Filter, Sortierung und zuletzt gewählte Seite gemäss den UI2-Regeln. Die manuelle Dringlichkeitsänderung erfolgt über «Dringlichkeit ändern», Stufenauswahl und «Speichern» nach [DRING-06](../specifications/dringlichkeitsbewertung.md#dring-06-manuelle-anpassung): Systembewertungen dürfen die manuelle Einstufung nicht überschreiben; wirksame Änderungen werden nach DRING-07 historisiert und dem Mieter angezeigt. Die optionale Begründung bleibt intern.
 
 UI3 zeigt den zuletzt in PropertyFlow bestätigten Fallstand und bietet die vom Camunda-Fallprozess freigegebenen Aktionen an. Bei ausstehendem Prozessstart oder unerreichbarem Camunda bleibt die Ansicht für Mitarbeitende lesend. PropertyFlow weist Schreibaktionen in dieser Situation auch bei einem direkten Aufruf ab. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow)
 

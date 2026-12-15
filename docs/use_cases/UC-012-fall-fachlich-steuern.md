@@ -7,7 +7,7 @@
 **Primary Actor:** Mitarbeitende der Immobilienbewirtschaftung  
 **Supporting Actor:** Camunda-Fallprozess\
 **Goal:** Nach einer Prüfung die Bearbeitung fortsetzen oder eine zulässige Dringlichkeits- oder Zuordnungsänderung veranlassen.\
-**Status:** Die Fortsetzungsaktion ist im integrierten Backend über eine konkrete Camunda-Aufgabe umgesetzt. Der Web-Pfad lautet `POST /mitarbeiter/faelle/{id}/bearbeitung-fortsetzen`. Der vollständige HTTP-Zielvertrag ist noch nicht angeglichen; siehe Umsetzungsabgrenzung unten. Die separate lokale Frontend-Demo enthält weiterhin die direkte Statusauswahl und speichert Falländerungen im Arbeitsspeicher.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-012) · [Abgleich mit OpenAPI](#fortsetzung-openapi)
 
 ## Use-Case-Diagramm
 
@@ -68,13 +68,19 @@ oder automatische Abschlussfreigabe. Bei einem kritischen Prüfgrund nach FALL-1
 diese Fortsetzung mit Begründung die menschliche Entscheidung gemäss
 [UC-027](UC-027-kritische-fallentscheidung-treffen.md).
 
-Der Web-Pfad entspricht dem [OpenAPI-Zielvertrag](../architecture/openapi/propertyflow-web.yaml).
-Die Implementierung verlangt zusätzlich eine `operationId` zur Verhinderung eines
-erneuten Aufgabenabschlusses und einen `reviewToken` zur Prüfung der aktuellen
-Prüfgrundlage. Sie antwortet bei Erfolg mit `{"state":"CONFIRMED"}`; OpenAPI beschreibt
-noch einen leeren Antwortkörper und führt die beiden zusätzlichen Pflichtfelder
-nicht auf. Auch die externe Wartephase ist dort noch nicht beschrieben.
-Die Pfadangleichung bedeutet daher noch keine vollständige Vertragskonformität.
+<a id="fortsetzung-openapi"></a>
+
+**Abgleich vom 15.12.2026.** Der [OpenAPI-Vertrag](../architecture/openapi/propertyflow-web.yaml)
+und der [Controller](../../src/main/java/com/pertegato/propertyflow/caseprocessing/controller/StaffCaseDataController.java)
+führen für `POST /mitarbeiter/faelle/{id}/bearbeitung-fortsetzen` die Pflichtfelder
+`operationId`, `userTaskKey`, `version`, `reviewToken` und `csrf`.
+Die `operationId` schützt vor einem erneuten Aufgabenabschluss. Mit dem
+`reviewToken` prüft PropertyFlow die aktuelle Entscheidungsgrundlage.
+Bei Erfolg erhält der Browser `{"state":"CONFIRMED"}`.
+
+Die Beschreibung in OpenAPI bezieht sich auf die Mitarbeiterprüfung. Die
+[Oberfläche](../../src/main/resources/static/js/staff-review.js) bietet dieselbe
+Aktion auch bei «Wartet auf externe Rückmeldung» an, sofern der Prozess sie freigibt.
 
 ## Postconditions
 
