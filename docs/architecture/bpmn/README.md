@@ -1,5 +1,11 @@
 # PropertyFlow-Fallprozess
 
+[Ausführbare Modelle](../../../src/main/resources/bpmn/README.md) ·
+[Aufrufdiagramm](#welche-prozesse-rufen-einander-auf) ·
+[Layoutregeln](#regeln-für-die-visuelle-überarbeitung) ·
+[Entwürfe bis 0.26](#historische-ansichten-und-entscheidungen-bis-026) ·
+[Entwürfe 0.27–0.35](#versionsgeschichte-von-027-bis-035)
+
 ## Orientierung in den Diagrammen
 
 Im Teilprozess «Aktiven Fall bearbeiten» trennen die Lanes **Aktionsempfang**
@@ -140,10 +146,11 @@ Die bisher beim Deployment gesetzte Ausführbarkeit steht nun in der Quelle.
 Automatische Abschlüsse bleiben gesperrt; Modellevaluation und vollständige
 Produktionsabnahme sind nicht Bestandteil dieser Konsolidierung.
 
-Die folgenden Versionsabschnitte dokumentieren die Entwicklung. Aussagen zu
-nicht ausführbaren Entwürfen oder früheren Speicherorten sind historisch und
-werden durch diesen Ressourcenstand sowie die
-[aktuelle Umsetzungsmatrix](../../use_cases/umsetzungsstand-2026-11-16.md) abgelöst.
+### Historische Integrationsstände vom 15. und 16.11.2026
+
+Die Einträge halten fest, welche Modelle am jeweiligen Tag ausführbar waren
+und welche Prüfungen vorlagen. Den aktuellen Stand je Use Case zeigt die
+[Umsetzungsmatrix](../../use_cases/umsetzungsstand-2026-11-16.md).
 
 **Implementierungsfortsetzung V34–V38 (16.11.2026):** Mitarbeiterrückfrage und direkter
 Mitarbeiterabschluss aus «In Abklärung», direkter Abschluss aus Mieterwarten sowie
@@ -321,11 +328,18 @@ Der bisherige Hauptdateiname bleibt für bestehende Links erhalten.
 
 Die [Teilprozess-Verträge](teilprozess-vertraege.md) beschreiben Call-Hierarchie,
 explizite Eingaben und Rückgaben, laufende Aktualisierungen, Abbruch und Rechtebindung.
-Alle sieben Dateien bleiben **nicht ausführbare Fachentwürfe**. Die Dateiaufteilung
-ist umgesetzt; die notwendige Übergabe zwischen den Kindinstanzen und die
-Präzisierung von ADR-002/SS-003 sind noch nicht im Backend implementiert.
+Für die aktuellen Prozess-IDs und Aufrufstellen gilt die
+[Zuordnung der Dateien und Aufrufe](teilprozess-vertraege.md#dateien-und-aufrufe).
 
-## Aktuelle Struktur und Navigation (Gesamtstand 0.35)
+<a id="aktuelle-struktur-und-navigation-gesamtstand-035"></a>
+
+## Struktur und Navigation im Entwurf 0.35
+
+Der [Modellabgleich vom 15.11.2026](status-aktionsmatrix-review-2026-11-15.md)
+dokumentiert den damaligen Gesamtstand. In der Entwurfsphase standen die
+Übergaben zwischen Kindinstanzen und die Präzisierung von ADR-002/SS-003
+noch aus. Die [aktuelle Übersicht](#orientierung-in-den-diagrammen) zeigt,
+wie die Modelle heute im Camunda Modeler gegliedert sind.
 
 Im Hauptprozess «Aktiven Fall bearbeiten» öffnen. Der Call **«Automatische
 Abklärung»** verweist auf `automatische-abklaerung.bpmn`. An ihm liegen genau
@@ -361,14 +375,16 @@ Die Kindinstanz bekommt keine unkontrollierte Variablenpropagation.
 [Conditional Events](https://docs.camunda.io/docs/8.9/components/modeler/bpmn/conditional-events/),
 [Scope und Auswertung](https://docs.camunda.io/docs/8.9/components/concepts/conditionals/).
 
-Alle sieben Dateien bleiben Fachentwürfe, nicht deploybare Laufzeitnachweise.
-Worker-Schutz, Übergabe während Phasenwechseln und Incident-Unterbrechung benötigen
-Integrationstests. Die nachfolgenden Versionsabschnitte dokumentieren die Entwicklung;
-für Dateizuständigkeit, Elementnamen und Unterbrechungsstruktur gilt die aktuelle Übersicht mit Gesamtstand 0.34. Historische Abschnitte sind keine aktuellen Implementierungsverträge.
+Für den Schutz der Worker, die Übergabe während eines Phasenwechsels und die
+Unterbrechung bei einem Incident standen damals noch Integrationstests aus.
 
-Die aktuelle Nebenaktions-Anbindung lautet:
+### Nebenaktionen im Entwurf 0.34
 
-| Bereich | Modellstand | Aktueller Weg |
+Die folgende Tabelle zeigt den Stand vor der
+[exklusiven Fortsetzung in 0.35](teilprozess-vertraege.md#exklusive-fortsetzung-vor-staff-035).
+Die Revisionsnummern der einzelnen Dateien unterscheiden sich.
+
+| Bereich | Modellstand | Damaliger Weg |
 |---|---|---|
 | Hauptprozess | 0.34 | StaffQuestionSide: Rückfrage oder Information; nur Rückfrage löst Automatik ab. CaseDataSide: Memo, Zuordnung, manuelle Dringlichkeit ohne Aufgabenabschluss. |
 | Automatische Abklärung | 0.31 | Automatic-Call mit gemeinsamer Unterbrechung und fachlichem Fehlerpfad. |
@@ -378,15 +394,19 @@ Die aktuelle Nebenaktions-Anbindung lautet:
 | Mieternachrichtenverarbeitung | 0.12 | Ein zentraler Verarbeitungsweg, kein zusätzlicher externer Empfang pro Teilprozess. |
 | Mailversand | 0.23 | Unabhängiger Versand für dauerhafte Mailpflichten. |
 
-Gesamtstand 0.34 bedeutet nicht, dass jede BPMN-Datei dieselbe Revisionsnummer hat.
-Die Fachregeln aus FALL/KOM/DRING bleiben die zentrale Quelle; Details der aktuellen
-Auftragsbindung stehen in den Teilprozess-Verträgen.
+Die Fachregeln stehen in FALL, KOM und DRING. Die
+[Teilprozessverträge](teilprozess-vertraege.md#entwicklung-der-teilprozessverträge)
+beschreiben, wie die Aufträge an den jeweiligen Prozess gebunden sind.
 
-## Historische Ansichten und Entscheidungen bis 0.30
+<a id="historische-ansichten-und-entscheidungen-bis-030"></a>
+
+## Historische Ansichten und Entscheidungen bis 0.26
 
 Die folgenden älteren Beschreibungen und Zählwerte dokumentieren die Entwicklung.
 Insbesondere die frühere Anzahl Dateien/Ansichten und inzwischen entfernte
 Einzel-Randereignisse sind nicht der aktuelle Modellbestand.
+Die [Versionsgeschichte ab 0.27](#versionsgeschichte-von-027-bis-035)
+verweist direkt auf die jeweiligen Teilprozessverträge.
 
 Die Hauptansicht zeigt den Rahmen **«Aktiven Fall bearbeiten»** zwischen
 technischer Startvorbereitung und Prozessende. Im Modeler diesen
@@ -1058,130 +1078,19 @@ massgeblich. Quelle: [FALL-11, Übergang 31](../../specifications/fallverwaltung
 geplante Prüfungen FALL-AK-37. Alle betroffenen Modelle bleiben nicht ausführbare
 Fachentwürfe; die technische Übergabe und Synchronisierung sind noch umzusetzen.
 
-## Direkte Wiedervorlage aus Mieterwartephase (0.27)
+## Versionsgeschichte von 0.27 bis 0.35
 
-FALL-11, Übergang 32: Der bestehende Eingang `StaffFollowSide` nimmt auch
-Terminaufträge aus «Wartet auf Mieterantwort» entgegen. Nach geprüfter Speicherung
-unterbricht `StaffFollowAtReply` den Call «Mieterantwort abwarten und Fortsetzung
-prüfen». `StaffFollowContinue` führt über `SEntryCheck` direkt zu `FollowUp`.
-Die Übergabegarantien aus 0.26 gelten unverändert; Marker sind an den abgelösten
-Aufruf gebunden und müssen auch Aktivitätswechsel abdecken. Ab Commit dürfen
-alte Auswertungen nicht mehr wirken; keine Outputs abgebrochener Calls übernehmen.
+Die verlinkten Abschnitte beschreiben die damaligen Entwürfe. Welche technischen
+Pfade später ersetzt wurden, erklärt die [Entwicklung der Teilprozessverträge](teilprozess-vertraege.md#entwicklung-der-teilprozessverträge).
 
-Offene Rückfragen bleiben erhalten. Nachrichteneingang oder Timer führen nach
-FALL-11 zur Mitarbeiterprüfung. Bei gültiger Terminlöschung führt `WDeleteTask`
-über die bestehende Rückgabe und `SFollowResult` zu «In Bearbeitung», auch bei
-offenen Fragen. Kein automatischer Rücksprung in den alten Mieterwartepfad.
-Geplante Prüfungen: FALL-AK-38. Die Modelle bleiben nicht ausführbare Fachentwürfe;
-zuverlässige Übergabe und Konfliktbehandlung sind noch zur Laufzeit nachzuweisen.
-
-## Rückfrage während externer Wartephase (Mitarbeiterprozess 0.28)
-
-In `mitarbeiterbearbeitung.bpmn` heisst die bestehende Nebenaktion jetzt
-**«Nachricht senden – Prüfung oder externe Wartephase bleibt offen»**.
-`SMessageSide` nimmt auch Aufträge zur aktuellen `SExternalWait`-Aufgabe entgegen.
-Senden mit Antwortbedarf beendet weder die Warteaufgabe noch ihren Status.
-Für einen Wechsel zum Mieterwartepfad: zuerst «Bearbeitung fortsetzen», danach
-Rückfrage aus «In Bearbeitung» veröffentlichen. Neuer zwingender Prüfbedarf
-verwendet weiterhin `SExternalReview`. Fachregeln: FALL-12, Prüfplan FALL-AK-39.
-Kein neuer Statusübergang durch die Nebenaktion; das Zustandsdiagramm bleibt
-unverändert. Fachentwurf, noch kein ausgeführter Laufzeitnachweis.
-
-## Direkte Mitarbeiterübernahme aus Abklärung (0.29)
-
-`StaffTakeoverSide` empfängt «Bearbeitung übernehmen». Nach serverseitig geprüfter,
-gespeicherter Übernahme unterbrechen `StaffTakeoverAt…` den aktuellen automatischen
-Schritt. `StaffTakeoverContinue` stellt den geprüften `staffEntryContextRef` bereit.
-`SEntryCheck` führt ohne zwingenden Prüfbedarf über `S_EntryWork` zur Bearbeitung,
-sonst über den bestehenden Prüfpfad zur Mitarbeiterprüfung. Prüfgründe werden
-durch die Übernahme nicht erledigt; neue Gründe während der Übergabe haben Vorrang.
-
-Der Marker `staffTakeoverReady` ist nur für den abgelösten Lauf gültig,
-muss Aktivitätswechsel abdecken und wird beim Eintritt konsumiert. Ab Commit
-sind alte automatische Wirkungen gesperrt; keine Rückgaben abgebrochener Jobs.
-Keine zweite führende Instanz. Zuverlässige Übergabe, Konflikte und Idempotenz
-sind noch technisch umzusetzen. Quelle: FALL-06, Übergang 33; Prüfplan FALL-AK-40.
-
-## Zwingender Prüfbedarf unterbricht Automatik (0.30)
-
-Der bestehende Eingang `ReviewNeedSide` bestätigt den Grund in `ReviewNeedCheck`.
-`ReviewNeedOther` stellt für den aktuellen automatischen Lauf `reviewNeedAutoReady`
-bereit. Die unterbrechenden Randereignisse `AutoReviewAt…` führen über
-`AutoReviewJoin` und `AutoReviewContinue` zur regulären Mitarbeiterprüfung in `Staff`.
-Sie umfassen Clarification, Triage, Recommend, Validate, CurrentAnalysis, Question,
-AutoAnswer und Close. Auch ein Job mit Retry oder Incident wird abgelöst;
-kein Warten auf LLM-Ergebnis oder Reparatur.
-
-Ab dauerhafter Bestätigung sind alte automatische Wirkungen gesperrt. Der Marker
-ist an Lauf und Prüfentscheid gebunden, deckt Aktivitätswechsel ab und wird
-konsumiert. Bestehende Prüfaufgaben werden ergänzt; kein paralleler Staff-Call.
-Bereits veröffentlichte Nachrichten und Mailpflichten bleiben erhalten.
-Quellen: FALL-06, Übergang 3 und FALL-AK-41. Fachentwurf: zuverlässige Zustellung,
-Abbruch bei Incident und Konkurrenzschutz sind noch zur Laufzeit nachzuweisen.
-
-## Manuell nachfragen während Mieterwartephase (Teilprozess 0.32)
-
-In `mieterantwort-pruefen.bpmn` liegt unter dem bisherigen Hauptpfad die
-nicht unterbrechende Nebenaktion **«Manuell nachfragen / informieren – Mieterwartephase
-bleibt bestehen»** (`RStaffMessageSide`). Senden speichert Nachricht, optionalen
-neuen Antwortbedarf und Mailpflicht; der Reply-Aufruf bleibt bestehen. Alte Fragen
-bleiben offen. Keine automatische Dublettenerkennung gleicher Texte; identische
-Auftragswiederholungen bleiben idempotent. Regeln und Prüfplan: KOM-03 / KOM-AK-30.
-Hauptprozess weiterhin 0.31, Mieterantwort-Teilprozess jetzt 0.32; kein Backend geändert.
-
-## Statusneutraler Informationsversand (0.33)
-
-StaffQuestionSide verarbeitet während In Abklärung jetzt beide Nachrichtenarten.
-StaffQuestionResult unterscheidet INFORMATION, QUESTION und REJECTED. Nur QUESTION
-führt zu StaffQuestionSignal und damit zur gemeinsamen Automatik-Unterbrechung.
-INFORMATION endet in StaffInformationDone ohne Marker oder Statuswechsel.
-
-SMessageSide erlaubt zusätzlich Informationen bei aktueller SWork-Aufgabe;
-Rückfragen mit Antwortbedarf bleiben dort im bestehenden SQuestion-Fortsetzungsweg.
-WQuestionSide erlaubt Informationen und Rückfragen bei unverändertem Timer/Termin.
-Message-IDs bleiben erhalten, die Namen sind erweitert. Keine neue Mieternachrichten-
-Subscription. In allen Wegen aktuelle Zuordnung, Berechtigung und Fallversion prüfen,
-Nachricht/Mailpflicht konsistent sichern und lokale Auftragsdaten verwenden.
-Regeln und geplante Laufzeittests: KOM-AK-31. RStaffMessageSide bleibt Stand 0.32.
-BPMN-Fachentwurf; technische Bindungen, Konfliktschutz und Ausführung noch offen.
-
-## Falldaten ergänzen (0.34)
-
-Im Hauptmodell ist CaseDataSide als zugeklappter nicht unterbrechender Ereignis-
-Teilprozess im ActiveCase sichtbar; über das Navigationssymbol öffnen.
-Message_CaseDataChange → CaseDataStart → CaseDataApply → CaseDataEnd.
-Ein gemeinsamer Worker-Auftrag für Memo, Objektzuordnung und manuelle Dringlichkeit;
-keine drei zusätzlichen Pfade und keine Beendigung der laufenden Bearbeitung.
-
-Verbindlicher Auftragsrahmen: FALL-06 «Gemeinsamer Aktionsvertrag Falldaten ergänzen».
-Der Dienst bestimmt aus authentifizierter Identität und Fall den aktuellen führenden
-Durchlauf; kein Kind-/User-Task-Schlüssel vom Client autorisiert die Aktion.
-Lokale Auftragsreferenz je Nebenaktion, keine Änderung von outcome/decisionRef.
-Neue Eingaben vor Aktivierung/nach Abschluss ablehnen; vor Commit erneut prüfen.
-Ergebnis, Änderung, Nachweis und nötige Mailpflicht konsistent sichern. Kein
-Erfolg ohne Bestätigung; identische Operations-ID erlaubt Wiederholung ohne
-zweite Wirkung. Erforderliche neue Prüfgründe über bestehenden Eingang nachliefern.
-Technische Korrelation, Rückmeldung, atomare Konfliktbehandlung und Worker fehlen
-weiterhin. FALL-AK-43 ist ein Prüfplan. Hauptmodell 0.34 bleibt nicht ausführbar.
-
-## Exklusive Fortsetzung vor Staff (0.35)
-
-Alle neun bisherigen Eingänge zu Staff führen jetzt über StaffContinuationClaim
-und StaffContinuationRoute. START führt als einziger Eingang SCStart zum Call;
-EXISTING zu StaffContinuationMerge, SUPERSEDED zu StaffContinuationReconcile.
-Die letzten beiden Wege beenden nur eine nachweislich redundante Fortsetzung,
-nicht die zuständige Bearbeitung und nicht den Fall. Ohne anderen lebenden
-Hauptpfad kein normales Ende, sondern technische Klärung/Retry/Incident.
-
-FALL-06 «Fortsetzungsvertrag: genau eine aktuelle Bearbeitung» ist verbindlich.
-Fachänderung und Fortsetzungspflicht gemeinsam speichern; Engine-Übergabe nachholbar.
-Eigene erfolgreiche Übernahme bei Retry bleibt derselbe START-Anspruch. SEntryCheck
-registriert das tatsächliche Kind zu diesem Anspruch. Reservierung ist kein
-Nachweis einer laufenden Aufgabe; fehlende Startantwort verlangt Abgleich.
-Bestehende Prüfung ergänzen, neuen zwingenden Prüfgrund bei Konflikt neu einordnen,
-veralteten Mitarbeiterentscheid nicht erneut anwenden. Kein paralleler Staff-Call.
-
-Der Eingabevertrag staffEntryContextRef enthält den Übernahmebezug; keine neue
-frei autorisierende Client-Prozesskennung. Das Diagramm ist weiterhin nicht
-ausführbar. Transaktions-/Korrelationsimplementierung, FEEL-Bindung der drei Ausgänge
-und Nachweise aus FALL-AK-44 stehen aus. Keine Backend-Logik geändert.
+| Entwurf | Abschnitt in den Teilprozessverträgen |
+|---|---|
+| <a id="direkte-wiedervorlage-aus-mieterwartephase-027"></a>0.27 | [Direkte Wiedervorlage aus der Mieterwartephase](teilprozess-vertraege.md#direkte-wiedervorlage-aus-mieterwartephase-027) |
+| <a id="rückfrage-während-externer-wartephase-mitarbeiterprozess-028"></a>0.28 | [Rückfrage während der externen Wartephase](teilprozess-vertraege.md#rückfrage-während-externer-wartephase-028) |
+| <a id="direkte-mitarbeiterübernahme-aus-abklärung-029"></a>0.29 | [Direkte Mitarbeiterübernahme aus der Abklärung](teilprozess-vertraege.md#direkte-mitarbeiterübernahme-aus-abklärung-029) |
+| <a id="zwingender-prüfbedarf-unterbricht-automatik-030"></a>0.30 | [Zwingender Prüfbedarf unterbricht die Automatik](teilprozess-vertraege.md#zwingender-prüfbedarf-unterbricht-automatik-030) |
+| 0.31 | [Gemeinsamer Aufrufvertrag für die automatische Abklärung](teilprozess-vertraege.md#verbindlicher-aufrufvertrag-der-automatischen-abklärung-031) |
+| <a id="manuell-nachfragen-während-mieterwartephase-teilprozess-032"></a>0.32 | [Manuell nachfragen oder informieren während der Mieterwartephase](teilprozess-vertraege.md#mitarbeiter-sendeweg-im-reply-aufruf-032) |
+| <a id="statusneutraler-informationsversand-033"></a>0.33 | [Statusneutraler Informationsversand](teilprozess-vertraege.md#statusneutraler-informationsversand-033) |
+| <a id="falldaten-ergänzen-034"></a>0.34 | [Falldaten ergänzen](teilprozess-vertraege.md#falldaten-ergänzen-034) |
+| <a id="exklusive-fortsetzung-vor-staff-035"></a>0.35 | [Exklusive Fortsetzung vor Staff](teilprozess-vertraege.md#exklusive-fortsetzung-vor-staff-035) |

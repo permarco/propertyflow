@@ -1,5 +1,12 @@
 # Verträge der ausgelagerten BPMN-Teilprozesse
 
+Die [Prozessressourcen](../../../src/main/resources/bpmn/README.md) sind der technische
+Einstieg für die acht ausführbaren Modelle. Die Tabelle [Dateien und Aufrufe](#dateien-und-aufrufe)
+ordnet ihnen die Prozess-IDs und Aufrufstellen zu. Das
+[Aufrufdiagramm](README.md#welche-prozesse-rufen-einander-auf) zeigt die Zusammenhänge.
+
+## Historische Integrationsstände im November 2026
+
 **Implementierungsfortsetzung V34–V37 (16.11.2026):** Mitarbeiterrückfrage und direkter
 Mitarbeiterabschluss aus «In Abklärung», direkter Abschluss aus Mieterwarten sowie
 direkte Wiedervorlage aus beiden Phasen sind angebunden. Die aktuelle technische
@@ -44,21 +51,30 @@ Die Aufteilung in eigene Dateien ist bestätigt. Die folgenden technischen
 sind sie noch kein implementierter Java-/HTTP-Vertrag. Die Fachregeln aus KOM-03 bis KOM-06 und FALL-05 bis FALL-12
 bleiben bestehen. Der Hauptprozess behält allein die führende Fallzuordnung.
 
-## Aktueller Gesamtstand 0.34 und Versionshistorie
+<a id="aktueller-gesamtstand-034-und-versionshistorie"></a>
 
-Aktuell gelten der Automatik-Aufrufvertrag 0.31, der Reply-Sendeweg 0.32,
-der statusneutrale Informationsversand 0.33 und «Falldaten ergänzen» 0.34.
-CaseDataSide verarbeitet die drei festgelegten Aktionsarten im aktiven Hauptprozess;
-Nachrichten bleiben in den bestehenden Sendewegen. SMessageSide erlaubt bei
-SReview/SExternalWait Nachrichten mit oder ohne Antwortbedarf und bei SWork
-nur Informationen ohne neuen Antwortbedarf. Kein Sende-Nebenweg beendet die Aufgabe.
+## Entwicklung der Teilprozessverträge
 
-Ältere Versionsabschnitte bleiben als Entscheidungshistorie erhalten. Die Abschnitte
-«Mitarbeiterrückfrage in der Abklärung (0.24)», «Direkte Wiedervorlage aus Abklärung
-(0.26)», «Direkte Mitarbeiterübernahme aus Abklärung (0.29)» und «Zwingender Prüfbedarf
-unterbricht Automatik (0.30)» beschreiben ersetzte Einzelmarker/-randpfade. Massgeblich
-ist dafür jetzt der gemeinsame AutomaticInterrupted-Pfad aus 0.31. Ihre fachlichen
-Regeln bleiben gültig. Modellstände je Datei sind im Review aufgeführt.
+Die [Versionsübersicht im BPMN-README](README.md#versionsgeschichte-von-027-bis-035)
+führt zu den einzelnen Entwürfen. Aussagen zu fehlenden Workern, noch ausstehenden
+Tests oder nicht ausführbaren Modellen gelten jeweils für den damaligen Stand.
+Die technischen Bezeichnungen in den Entwürfen können von den heutigen IDs abweichen.
+
+Mit dem [Aufrufvertrag 0.31](#verbindlicher-aufrufvertrag-der-automatischen-abklärung-031)
+ersetzte der gemeinsame Pfad `AutomaticInterrupted` die früheren Einzelmarker und
+Randpfade der Automatik in 0.24, 0.26, 0.29 und 0.30. Die fachlichen Regeln blieben
+gültig.
+
+Der Entwurf 0.34 umfasste den Aufrufvertrag 0.31, den Sendeweg für die
+Mieterwartephase (0.32), den statusneutralen Informationsversand (0.33)
+und «Falldaten ergänzen» (0.34). `CaseDataSide` verarbeitete die drei Aktionen
+für Falldaten im aktiven Hauptprozess. Nachrichten blieben in den Sendewegen.
+`SMessageSide` erlaubte bei `SReview` und `SExternalWait` Nachrichten mit oder
+ohne Antwortbedarf, bei `SWork` nur Informationen ohne neuen Antwortbedarf.
+Die Nebenaktion beendete die Aufgabe nicht. In 0.35 folgte die
+[exklusive Fortsetzung vor Staff](#exklusive-fortsetzung-vor-staff-035).
+
+Die Modellstände je Datei dokumentiert der [Abgleich vom 15.11.2026](status-aktionsmatrix-review-2026-11-15.md).
 
 ## Verbindlicher Aufrufvertrag der automatischen Abklärung (0.31)
 
@@ -602,6 +618,11 @@ sind Implementierungsanforderungen, noch kein ausgeführter Laufzeitnachweis.
 
 ## Direkte Wiedervorlage aus Mieterwartephase (0.27)
 
+Im ursprünglichen Entwurf unterbrach `StaffFollowAtReply` nach der geprüften
+Terminspeicherung den Aufruf «Mieterantwort abwarten und Fortsetzung prüfen».
+Die nachfolgend dokumentierte Fassung bündelt alle sechs Unterbrechungsgründe
+in `ReplyExit`. `ReplyExitRoute` bestimmt die Fortsetzung.
+
 FALL-11, Übergang 32: Der bestehende Eingang `StaffFollowSide` nimmt auch
 Terminaufträge aus «Wartet auf Mieterantwort» entgegen. Nach geprüfter Speicherung
 unterbricht der gemeinsame Ausgang `ReplyExit` den Call `Reply`. Das Gateway
@@ -646,6 +667,14 @@ Geplante Prüfungen: FALL-AK-38. Die Modelle bleiben nicht ausführbare Fachentw
 zuverlässige Übergabe und Konfliktbehandlung sind noch zur Laufzeit nachzuweisen.
 
 ## Rückfrage während externer Wartephase (0.28)
+
+In `mitarbeiterbearbeitung.bpmn` hiess die Nebenaktion im Entwurf
+«Nachricht senden – Prüfung oder externe Wartephase bleibt offen».
+Für einen Wechsel in die Mieterwartephase mussten Mitarbeitende zuerst
+«Bearbeitung fortsetzen» wählen und danach aus «In Bearbeitung» eine
+Rückfrage veröffentlichen. Neuer zwingender Prüfbedarf lief weiterhin über
+`SExternalReview`. Das Zustandsdiagramm blieb unverändert. Ein Laufzeitnachweis
+stand damals noch aus.
 
 Der vorhandene `SMessageSide`-Eingang ist auf die offene `SExternalWait`-Aufgabe
 erweitert. Keine neue Subscription für Mieternachrichten und kein zusätzlicher
@@ -692,6 +721,12 @@ Quellen: FALL-06, Übergang 3 und FALL-AK-41. Fachentwurf: zuverlässige Zustell
 Abbruch bei Incident und Konkurrenzschutz sind noch zur Laufzeit nachzuweisen.
 
 ## Mitarbeiter-Sendeweg im Reply-Aufruf (0.32)
+
+In `mieterantwort-pruefen.bpmn` lag die Nebenaktion «Manuell nachfragen /
+informieren – Mieterwartephase bleibt bestehen» unter dem Hauptpfad.
+Offene Fragen blieben bestehen. Der Hauptprozess behielt die Version 0.31.
+Der Mieterantwort-Teilprozess erhielt die Version 0.32. Das Backend blieb bei
+dieser Modelländerung unverändert.
 
 `Message_ReplyStaffSend` startet `RStaffMessageSide` nicht unterbrechend in der
 aktuellen Mieterantwort-Kindinstanz. Der Dienst ermittelt den tatsächlichen
