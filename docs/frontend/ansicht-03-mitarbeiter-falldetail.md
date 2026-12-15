@@ -40,7 +40,9 @@ Fachliche Regeln werden in den zentralen Quellen gepflegt. UI3 beschreibt ihre B
 
 **Ebenfalls bestätigt:** Wenn der rechte Inhalt die verfügbare Bildschirmhöhe überschreitet, ist die rechte Hälfte ebenfalls unabhängig scrollbar. Scrollen in einer Hälfte verschiebt die andere Hälfte und den gemeinsamen Kopf nicht. Auf schmalen Bildschirmen gilt die bestätigte Reihenfolge Kopf → Falldaten und Aktionen → Verlauf mit Nachrichteneingabe; die Seite wird als Ganzes gescrollt.
 
-Die hier beschriebenen Bedienelemente und die nachfolgenden Gestaltungsentscheidungen sind bestätigt. Dringlichkeitsfarben sind in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt; Schriftgrössen, Abstände und übrige Farbcodes sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt. Weitere komponentenspezifische Masse und Kontrastnachweise werden bei der Umsetzung konkretisiert. Auf schmalen Bildschirmen gilt Kopf → Falldaten und Aktionen → Verlauf mit Nachrichteneingabe; die Seite wird als Ganzes gescrollt.
+Die beschriebenen Bedienelemente und die [Gestaltung dieser Ansicht](#bestätigte-schriftgrössen-abstände-und-farben) sind bestätigt.
+Auf schmalen Bildschirmen folgen auf den Kopf zuerst die Falldaten und Aktionen,
+dann der Verlauf mit Nachrichteneingabe. Die Seite scrollt als Ganzes.
 
 **Bestätigt am 10.10.2026 – Vergrössern der Nachrichtentextbox:** Auf breiten Bildschirmen lässt sich die Textbox durch Ziehen nach unten ausschliesslich in der Höhe vergrössern; seitliches Vergrössern ist ausgeschlossen. Der unten verankerte Eingabebereich wächst dabei nach oben und verkleinert den Verlauf darüber. Der Senden-Button bleibt sichtbar. Der Verlauf behält mindestens 200 CSS-Pixel Höhe. Sobald diese Grenze erreicht ist, lässt sich die Textbox nicht weiter vergrössern; längerer Text scrollt innerhalb der Textbox. Beim Verkleinern erhält der Verlauf den Platz zurück. Nachrichten und ungesendeter Text bleiben erhalten. Kopf und rechte Spalte bleiben unverändert. Aktionen und der sichtbare KI-Vorschlag werden bei der verfügbaren Höhe mitberücksichtigt.
 
@@ -48,7 +50,9 @@ Unter 1200 px wächst die Textbox automatisch mit dem Inhalt von mindestens 96 p
 
 ### 2.1 Gemeinsame Gestaltung und Änderungskarten
 
-**Konsolidierter Gestaltungsstand am 10.10.2026:** Helle Oberfläche mit weissen Karten, dunkler gut lesbarer Schrift, dezenten Rahmen, abgerundeten Ecken und Blau als gemeinsame Aktionsfarbe, passend zu den JPGs (bestätigt am 10.10.2026). Diese gemeinsame Gestaltungsbasis ist in UI1, UI2 und UI3 bestätigt; ihre jeweiligen Abläufe bleiben massgeblich. Dringlichkeitsfarben folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Status und Prüfbedarf sind davon visuell unterscheidbar. Eine zusätzliche Farblegende «Gestaltungsbasis» gehört nicht zur Anwendungsoberfläche.
+Das Falldetail verwendet die [gemeinsame Gestaltung der Fallansichten](README.md#gemeinsame-gestaltung-der-fallansichten).
+Die Dringlichkeitsfarben folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung).
+Status und Prüfbedarf sind davon visuell unterscheidbar. Eine zusätzliche Farblegende «Gestaltungsbasis» gehört nicht zur Anwendungsoberfläche.
 
 Geschlossene Karten für Dringlichkeit und Wiedervorlage zeigen nur ihre Bezeichnung und die vom Prozess freigegebene Aktion. Sie wiederholen die aktuellen Werte aus dem Kopf nicht. Beim Aufklappen ist die gespeicherte Dringlichkeit vorausgewählt. Bei Wiedervorlage ist ein vorhandener Termin in der Eingabe erkennbar. Der Kopf zeigt bis zum erfolgreichen Speichern den bestätigten Stand. «Abbrechen» schliesst die Bearbeitung ohne Übernahme. Die optionale interne Begründung folgt Abschnitt 3. Die Karte «Abschluss» zeigt den Button ohne zusätzlichen Hinweis «Abschluss erfordert Bestätigung». Beim Auslösen öffnet sich der Bestätigungsdialog.
 
@@ -64,7 +68,11 @@ Das [bestätigte JPG der Mitarbeiter-Falldetailansicht](design/ansicht-03-mitarb
 | 768–1199 px | Kompakte Ansicht mit umgebrochenem Kopf |
 | Unter 768 px | Mobile Ansicht mit einer Spalte |
 
-Unter 1200 px scrollt die ganze Seite; Kopf und Eingabebereiche sind nicht feststehend. Die Desktop-Regel mit mindestens 200 px Verlauf gilt dort nicht. Es gibt kein horizontales Scrollen; lange Wörter und Referenzen dürfen umbrechen. Bedienelemente bleiben mindestens 44 px hoch. Unter 768 px gelten 16 px Seitenrand, 24 px allgemeine Seitentitel (kompakte Falltitel in UI1/UI3: 22 px) und weiterhin 16 px Nachrichtentext. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken; diese bleiben durch Seitenscrollen erreichbar.
+Unter 1200 px scrollt die ganze Seite. Kopf und Eingabebereiche scrollen mit.
+Die Mindesthöhe von 200 px für den Verlauf gilt nur auf dem Desktop.
+Lange Wörter und Referenzen dürfen umbrechen, damit die Seite ohne horizontales
+Scrollen auskommt. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken.
+Sie bleiben durch Seitenscrollen erreichbar.
 
 Unter 1200 px wechseln die zwei Spalten zu dieser Reihenfolge: Fallkopf → Falldaten und Aktionen → Verlauf → Nachricht verfassen → KI-Vorschlag. Status, Dringlichkeit und Wiedervorlage stehen unter dem Titel und dürfen umbrechen. Änderungskarten sind beim Öffnen der Ansicht zunächst geschlossen; beim Aufklappen erscheint der gespeicherte Wert vorausgewählt.
 
@@ -84,50 +92,12 @@ Nachrichtentextboxen wachsen unter 1200 px automatisch mit dem Inhalt von mindes
 
 ### Bestätigte Schriftgrössen, Abstände und Farben
 
-**Bestätigt am 10.10.2026:** Die folgenden Werte gelten gemeinsam für UI1, UI2 und UI3. Sie konkretisieren die JPG-Gestaltung für die Umsetzung; die JPGs sind keine pixelgenauen Farbreferenzen. Grössen sind in CSS-Pixeln angegeben. Die Schriftfamilie ist Inter mit der Systemschrift des Geräts als Fallback; halbfett entspricht Schriftgewicht 600, normal 400.
+Für das Falldetail gelten die [gemeinsamen Gestaltungswerte](README.md#gemeinsame-gestaltung-der-fallansichten).
 
-| Textelement | Grösse / Gewicht |
-|---|---|
-| Allgemeine Seitentitel | 30 px / 600; unter 768 px 24 px |
-| Kompakte Falltitel in UI1/UI3 | 24 px / 600; unter 768 px 22 px; ersetzt für diese Fallköpfe die frühere Angabe 30/24 px |
-| Kartenüberschrift | 20 px / 600 |
-| Nachrichtentext, Formulare und Tabellen | 16 px / 400 |
-| Buttons und Feldbeschriftungen | 14 px / 600 |
-| Zeitangaben und ergänzende Informationen | 14 px / 400 |
-
-Nachrichtentexte erhalten einen Zeilenabstand von 1,5.
-
-| Abstand / Form | Wert |
-|---|---|
-| Seitenrand Desktop / Mobil | 24 px / 16 px |
-| Abstand zwischen Karten | 16 px |
-| Innenabstand Karten | 20 px |
-| Innenabstand Nachrichtenblasen | 16 px |
-| Abstand zwischen Nachrichten | 12 px |
-| Abstand Feldlabel zum Feld | 8 px |
-| Mindesthöhe Buttons und Eingabefelder | 44 px |
-| Eckenradius Karten | 10 px |
-| Eckenradius Felder und Buttons | 6 px |
-| Rahmenstärke | 1 px |
-
-| Grundfarbe | Farbcode |
-|---|---|
-| Seitenhintergrund | `#F2F8FC` |
-| Karten und Eingabefelder | `#FFFFFF` |
-| Haupttext | `#172033` |
-| Ergänzende Texte und Zeitangaben | `#52627A` |
-| Kartenrahmen | `#DCE5EF` |
-| Eingabefeldrahmen | `#8292A8` |
-| Aktionen und Links | `#006FBB` |
-| Button bei Hover | `#005A99` |
-| Text auf primären Buttons | `#FFFFFF` |
-| Neutrale Statusanzeige | Hintergrund `#E9EEF5`, Text `#42536B` |
-
-**Dringlichkeitsfarben:** Farbfamilien, Hintergrund-/Textkombinationen und Verlaufskreise sind ausschliesslich in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt.
-
-Die responsive Darstellung ist im entsprechenden Abschnitt bestätigt. Die Kontrastprüfung an den tatsächlich umgesetzten Komponenten steht noch aus.
-
-Nachrichtenblasen: Mieter und Immobilienverwaltung `#EEF2F7`, Systemnachrichten `#E5F5F3`. Rollen beziehungsweise die vereinbarten Icons und die interne Kennzeichnung bleiben zusätzlich sichtbar.
+Nachrichten von Mietern und Immobilienverwaltung erhalten den Hintergrund
+`#EEF2F7`, Systemnachrichten den Hintergrund `#E5F5F3`. Rollen beziehungsweise
+die vereinbarten Icons und die interne Kennzeichnung bleiben in den
+Nachrichtenblasen zusätzlich sichtbar.
 
 ## 3. Fachlich verbindliche Inhalte
 

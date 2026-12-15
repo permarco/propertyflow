@@ -85,7 +85,11 @@ Die [Dringlichkeitsbewertung](../specifications/dringlichkeitsbewertung.md) defi
 
 Interne Problemhinweise bleiben gemäss FALL-05/FALL-06 am Fall nachvollziehbar, werden aber nicht in der Übersicht angezeigt, auch nicht als Zusatz in anderen Spalten. Bei aktiven Fällen zeigt der Bearbeitungsstatus «Mitarbeiterprüfung erforderlich» den Prüfbedarf. Die Darstellung der Gründe wird bei Screen 03 konkretisiert. Allgemeine Lade-, Such- und Aktualisierungsfehler der Übersicht bleiben verständlich sichtbar. Es werden keine Live-Abfragen an LLM, Maildienst oder Camunda pro Tabellenzeile vorausgesetzt.
 
-**Farbkennzeichnung – vereinbart:** Die Dringlichkeitsanzeige verwendet die bestätigte zentrale Zuordnung aus [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die Bezeichnung bleibt immer als Text sichtbar. UI2 verwendet die bestätigte gemeinsame [Gestaltungsbasis aus UI3](ansicht-03-mitarbeiter-falldetail.md#21-gemeinsame-gestaltung-und-änderungskarten): helle Oberfläche, weisse Karten, dunkle Schrift, dezente Rahmen und Blau für Aktionen, passend zu den JPGs (bestätigt am 10.10.2026). Die Desktop-Listengestaltung ist gemäss Abschnitt 8.1 bestätigt. Dringlichkeitsfarben sind in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt; die übrigen Farbcodes sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt; Kontrastnachweise folgen in der Umsetzung; die bestätigten Listenfunktionen bleiben massgeblich.
+Die Dringlichkeitsanzeige verwendet die Farben aus [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung).
+Die Bezeichnung bleibt immer als Text sichtbar. Für die übrigen Farben gilt die
+[gemeinsame Gestaltung der Fallansichten](README.md#gemeinsame-gestaltung-der-fallansichten).
+Die [Desktop-Ansicht](#81-breiter-bildschirm--standardansicht) und die vereinbarten
+Listenfunktionen bleiben massgeblich.
 
 ### Bestätigte responsive Darstellung
 
@@ -97,7 +101,7 @@ Interne Problemhinweise bleiben gemäss FALL-05/FALL-06 am Fall nachvollziehbar,
 | 768–1199 px | Kompakte Ansicht mit umgebrochenem Kopf |
 | Unter 768 px | Mobile Ansicht mit einer Spalte |
 
-**Geändert am 12.10.2026:** Auf allen Bildschirmbreiten bleiben Anwendungskopf und die untere Seitennavigation sichtbar. Die Fallliste scrollt im verfügbaren Bereich dazwischen; in der Tabellenansicht bleiben auch die Spaltenüberschriften sichtbar. Titel, Filter und Trefferzahl stehen oberhalb der Liste. Bei geringer Höhe ist der Filterbereich auf 35 % der sichtbaren Fensterhöhe begrenzt und separat scrollbar. Es gibt kein horizontales Scrollen; lange Wörter und Referenzen dürfen umbrechen. Bedienelemente bleiben mindestens 44 px hoch. Unter 768 px gelten 16 px Seitenrand, 24 px allgemeine Seitentitel (kompakte Falltitel in UI1/UI3: 22 px) und weiterhin 16 px Nachrichtentext. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken; Filter- und Listenbereich sind unabhängig scrollbar und per Tastatur erreichbar.
+**Geändert am 12.10.2026:** Auf allen Bildschirmbreiten bleiben Anwendungskopf und die untere Seitennavigation sichtbar. Die Fallliste scrollt im verfügbaren Bereich dazwischen. In der Tabellenansicht bleiben auch die Spaltenüberschriften sichtbar. Titel, Filter und Trefferzahl stehen oberhalb der Liste. Bei geringer Höhe ist der Filterbereich auf 35 % der sichtbaren Fensterhöhe begrenzt und separat scrollbar. Lange Wörter und Referenzen dürfen umbrechen, damit die Seite ohne horizontales Scrollen auskommt. Für den Seitentitel gilt bei geringer Fensterhöhe die [Ausnahme der Fallübersicht](#bestätigte-schriftgrössen-abstände-und-farben). Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken. Filter- und Listenbereich sind unabhängig scrollbar und per Tastatur erreichbar.
 
 Unter 1200 px ersetzen Fallkarten die Tabelle. Jede Karte zeigt dieselben sieben Angaben mit Beschriftungen in der bisherigen Feldreihenfolge; die Case-ID öffnet das Detail. Die Suche steht oben über die ganze Breite. Darunter folgen Dringlichkeitsfilter und Sortierauswahl für Spalte und Richtung einschliesslich Standardsortierung.
 
@@ -115,50 +119,12 @@ Unter 768 px stehen die Filter untereinander. Der Toggle «Abgeschlossene Fälle
 
 ### Bestätigte Schriftgrössen, Abstände und Farben
 
-**Bestätigt am 10.10.2026:** Die folgenden Werte gelten gemeinsam für UI1, UI2 und UI3. Sie konkretisieren die JPG-Gestaltung für die Umsetzung; die JPGs sind keine pixelgenauen Farbreferenzen. Grössen sind in CSS-Pixeln angegeben. Die Schriftfamilie ist Inter mit der Systemschrift des Geräts als Fallback; halbfett entspricht Schriftgewicht 600, normal 400.
+Die Fallübersicht verwendet die [gemeinsamen Gestaltungswerte](README.md#gemeinsame-gestaltung-der-fallansichten)
+für Tabellen, Formulare, Statusanzeigen und Aktionen. Sie enthält keine Nachrichtenblasen.
 
-| Textelement | Grösse / Gewicht |
-|---|---|
-| Allgemeine Seitentitel | 30 px / 600; unter 768 px 24 px; in UI2 bei Fensterhöhe bis 600 px unabhängig von der Breite 20 px |
-| Kompakte Falltitel in UI1/UI3 | 24 px / 600; unter 768 px 22 px; ersetzt für diese Fallköpfe die frühere Angabe 30/24 px |
-| Kartenüberschrift | 20 px / 600 |
-| Nachrichtentext, Formulare und Tabellen | 16 px / 400 |
-| Buttons und Feldbeschriftungen | 14 px / 600 |
-| Zeitangaben und ergänzende Informationen | 14 px / 400 |
-
-Nachrichtentexte erhalten einen Zeilenabstand von 1,5.
-
-| Abstand / Form | Wert |
-|---|---|
-| Seitenrand Desktop / Mobil | 24 px / 16 px |
-| Abstand zwischen Karten | 16 px |
-| Innenabstand Karten | 20 px |
-| Innenabstand Nachrichtenblasen | 16 px |
-| Abstand zwischen Nachrichten | 12 px |
-| Abstand Feldlabel zum Feld | 8 px |
-| Mindesthöhe Buttons und Eingabefelder | 44 px |
-| Eckenradius Karten | 10 px |
-| Eckenradius Felder und Buttons | 6 px |
-| Rahmenstärke | 1 px |
-
-| Grundfarbe | Farbcode |
-|---|---|
-| Seitenhintergrund | `#F2F8FC` |
-| Karten und Eingabefelder | `#FFFFFF` |
-| Haupttext | `#172033` |
-| Ergänzende Texte und Zeitangaben | `#52627A` |
-| Kartenrahmen | `#DCE5EF` |
-| Eingabefeldrahmen | `#8292A8` |
-| Aktionen und Links | `#006FBB` |
-| Button bei Hover | `#005A99` |
-| Text auf primären Buttons | `#FFFFFF` |
-| Neutrale Statusanzeige | Hintergrund `#E9EEF5`, Text `#42536B` |
-
-**Dringlichkeitsfarben:** Farbfamilien, Hintergrund-/Textkombinationen und Verlaufskreise sind ausschliesslich in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt.
-
-Die responsive Darstellung ist im entsprechenden Abschnitt bestätigt. Die Kontrastprüfung an den tatsächlich umgesetzten Komponenten steht noch aus.
-
-UI2 verwendet die Tabellen-, Formular-, Status- und Aktionswerte; Nachrichtenblasen gehören nicht zu dieser Ansicht.
+Bei einer Fensterhöhe von **höchstens 600 px** ist der Seitentitel **20 px** gross.
+Das gilt unabhängig von der Fensterbreite und hat Vorrang vor beiden Grössen
+für allgemeine Seitentitel.
 
 ## 4. Suche, Filter und Sortierung
 
@@ -297,7 +263,7 @@ Die Übersicht enthält keine Mieter-Zugriffstokens, verschlüsselten Versandkop
 
 **Abgleich am 09.10.2026:** Die Grundansichten und ergänzenden Zustandsausschnitte bilden die bestätigten UI2-Entscheidungen ab. Die Ausschnitte zeigen alternative Zustände derselben Seite; unveränderte Bereiche werden nicht jedes Mal wiederholt.
 
-Die Skizze bildet die vereinbarten Listenfunktionen ab. Für schmale Bildschirme sind Fallblöcke mit sieben Angaben sowie Suche, Filter und Sortierauswahl darüber vereinbart. Die Desktop-Gestaltung ist mit dem JPG in Abschnitt 8.1 bestätigt; Farbfamilien folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die gemeinsamen Gestaltungswerte sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt. Die responsive Darstellung ist bestätigt; Kontrastnachweise werden bei der Umsetzung erbracht. Alle Beispieldaten sind fiktiv. «Aktiv» ist die Filtergruppe, die Statusspalte zeigt die fachlichen Bearbeitungsstatus aus FALL-05.
+Die Skizze bildet die vereinbarten Listenfunktionen ab. Für schmale Bildschirme sind Fallblöcke mit sieben Angaben sowie Suche, Filter und Sortierauswahl darüber vereinbart. Das JPG in Abschnitt 8.1 zeigt die bestätigte Desktop-Gestaltung. Die Farbfamilien folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die [responsive Darstellung](#bestätigte-responsive-darstellung) ist bestätigt. Alle Beispieldaten sind fiktiv. «Aktiv» ist die Filtergruppe, die Statusspalte zeigt die fachlichen Bearbeitungsstatus aus FALL-05.
 
 ### 8.1 Breiter Bildschirm – Standardansicht
 
@@ -347,7 +313,7 @@ Pagination-Links ohne Ziel sind deaktiviert. Lange Texte werden umbrochen, fachl
 
 ### 8.2 Schmaler Bildschirm
 
-**Vereinbart am 09.10.2026:** Jeder Fall erscheint als kompakter, beschrifteter Block mit denselben sieben Angaben untereinander und derselben Feldreihenfolge. Suche und Filter stehen oberhalb der Fallblöcke. Case-ID bleibt Link. Die Sortierauswahl darüber bietet die Standardsortierung und alternativ jede der sieben Spalten mit auf-/absteigender Richtung und demselben Pfeil ↑ bzw. ↓; alle sieben Angaben bleiben auch auf schmalen Bildschirmen verfügbar. Schrift und gemeinsame Abstände sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt; die Umschaltbreiten sind im Abschnitt «Bestätigte responsive Darstellung» festgelegt.
+**Vereinbart am 09.10.2026:** Jeder Fall erscheint als kompakter, beschrifteter Block mit denselben sieben Angaben untereinander und derselben Feldreihenfolge. Suche und Filter stehen oberhalb der Fallblöcke. Case-ID bleibt Link. Die Sortierauswahl darüber bietet die Standardsortierung und alternativ jede der sieben Spalten mit auf-/absteigender Richtung und demselben Pfeil ↑ bzw. ↓. Alle sieben Angaben bleiben auch auf schmalen Bildschirmen verfügbar. Für Schrift und Abstände gilt die [Gestaltung der Fallübersicht](#bestätigte-schriftgrössen-abstände-und-farben). Die [responsive Darstellung](#bestätigte-responsive-darstellung) legt die Umschaltbreiten fest.
 
 ```text
 PropertyFlow · Mitarbeiterbereich

@@ -52,7 +52,7 @@ Felder haben sichtbare Beschriftungen. Der Einmalcode kann in ein Feld eingefüg
 
 ### Wireframes für Desktop, Tablet und Mobil
 
-Die Entwürfe zeigen in jeder Grösse zwei aufeinanderfolgende Zustände der Mitarbeiteranmeldung: **Code anfordern** und **Einmalcode eingeben**. Sie verwenden die gemeinsame [Gestaltungsbasis von UI2](ansicht-02-mitarbeiter-falluebersicht.md#bestätigte-schriftgrössen-abstände-und-farben) mit weisser Kopfzeile, hellem Hintergrund, weisser Formularkarte und blauer Hauptaktion. Auf Mobilgeräten nutzt die Hauptaktion die volle Formularbreite.
+Die Entwürfe zeigen in jeder Grösse zwei aufeinanderfolgende Zustände der Mitarbeiteranmeldung: **Code anfordern** und **Einmalcode eingeben**. Sie verwenden die gemeinsame [Gestaltung der Fallansichten](README.md#gemeinsame-gestaltung-der-fallansichten) mit weisser Kopfzeile, hellem Hintergrund, weisser Formularkarte und blauer Hauptaktion. Auf Mobilgeräten nutzt die Hauptaktion die volle Formularbreite.
 
 | Ansicht | Browserbreite | Entwurf |
 | --- | --- | --- |

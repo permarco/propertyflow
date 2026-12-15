@@ -391,7 +391,7 @@ Der Browser ruft **nicht direkt Camunda** auf. Die Fachlogik bleibt im PropertyF
 
 **Status:** Technischer Entwurf zur gemeinsamen Besprechung, keine endgültige Gestaltung. Die fachlichen Regeln aus Abschnitt 4 bleiben massgeblich.
 
-Die Ansicht verwendet eine Hauptspalte. **Vereinbarte Reihenfolge:** Kopf mit Objekt-/Kontaktangaben → Verlauf → Nachrichteneingabe. Nachrichten des Mieters sind rechts angeordnet, veröffentlichte Nachrichten der Verwaltung und von KI/System links. Absender und Datum bleiben als Text erkennbar. Die Desktop-Gestaltung ist gemäss Abschnitt 8.2.5 bestätigt; Dringlichkeitsfarben sind in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt; Schriftgrössen, Abstände und übrige Farbcodes sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt.
+Die Ansicht verwendet eine Hauptspalte. **Vereinbarte Reihenfolge:** Kopf mit Objekt-/Kontaktangaben → Verlauf → Nachrichteneingabe. Nachrichten des Mieters sind rechts angeordnet, veröffentlichte Nachrichten der Verwaltung und von KI/System links. Absender und Datum bleiben als Text erkennbar. Die Desktop-Gestaltung ist gemäss Abschnitt 8.2.5 bestätigt. Für die Dringlichkeitsfarben gilt [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die [Gestaltung dieser Ansicht](#bestätigte-schriftgrössen-abstände-und-farben) ergänzt die gemeinsamen Vorgaben um die Farben der Nachrichtenblasen.
 
 ```text
 +------------------------------------------------------------------+
@@ -486,7 +486,7 @@ Die Kontaktanzeige verwendet fiktive Daten und die Maskierung aus Abschnitt 4.6:
 - **Nachrichtenreihenfolge:** Alle sichtbaren Nachrichten auf einer Seite; älteste oben, neueste zuunterst. Ältere Einträge bleiben durch Scrollen erreichbar.
 - **Absenderanordnung:** Mieter rechts, Immobilienverwaltung und KI/System links. Textliche Absenderangaben bleiben zusätzlich sichtbar.
 
-Diese Grundanordnung, die maskierte Kontaktanzeige, das Aktualisierungsintervall von 20 Sekunden, die schmale Ansicht, das Fehlerverhalten und das Verlassen ohne Textverlustwarnung sind vereinbart. Die Dringlichkeitsfarben folgen DRING-04; die Desktop-Gestaltung einschliesslich gleich breiter Nachrichtenblasen ist bestätigt. Farbcodes, Schriftgrössen und Abstände sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt. Die automatische Aktualisierung verändert beim Lesen älterer Einträge nicht ungefragt die Leseposition.
+Diese Grundanordnung, die maskierte Kontaktanzeige, das Aktualisierungsintervall von 20 Sekunden, die schmale Ansicht, das Fehlerverhalten und das Verlassen ohne Textverlustwarnung sind vereinbart. Die Dringlichkeitsfarben folgen DRING-04. Die Desktop-Gestaltung einschliesslich gleich breiter Nachrichtenblasen ist bestätigt. Die automatische Aktualisierung verändert beim Lesen älterer Einträge nicht ungefragt die Leseposition.
 
 Die fachlichen Zustände Neuerfassung, aktiver und abgeschlossener Fall sind festgelegt. Die Desktop-Gestaltung wurde am 10.10.2026 bestätigt. Die JPGs dokumentieren die drei Zustände; aktive und abgeschlossene Fälle zeigen die Objekt-/Kontaktangaben direkt im Kopf ohne separate Ursprungsansicht.
 
@@ -514,7 +514,11 @@ Die Nachrichteneingabe des aktiven Falls bleibt ausserhalb des scrollbaren Verla
 | 768–1199 px | Kompakte Ansicht mit umgebrochenem Kopf |
 | Unter 768 px | Mobile Ansicht mit einer Spalte |
 
-Unter 1200 px scrollt die ganze Seite; Kopf und Eingabebereiche sind nicht feststehend. Die Desktop-Regel mit mindestens 200 px Verlauf gilt dort nicht. Es gibt kein horizontales Scrollen; lange Wörter und Referenzen dürfen umbrechen. Bedienelemente bleiben mindestens 44 px hoch. Unter 768 px gelten 16 px Seitenrand, 24 px allgemeine Seitentitel (kompakte Falltitel in UI1/UI3: 22 px) und weiterhin 16 px Nachrichtentext. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken; diese bleiben durch Seitenscrollen erreichbar.
+Unter 1200 px scrollt die ganze Seite. Kopf und Eingabebereiche scrollen mit.
+Die Mindesthöhe von 200 px für den Verlauf gilt nur auf dem Desktop.
+Lange Wörter und Referenzen dürfen umbrechen, damit die Seite ohne horizontales
+Scrollen auskommt. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken.
+Sie bleiben durch Seitenscrollen erreichbar.
 
 Das Erfassungsformular bleibt einspaltig. Bestehende Fälle zeigen unter 1200 px Titel → Objekt/Kontakt → Status und Dringlichkeit → Verlauf → Nachrichteneingabe. Beim abgeschlossenen Fall ersetzt weiterhin der Abschlusshinweis die Eingabe. Auf Mobil erhalten Nachrichtenblasen beider Seiten dieselbe Breite von maximal 92 % der verfügbaren Verlaufsbreite: Mieter rechts, Verwaltung/System links. Rollen und Zeitangaben dürfen innerhalb der Blase umbrechen. Die Eingabe steht unter dem Verlauf.
 
@@ -534,50 +538,11 @@ Nachrichtentextboxen wachsen unter 1200 px automatisch mit dem Inhalt von mindes
 
 ### Bestätigte Schriftgrössen, Abstände und Farben
 
-**Bestätigt am 10.10.2026:** Die folgenden Werte gelten gemeinsam für UI1, UI2 und UI3. Sie konkretisieren die JPG-Gestaltung für die Umsetzung; die JPGs sind keine pixelgenauen Farbreferenzen. Grössen sind in CSS-Pixeln angegeben. Die Schriftfamilie ist Inter mit der Systemschrift des Geräts als Fallback; halbfett entspricht Schriftgewicht 600, normal 400.
+Für die Mieter-Fallansicht gelten die [gemeinsamen Gestaltungswerte](README.md#gemeinsame-gestaltung-der-fallansichten).
 
-| Textelement | Grösse / Gewicht |
-|---|---|
-| Allgemeine Seitentitel | 30 px / 600; unter 768 px 24 px |
-| Kompakte Falltitel in UI1/UI3 | 24 px / 600; unter 768 px 22 px; ersetzt für diese Fallköpfe die frühere Angabe 30/24 px |
-| Kartenüberschrift | 20 px / 600 |
-| Nachrichtentext, Formulare und Tabellen | 16 px / 400 |
-| Buttons und Feldbeschriftungen | 14 px / 600 |
-| Zeitangaben und ergänzende Informationen | 14 px / 400 |
-
-Nachrichtentexte erhalten einen Zeilenabstand von 1,5.
-
-| Abstand / Form | Wert |
-|---|---|
-| Seitenrand Desktop / Mobil | 24 px / 16 px |
-| Abstand zwischen Karten | 16 px |
-| Innenabstand Karten | 20 px |
-| Innenabstand Nachrichtenblasen | 16 px |
-| Abstand zwischen Nachrichten | 12 px |
-| Abstand Feldlabel zum Feld | 8 px |
-| Mindesthöhe Buttons und Eingabefelder | 44 px |
-| Eckenradius Karten | 10 px |
-| Eckenradius Felder und Buttons | 6 px |
-| Rahmenstärke | 1 px |
-
-| Grundfarbe | Farbcode |
-|---|---|
-| Seitenhintergrund | `#F2F8FC` |
-| Karten und Eingabefelder | `#FFFFFF` |
-| Haupttext | `#172033` |
-| Ergänzende Texte und Zeitangaben | `#52627A` |
-| Kartenrahmen | `#DCE5EF` |
-| Eingabefeldrahmen | `#8292A8` |
-| Aktionen und Links | `#006FBB` |
-| Button bei Hover | `#005A99` |
-| Text auf primären Buttons | `#FFFFFF` |
-| Neutrale Statusanzeige | Hintergrund `#E9EEF5`, Text `#42536B` |
-
-**Dringlichkeitsfarben:** Farbfamilien, Hintergrund-/Textkombinationen und Verlaufskreise sind ausschliesslich in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt.
-
-Die responsive Darstellung ist im entsprechenden Abschnitt bestätigt. Die Kontrastprüfung an den tatsächlich umgesetzten Komponenten steht noch aus.
-
-Nachrichtenblasen: eigene Mieternachrichten `#E5F2FF`, Antworten von Immobilienverwaltung und KI/System `#EEF2F7`. Rollen und Icons bleiben zusätzlich sichtbar.
+Eigene Mieternachrichten erhalten den Hintergrund `#E5F2FF`, Antworten der
+Immobilienverwaltung und von KI/System den Hintergrund `#EEF2F7`. Rollen und
+Icons bleiben in den Nachrichtenblasen zusätzlich sichtbar.
 
 ### 8.3 Abgeschlossener Fall – nur lesbar
 
@@ -722,7 +687,14 @@ Die folgenden Vorschläge bleiben dokumentiert, erweitern aber nicht automatisch
 
 **Modulverträge:** `intake` verantwortet die Annahme und ruft die [Fallanlage in `caseprocessing`](../architecture/module-structure.md#fallanlage--intake-und-case-processing) synchron auf. `caseprocessing` besitzt den Fall ab der Anlage. Gemeinsame Leseverträge werden im Service-Design festgelegt. Controller verwenden Anwendungsdienste. Der Austausch zwischen Modulen erfolgt über öffentliche Schnittstellen.
 
-**Gestaltung:** UI1 verwendet die bestätigte gemeinsame [Gestaltungsbasis aus UI3](ansicht-03-mitarbeiter-falldetail.md#21-gemeinsame-gestaltung-und-änderungskarten): helle Oberfläche, weisse Karten, dunkle Schrift, dezente Rahmen und Blau für Aktionen, passend zu den JPGs (bestätigt am 10.10.2026). Dringlichkeitsfarben folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die bestätigte Desktop-Gestaltung ist in Abschnitt 8.2.5 mit drei JPGs verlinkt; UI3-spezifische Mitarbeiteraktionen und interne Kennzeichnungen werden nicht auf die Mieteransicht übertragen. Die vorhandenen ASCII-Wireframes bleiben technische Entwürfe der bestätigten Grundanordnung. Die übrigen Farbcodes, Schrift und Abstände sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt; die Ergänzungen dieses Reviews sind noch nicht vollständig in den ASCII-Entwürfen dargestellt.
+**Gestaltung der Mieter-Fallansicht**
+
+Es gelten die [gemeinsamen Gestaltungswerte](README.md#gemeinsame-gestaltung-der-fallansichten).
+Die Dringlichkeitsfarben folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung).
+[Abschnitt 8.2.5](#825-jpg-entwürfe-der-drei-zustände) zeigt die drei bestätigten Desktop-Entwürfe.
+Mitarbeiteraktionen und interne Kennzeichnungen aus UI3 entfallen in der Mieteransicht.
+Die ASCII-Wireframes zeigen die bestätigte Grundanordnung und enthalten
+die Ergänzungen dieses Reviews erst teilweise.
 
 **Zusätzliche Grundlagen:**
 
