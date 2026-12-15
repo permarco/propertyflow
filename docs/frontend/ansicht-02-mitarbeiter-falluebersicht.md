@@ -1,7 +1,7 @@
 # Screen 02 – Mitarbeiter-Fallübersicht
 
 **Projekt:** PropertyFlow – FFHS CAS AISE  
-**Status:** Fachliche Spezifikation und Desktop-Gestaltung bestätigt, einschliesslich JPG und konsolidierter Bedienung vom 10.10.2026. Desktop- und responsive Gestaltung sind bestätigt; die lokale Frontend-Demo implementiert; produktive Integrationen bleiben offen.
+**Status:** Fachliche Spezifikation, Bedienung und Gestaltung für Desktop und mobile Ansichten sind bestätigt. Den technischen Stand zeigt die [Umsetzungsmatrix zu UC-002](../use_cases/umsetzungsstand-2026-11-16.md#uc-002).
 
 **Stand:** 10.10.2026\
 **Zielgruppe:** Angemeldete Mitarbeitende der Immobilienbewirtschaftung mit Mitarbeiterrolle\
@@ -9,7 +9,7 @@
 
 ## 1. Bestandsaufnahme und Verbindlichkeit
 
-Diese Spezifikation beschreibt die eigenständige Mitarbeiter-Fallübersicht. Zusammen mit der [Mieter-Fallansicht](ansicht-01-mieter-fallansicht.md) und der [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) bildet sie die vereinbarten drei Screens. Unter `src` liegt bisher das Anwendungsgrundgerüst mit Hello-World-Funktion und Tests; die fachlichen Screens sind noch nicht implementiert.
+Diese Spezifikation beschreibt die eigenständige Mitarbeiter-Fallübersicht. Zusammen mit der [Mieter-Fallansicht](ansicht-01-mieter-fallansicht.md) und der [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) bildet sie die vereinbarten drei Screens.
 
 **Bestehende Grundlage:** [UC-002](../use_cases/UC-002-mieteranliegen-anzeigen.md) verlangt mindestens Referenz, Kurzbeschreibung, Dringlichkeit und Bearbeitungsstatus, verständliche Leer-/Fehlerzustände und die Auswahl eines Falls für [UC-003](../use_cases/UC-003-mieteranliegen-details-anzeigen.md). Dringlichkeit darf nicht allein durch Farbe erkennbar sein. Die [Vision](../vision.md) und [ADR-001](../architecture/adr/ADR-001-grundarchitektur.md) begründen schnelle fachliche Orientierung und manuelle Bearbeitbarkeit bei KI-Ausfall.
 
@@ -210,25 +210,48 @@ Der Mitarbeiterbereich setzt eine gültige persönliche Anmeldung voraus. Den An
 
 **Vereinbart am 09.10.2026:** Auch die Mitarbeiter-Fallübersicht aktualisiert den gespeicherten Stand automatisch alle **20 Sekunden**. Damit werden zwischenzeitliche Ergebnisse der Camunda-gesteuerten Verarbeitung sichtbar, sobald PropertyFlow sie fachlich gespeichert hat. Vanilla JavaScript aktualisiert den Ergebnisbereich ohne vollständiges Seitenneuladen. Der Browser liest ausschliesslich über PropertyFlow; er fragt Camunda nicht direkt ab und startet oder beendet durch diese Abrufe keine Verarbeitung.
 
-**Bedienungs- und Fehlerverhalten:** Die nachfolgend ausdrücklich als vereinbart bezeichneten Regeln sind am 09.10.2026 bestätigt. Ergänzende technische Abläufe bleiben Konkretisierungsvorschläge.
+Die folgenden Regeln beschreiben die vereinbarte Bedienung. Ergänzende technische Abläufe bleiben Vorschläge.
 
 - Die periodische Aktualisierung erhält Suche, Filter, Ein-/Ausblenden abgeschlossener Fälle, Sortierung und aktuelle Seite. Eine Such- oder Filteränderung beginnt dagegen gemäss Abschnitt 4 auf Seite 1. Texteingaben während der kurzen Debounce-Pause werden nicht überschrieben.
 - **Vereinbart – Listenzugehörigkeit:** Status, Dringlichkeit, Trefferzahl und Listenzugehörigkeit werden aus derselben autorisierten Auswahl aktualisiert. Ein abgeschlossener Fall entfällt aus der Nur-aktiv-Auswahl; bei eingeblendeten abgeschlossenen Fällen bleibt er sichtbar, sofern die übrigen Filter passen.
-- **Vereinbart – verschobene Zeilen:** Geänderte Sortierwerte ordnen die Fälle entsprechend der gewählten Sortierung neu ein. Fokus und Leseposition bleiben soweit möglich am bisherigen Fall verankert; kein ungefragtes Scrollen zum Listenanfang. Entfällt der fokussierte Fall, wird der Fokus kontrolliert auf den Ergebnisbereich gesetzt und die Änderung verständlich gemeldet. DOM-Aktualisierungen dürfen keine unbeabsichtigte Öffnung eines anderen Falls bewirken.
-- **Vereinbart – entfallene Seiten:** Existiert die aktuelle Seite nach einer Aktualisierung nicht mehr, wechselt die Ansicht auf die letzte gültige Seite derselben Auswahl. Beispiel: Aus Seite 3 von 3 wird Seite 2 von 2. Eine kurze Meldung erklärt den Wechsel; Suche, Filter und Sortierung bleiben erhalten. Bei null Treffern erscheint die passende Leermeldung gemäss Abschnitt 7.
+- **Leseposition und Fokus.** Unmittelbar vor dem Austausch der Liste merkt sich die Ansicht
+  den ersten sichtbaren Fall, seinen Abstand zum oberen Rand und den Tastaturfokus.
+  Damit wird auch Scrollen während des Ladens berücksichtigt. Bei einer automatischen
+  Aktualisierung bleibt dieser Fall möglichst auf derselben Höhe. Entfällt er, bleibt
+  die Scrollposition erhalten, soweit es die neue Liste erlaubt.
+- Der Tastaturfokus bleibt beim bisherigen Fall. Entfällt dieser Fall, erhält der
+  Ergebnisbereich den Fokus und ein Hinweis erklärt die Änderung. Ein Klick darf nach
+  dem Verschieben einer Zeile keinen anderen Fall öffnen. Wer Suche, Filter, Sortierung
+  oder Seite bewusst ändert, beginnt oben in der Ergebnisliste.
+- **Entfallene Seite.** Existiert die angezeigte Seite nach einer Aktualisierung nicht
+  mehr, erscheint die letzte gültige Seite mit einem [Hinweis zum Seitenwechsel](#85-mehrere-seiten-und-änderungen-bei-aktualisierung).
+  Suche, Filter und Sortierung bleiben erhalten. Bei null Treffern gilt die passende
+  [Leermeldung](#7-zustände-und-fehlerfälle--darstellungsvorschlag).
 - Höchstens eine Listenanfrage läuft gleichzeitig; Live-Suche, Filterabrufe und periodische Aktualisierung werden gemeinsam koordiniert. Während der Debounce-Pause und eines Such-/Filterabrufs startet kein zusätzlicher 20-Sekunden-Abruf. Bereits bei Änderung der Eingabe oder Auswahl gelten ältere Antworten als überholt und werden verworfen; eine noch laufende Anfrage wird beendet oder die neueste Auswahl anschliessend verarbeitet. Ein ausgeblendeter Tab pausiert automatische Abrufe; bei Rückkehr wird die aktuelle Auswahl neu gelesen und danach das Intervall fortgesetzt.
-- **Vereinbart – Ladefehler:** Scheitert der erste Abruf, erscheint «Die Fallübersicht konnte nicht geladen werden.» mit «Erneut versuchen». Scheitert eine spätere Aktualisierung, bleiben zuletzt erfolgreich gelesene Daten sichtbar, ergänzt um «Aktualisierung momentan nicht möglich. Stand: …» mit dem letzten erfolgreichen Lesezeitpunkt. Fehlgeschlagene Abrufe erzeugen keine falsche Leerliste. Technische Wiederholungen erfolgen verzögert; konkrete Abstände bleiben festzulegen, Rate Limits beachten gegebenenfalls `Retry-After`.
-- Bei fehlender oder abgelaufener Anmeldung stoppt die Ansicht die Abrufe, entfernt die sichtbaren Falldaten und verweist auf die Anmeldung nach UC-006. Bei gültiger Anmeldung ohne Mitarbeiterberechtigung zeigt sie stattdessen einen Zugriffshinweis ohne Falldaten. Ein technischer Ladefehler folgt dem zuvor beschriebenen Fehlerverhalten. Jeder Abruf wahrt die Datenabgrenzung nach ZUG-04.
+- **Ladefehler.** Beim ersten Abruf erscheint im Fehlerfall «Die Fallübersicht konnte
+  nicht geladen werden.» mit «Erneut versuchen». Ein Fehler darf keine leere Liste
+  vortäuschen. Bei einer fehlgeschlagenen Aktualisierung bleiben die zuletzt geladene
+  Liste, Suche und Filter sichtbar. «Aktualisierung momentan nicht möglich. Stand: …»
+  nennt den letzten erfolgreichen Lesezeitpunkt.
+- «Erneut versuchen» lädt die Liste ohne parallelen Abruf. Sobald das Laden gelingt,
+  verschwindet der Fehlerhinweis. Automatische Wiederholungen erfolgen verzögert und
+  beachten gegebenenfalls `Retry-After`. Die genauen Abstände sind noch offen.
+- **Verweigerter Lesezugriff.** Bei HTTP 401 oder 403 verschwinden Falldaten und
+  Trefferzahlen. Die Ansicht stoppt automatische und manuelle Listenabrufe. Fehlt
+  die Anmeldung oder ist sie abgelaufen, bietet die Ansicht die Anmeldung nach UC-006 an.
+  Fehlt bei gültiger Anmeldung die Mitarbeiterberechtigung, erscheint ein
+  Zugriffshinweis. Bei jedem Seitenaufruf prüft PropertyFlow die Berechtigung gemäss
+  [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen).
 - «Zuletzt aktualisiert am …» bezeichnet den letzten erfolgreichen Lesezeitpunkt, nicht die letzte fachliche Falländerung. Manuelles Aktualisieren bleibt verfügbar; ohne JavaScript erfolgt Aktualisierung über erneuten Seitenaufruf.
 
 Die gesamte Liste kann aktive Fälle enthalten, auch wenn einzelne Fälle abgeschlossen wurden; ein einzelner Abschluss beendet daher das Listen-Polling nicht. Hintergrundverarbeitung läuft unabhängig vom Seitenwechsel weiter. Die technische Route für ergänzende Leseabrufe wird im Servicevertrag konkretisiert.
 
-### Geplanter HTTP-Vertrag – neuer Vorschlag, keine vorhandenen Controller
+### Lesezugriffe auf Fallliste und Falldetail
 
 | Methode und Route | Zweck |
 |---|---|
 | `GET /mitarbeiter/faelle` | Berechtigte Fallübersicht, validierte Such-/Filter-/Sortier-/Seitenparameter; SSR. |
-| `GET /mitarbeiter/faelle/{caseId}` | Separat autorisiertes Falldetail gemäss UC-003; Route im nächsten Screen abstimmen. |
+| `GET /mitarbeiter/faelle/{caseId}` | Separat autorisiertes Falldetail gemäss UC-003. |
 
 Case-ID ist hier eine Referenz im Mitarbeiterbereich und gewährt allein keinen Zugriff. Mieter-Tokenlinks bleiben getrennt. GETs sind rein lesend. Serverseitig werden Parameterlängen, zulässige Filter-/Sortierwerte und Seitengrenzen geprüft; konkrete technische Namen und Grenzwerte folgen im Servicevertrag.
 
@@ -444,12 +467,14 @@ Suche, Filter und Sortierung gelten vor der Seitenaufteilung und bleiben beim Bl
 **Entfallene Seite:** Wenn bei unveränderter Auswahl aus drei Seiten zwei werden, folgt der Wechsel auf die letzte gültige Seite mit kurzer Erklärung. Die Textfassung konkretisiert die bestätigte Rückmeldung aus Abschnitt 5.
 
 ```text
-Die bisherige Seite entfällt. Sie sehen jetzt die letzte verfügbare Seite.
+Die bisherige Seite ist nicht mehr verfügbar. Seite 2 wird angezeigt.
 100 Treffer · Fälle 51–100
 [Rückwärts]       Seite 2 von 2       [Vorwärts – deaktiviert]
 ```
 
-**Verschobene Zeilen:** Neue Mieternachrichten oder geänderte wirksame Dringlichkeiten ordnen Zeilen gemäss gewählter Sortierung neu ein. Kein ungefragter Sprung zum Listenanfang; Fokus und Leseposition bleiben soweit möglich am bisherigen Fall. Entfällt ein fokussierter Fall, wird der Fokus kontrolliert auf den Ergebnisbereich gesetzt. Eine laufende Aktualisierung darf keinen unbeabsichtigten Klick auf einen anderen Fall auslösen. Ein abgeschlossener Fall entfällt aus der Standardauswahl; die Aktualisierung der Liste läuft weiter.
+Ändern sich der letzte Mieterkontakt oder die Dringlichkeit, kann ein Fall in der
+gewählten Sortierung die Position wechseln. Für [Leseposition und Fokus](#5-aktionen-und-aktualisierung)
+gelten dieselben Regeln wie beim Wegfall eines abgeschlossenen Falls aus der Standardauswahl.
 
 ### 8.6 Leere Liste und keine Suchtreffer
 
@@ -496,12 +521,15 @@ Ein fehlgeschlagener Abruf zeigt weder eine erfolgreiche leere Liste noch einen 
 ```text
 Fallübersicht
 Aktualisierung momentan nicht möglich. Stand: 09.10.2026, 11:00
+[Erneut versuchen]
 
 ... bisherige Suche, Filter und zuletzt erfolgreich gelesene Liste ...
 ... bisherige Seitennavigation ...
 ```
 
-Der angegebene Stand bleibt der letzte erfolgreiche Lesezeitpunkt. Bei einem technischen Ladefehler bleiben vorhandene Daten und Eingaben erhalten. Ein erfolgreicher Abruf entfernt den Fehlerhinweis und aktualisiert den Stand. Bei Sitzungsablauf oder fehlender Berechtigung gilt das Zugriffsverhalten aus Abschnitt 5. Konkrete technische Wiederholungsabstände bleiben dort zu konkretisieren.
+Der Zeitstempel ändert sich erst nach dem nächsten erfolgreichen Abruf.
+[Abschnitt 5](#5-aktionen-und-aktualisierung) beschreibt die Wiederholung und
+das Verhalten bei abgelaufener Sitzung oder fehlender Berechtigung.
 
 ### 8.8 Abdeckung der bestätigten Entscheidungen
 
@@ -567,7 +595,7 @@ Entscheidungen, fachliche Prüfung und Verantwortung verbleiben bei Marco. KI al
 
 | Thema | Vereinbarter Stand |
 |---|---|
-| Liste und Detail | **Vereinbart:** Eigene Mitarbeiter-Falldetailseite als dritter Screen; kein gleichzeitiges Detailpanel. Rücknavigation wird bei Screen 03 besprochen. |
+| Liste und Detail | **Vereinbart:** Das Falldetail öffnet sich auf einer eigenen Seite. Die Übersicht enthält kein Detailpanel. Die [Rückkehr zur Fallübersicht](ansicht-03-mitarbeiter-falldetail.md#6-bestätigte-bedienung-und-randfälle) ist in UI3 geregelt. |
 | Spaltenumfang | **Vereinbart:** Die sieben Spalten aus Abschnitt 3; Betreff als Kurzbeschreibung ohne zusätzliche Zusammenfassung. Keine Hinweisspalte oder fallbezogenen Problemhinweise in der Liste. |
 | Standardauswahl und Reihenfolge | **Vereinbart:** Nur aktive Fälle, höchste Dringlichkeit zuerst, danach Letzte Aktion des Mieters, ältester Kontakt zuerst. Noch nicht bewertete Fälle stehen vor allen bewerteten Fällen, innerhalb dieser Gruppe ebenfalls ältester letzter Mieterkontakt zuerst. |
 | Spaltensortierung | **Vereinbart:** Klick auf den Spaltentitel: zuerst aufsteigend ↑, danach absteigend ↓, weitere Klicks wechseln die Richtung. «Fall» nach ursprünglichem Betreff. Weitere Sortierwerte und technischer Textvergleich folgen Abschnitt 4. |
@@ -585,16 +613,16 @@ Entscheidungen, fachliche Prüfung und Verantwortung verbleiben bei Marco. KI al
 
 Die [Dringlichkeitsbewertung](../specifications/dringlichkeitsbewertung.md) führt Stufen, Farben, Bewertungsablauf, Vorrang manueller Anpassungen und transparente Historie. [FALL-07](../specifications/fallverwaltung.md#fall-07-abschluss-und-zeit-danach) erlaubt den Abschluss durch Mitarbeitende sowie durch das System bei bestätigter Behebung ohne weiteren Hilfebedarf oder eindeutig fehlendem Bearbeitungsbedarf der Verwaltung nach Fachregel. Offene menschliche Entscheidungen nach [FALL-10](../specifications/fallverwaltung.md#fall-10-automatisierung-und-menschliche-freigabe) bleiben verbindlich. Beide Abschlusswege liefern den Status «Abgeschlossen» und wirken gleich auf die Listenauswahl: standardmässig ausblenden, über den Toggle weiterhin einsehbar. Eine Abschlussaktion in der Liste ist nicht vorgesehen.
 
-Zentral offen bleiben die technische Synchronisierung konkurrierender Bewertungen, konkrete Prozessübergänge und die technische Konkretisierung der vereinbarten Abschlussregeln. Entscheidungen dazu werden an der jeweiligen fachlichen Quelle ergänzt und hier verlinkt. Die [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) ist als UI3 fachlich spezifiziert, einschliesslich Verlauf links, Falldaten und Aktionen rechts sowie Rücknavigation mit erhaltener Listenauswahl. Die drei UI-Spezifikationen wurden mit den bestätigten Fachregeln abgeglichen. Der bestätigte UI2-JPG-Entwurf ist in Abschnitt 8.1 verlinkt; Die lokale Frontend-Demo ist implementiert; produktive Integrationen bleiben separat umzusetzen.
+Zentral offen bleiben die technische Synchronisierung konkurrierender Bewertungen, konkrete Prozessübergänge und die technische Konkretisierung der vereinbarten Abschlussregeln. Entscheidungen dazu werden an der jeweiligen fachlichen Quelle ergänzt und hier verlinkt. Die [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) ist als UI3 fachlich spezifiziert, einschliesslich Verlauf links, Falldaten und Aktionen rechts sowie Rücknavigation mit erhaltener Listenauswahl. Die drei UI-Spezifikationen wurden mit den bestätigten Fachregeln abgeglichen. Der bestätigte UI2-JPG-Entwurf ist in Abschnitt 8.1 verlinkt.
 
 ## Implementierungs- und Qualitätsnachweise
 
-Die lokale Demo und ihre Startanleitung stehen in der [README](../../dev/README.md). Das [Block-2-Prüfprotokoll](../ai-usage/block2-oberflaechen-pruefung.md#ergänzung-browser-qualitätsnachweis-und-präsentationsentscheidung) enthält ausgeführte Browser-, Streaming-, A11y- und Performance-Prüfungen einschliesslich Grenzen. Fachliche und produktive Prüfziele bleiben in der [Evaluationsgrundlage](../evaluation/evaluationsgrundlage.md) massgebend; die Demo-Nachweise ersetzen keine Produktivfreigabe.
+Das [Block-2-Prüfprotokoll](../ai-usage/block2-oberflaechen-pruefung.md#ergänzung-browser-qualitätsnachweis-und-präsentationsentscheidung)
+dokumentiert die damaligen Browser-, Streaming-, Barrierefreiheits- und Performanceprüfungen mit ihren Grenzen. Für die Fallübersicht
+beschreiben die Einträge vom 13.10.2026 die Korrekturen an
+[Leseposition und Fokus (F07)](../ai-usage/block2-oberflaechen-pruefung.md#korrektur-f07--leseposition-bei-aktualisierung)
+sowie am [Verhalten bei Ladefehlern und Zugriffsverlust (F09)](../ai-usage/block2-oberflaechen-pruefung.md#korrektur-f09--aktualisierungsfehler-und-verweigerter-zugriff).
 
-### Korrektur F07 – Leseposition bei Aktualisierung
-
-Bestätigt am 13.10.2026: Automatische Aktualisierungen verankern die Liste möglichst am ersten sichtbaren Fall und dessen Abstand zum oberen Rand. Entfällt dieser Fall, wird die bisherige Scrollposition soweit innerhalb der neuen Liste möglich erhalten. Position und Fokus werden unmittelbar vor dem Austausch erfasst, damit Scrollen während einer laufenden Anfrage berücksichtigt wird. Entfällt die aktuelle Seite, erscheint «Die bisherige Seite ist nicht mehr verfügbar. Seite X wird angezeigt.»; Suche, Filter und Sortierung bleiben erhalten. Bewusste Such-, Filter-, Sortier- und Seitenwechsel beginnen dagegen oben. Ein entfallener fokussierter Fall wird gemeldet und der Fokus auf den Ergebnisbereich gesetzt. Implementiert in propertyflow.js; Syntaxprüfung ausgeführt, neue Testdateien bleiben dem parallel arbeitenden Testagenten vorbehalten.
-
-### Korrektur F09 – Aktualisierungsfehler und verweigerter Zugriff
-
-Am 13.10.2026 bestätigt: Bei fehlgeschlagenem Leseabruf bleiben letzter Stand und Eingaben erhalten; «Erneut versuchen» startet einen erneuten Abruf ohne parallele Anfrage. Nach erfolgreicher Detailaktualisierung verschwindet die Lesefehlermeldung. Bei ausdrücklicher Lesezugriffsverweigerung (HTTP 401/403) werden Falldaten ausgeblendet und weitere automatische/manuelle AJAX-Abrufe sowie Speichern gesperrt. Ungesendeter Nachrichtentext bleibt lesbar und kopierbar, ohne Veröffentlichung. Ein bewusster Seiten-Neuaufruf prüft den Zugriff erneut. Ein POST-403 allein wird nicht als Lesezugriffsverlust gewertet, da er auch einen ungültigen CSRF-Nachweis bedeuten kann. Testdateien des parallel arbeitenden Agenten bleiben unverändert.
+Den lokalen Start beschreibt die [Entwicklungsanleitung](../../dev/README.md#starten-und-stoppen).
+Für die fachlichen Prüfziele gilt die [Evaluationsgrundlage](../evaluation/evaluationsgrundlage.md).
+Die damaligen Ergebnisse ersetzen keine Produktivfreigabe.
