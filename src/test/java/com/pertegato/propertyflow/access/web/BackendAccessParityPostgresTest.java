@@ -103,7 +103,7 @@ class BackendAccessParityPostgresTest {
     @Test
     void intakeCsrfValidationAndChangedRetryPreservePersistentState() throws Exception {
         try (Browser browser = new Browser()) {
-            String csrf = csrf(browser.get("/mieter/fall"));
+            String csrf = intakeCsrf(browser.get("/mieter/fall"));
             Map<String, String> fields = intake(csrf, "csrf-" + UUID.randomUUID());
             int before = count("pf_case");
             fields.put("csrf", "wrong");
@@ -129,8 +129,8 @@ class BackendAccessParityPostgresTest {
     void guestOperationNamespacesAreIsolatedAndHtmlStaysEscaped() throws Exception {
         try (Browser first = new Browser(); Browser second = new Browser()) {
             String operation = UUID.randomUUID().toString();
-            Map<String, String> a = intake(csrf(first.get("/mieter/fall")), operation);
-            Map<String, String> b = intake(csrf(second.get("/mieter/fall")), operation);
+            Map<String, String> a = intake(intakeCsrf(first.get("/mieter/fall")), operation);
+            Map<String, String> b = intake(intakeCsrf(second.get("/mieter/fall")), operation);
             a.put("title", "<script>alert(1)</script>");
             String firstLocation = first.post("/mieter/fall", a).headers().firstValue("Location").orElseThrow();
             String secondLocation = second.post("/mieter/fall", b).headers().firstValue("Location").orElseThrow();
@@ -219,7 +219,7 @@ class BackendAccessParityPostgresTest {
             assertTrue(emptyOverview.body().contains("noch keine Fälle vorhanden"));
             assertTrue(emptyOverview.body().contains("href=\"/mieter/fall\">Neues Anliegen melden"));
             assertEquals(303, tenant.get("/mitarbeiter/faelle").statusCode());
-            Map<String, String> fields = intake(csrf(tenant.get("/mieter/fall")), UUID.randomUUID().toString());
+            Map<String, String> fields = intake(intakeCsrf(tenant.get("/mieter/fall")), UUID.randomUUID().toString());
             fields.put("accountSubmission", "true");
             fields.put("email", "spoofed@example.test");
             HttpResponse<String> accepted = tenant.post("/mieter/fall", fields);
@@ -239,7 +239,7 @@ class BackendAccessParityPostgresTest {
             assertEquals(403, rejected.statusCode());
             assertTrue(rejected.body().contains(fields.get("title")));
             assertTrue(rejected.body().contains(fields.get("description")));
-            fields.put("csrf", csrf(tenant.get("/mieter/fall")));
+            fields.put("csrf", intakeCsrf(tenant.get("/mieter/fall")));
             assertEquals(401, tenant.post("/mieter/fall", fields).statusCode());
             // Eine neue Gastanlage verlangt ein frisches Formular und eine bewusst angegebene Kontaktadresse.
             String guestEmail = "guest-" + UUID.randomUUID() + "@example.test";
@@ -284,7 +284,7 @@ class BackendAccessParityPostgresTest {
         try (Browser browser = new Browser()) {
             List<String> ids = new ArrayList<>();
             for (String title : List.of("alpha", "Beta", "Zulu")) {
-                Map<String, String> fields = intake(csrf(browser.get("/mieter/fall")), UUID.randomUUID().toString());
+                Map<String, String> fields = intake(intakeCsrf(browser.get("/mieter/fall")), UUID.randomUUID().toString());
                 fields.put("title", marker + " " + title);
                 fields.put("description", "Boiler-Störung: Wasser bleibt kalt.");
                 assertEquals(303, browser.post("/mieter/fall", fields).statusCode());
@@ -364,6 +364,15 @@ class BackendAccessParityPostgresTest {
     private static void assertProtectedSessionCookie(HttpResponse<String> response) {
         assertTrue(response.headers().allValues("Set-Cookie").stream()
                 .anyMatch(cookie -> cookie.startsWith("JSESSIONID=") && cookie.contains("HttpOnly") && cookie.contains("SameSite=Lax")));
+    }
+
+    /** CSRF des Erfassungsformulars; der Seitenkopf kann davor ein eigenes Abmelde-Formular enthalten. */
+    private static String intakeCsrf(HttpResponse<String> response) {
+        int form = response.body().indexOf("id=\"intake-form\"");
+        assertTrue(form >= 0, "Erfassungsformular fehlt in Antwort " + response.statusCode());
+        Matcher match = CSRF.matcher(response.body());
+        assertTrue(match.find(form), "CSRF-Feld fehlt im Erfassungsformular");
+        return match.group(1);
     }
 
     private static String csrf(HttpResponse<String> response) {

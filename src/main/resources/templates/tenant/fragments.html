@@ -13,11 +13,19 @@
         <span class="brand-mark" aria-hidden="true">▰▥</span>
         PropertyFlow
     </a>
-    <span class="tenant-session" th:if="${!#strings.isEmpty(accountEmail)}">
-        Angemeldet als <strong th:text="${accountEmail}"></strong>
-    </span>
     <!-- Mieteransicht: kein Link zur Mitarbeiteranmeldung (Entscheid Projektinhaber 28.11.2026). -->
-    <nav><a th:href="@{/mieter/faelle}">Meine Fälle</a> · <a th:href="@{/registrieren}">Mieterkonto eröffnen</a></nav>
+    <nav><a th:href="@{/mieter/faelle}">Meine Fälle</a><th:block th:if="${#strings.isEmpty(accountEmail)}"> · <a
+            th:href="@{/registrieren}">Mieterkonto eröffnen</a></th:block></nav>
+    <div class="account-menu" th:if="${!#strings.isEmpty(accountEmail)}">
+        <div class="account-identity" role="group" aria-label="Angemeldetes Konto">
+            <span>Angemeldet als</span>
+            <strong th:text="${accountEmail}"></strong>
+        </div>
+        <form th:if="${tenantLogoutCsrf != null}" th:action="@{/abmelden}" method="post">
+            <input type="hidden" name="csrf" th:value="${tenantLogoutCsrf}">
+            <button class="secondary" type="submit">Abmelden</button>
+        </form>
+    </div>
 </header>
 </body>
 </html>
