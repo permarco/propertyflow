@@ -354,7 +354,7 @@ class ConversationEvaluationPostgresTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"STAFF_REVIEW_REQUIRED", "IN_PROGRESS", "WAITING_FOR_FOLLOW_UP", "WAITING_FOR_EXTERNAL"})
+    @ValueSource(strings = {"STAFF_REVIEW_REQUIRED", "WAITING_FOR_FOLLOW_UP", "WAITING_FOR_EXTERNAL"})
     void manualAndWaitingPhasesDoNotRequestAnAutomaticClosureAssessment(String phase) {
         database.update("UPDATE pf_case SET status = ? WHERE id = ?", phase, caseId);
         ConversationEvaluationService service = service(input -> success("NORMAL"), advice(), context -> {
@@ -363,6 +363,37 @@ class ConversationEvaluationPostgresTest {
         Result result = evaluate(service);
         assertEquals("READY", result.state());
         assertNull(evaluations.get(result.evaluationId()).outcome().closureAssessment());
+    }
+
+    @Test
+    void inProgressClosureAssessmentIsOnlyAHintEvenWithRelease() {
+        database.update("UPDATE pf_case SET status = 'IN_PROGRESS' WHERE id = ?", caseId);
+        AtomicInteger calls = new AtomicInteger();
+        ConversationEvaluationService service = service(input -> success("NORMAL"), advice(), context -> {
+            calls.incrementAndGet();
+            return proposal();
+        }, releaseEverything());
+        Result result = evaluate(service);
+        assertEquals(1, calls.get());
+        assertEquals(proposal(), evaluations.get(result.evaluationId()).outcome().closureAssessment());
+        assertEquals("APPLIED", apply(service, result).state());
+        assertEquals("IN_PROGRESS", value("status"));
+        assertEquals(0, count("pf_case_review_signal"));
+        assertEquals(0, count("pf_case_closure"));
+        assertTrue(evaluations.recommendation(caseId, workflow.lockCase(caseId).orElseThrow().version())
+                .orElseThrow().closureAssessment().startsWith("Vorgeschlagener Abschlussgrund: Problem behoben."));
+    }
+
+    @Test
+    void inProgressClosureFailureDoesNotInterruptStaffWork() {
+        database.update("UPDATE pf_case SET status = 'IN_PROGRESS' WHERE id = ?", caseId);
+        ConversationEvaluationService service = service(input -> success("NORMAL"), advice(), context ->
+                new ClosureAssessment.Result(ClosureAssessment.Outcome.REVIEW, null, null, List.of(), "",
+                        "CLOSURE_ASSESSMENT_UNAVAILABLE", "test", "fixture-v1", "fixture-validation-v1"));
+        Result result = evaluate(service);
+        assertEquals("APPLIED", apply(service, result).state());
+        assertEquals("IN_PROGRESS", value("status"));
+        assertEquals(0, count("pf_case_review_signal"));
     }
 
     @Test
@@ -406,8 +437,23 @@ class ConversationEvaluationPostgresTest {
     }
 
     private ConversationEvaluationService service(ConversationAnalysis analyzer, Recommendation recommendation, ClosureAssessment closure) {
+        return service(analyzer, recommendation, closure, new AutomaticClosureRelease());
+    }
+
+    private ConversationEvaluationService service(ConversationAnalysis analyzer, Recommendation recommendation, ClosureAssessment closure,
+            AutomaticClosureRelease release) {
         return new ConversationEvaluationService(workflow, messages, evaluations, urgency, analyzer, recommendation, closure, transactions,
-                new AutomaticClosureRelease(), replies);
+                release, replies);
+    }
+
+    /** Testfreigabe für jede Konfiguration; prüft, dass die Phase allein den Systemabschluss verhindert. */
+    private static AutomaticClosureRelease releaseEverything() {
+        return new AutomaticClosureRelease() {
+            @Override
+            public boolean approved(ClosureAssessment.Result assessment) {
+                return true;
+            }
+        };
     }
 
     private Result evaluate(ConversationEvaluationService service) {

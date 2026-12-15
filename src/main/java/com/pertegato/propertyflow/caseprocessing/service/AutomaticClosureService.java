@@ -70,7 +70,8 @@ public class AutomaticClosureService {
     }
 
     public boolean eligible(Evaluation evaluation) {
-        return evaluation.outcome() != null && evaluation.outcome().failure() == null
+        return ConversationEvaluationService.automaticClosurePhase(evaluation.phase())
+                && evaluation.outcome() != null && evaluation.outcome().failure() == null
                 && !evaluation.outcome().analysis().humanRequired() && !evaluation.outcome().recommendation().humanRequired()
                 && !"CRITICAL".equals(evaluation.outcome().analysis().urgency())
                 && evaluation.outcome().closureAssessment() != null && evaluation.outcome().closureAssessment().proposed()

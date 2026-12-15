@@ -276,6 +276,8 @@ Die Aktualisierung von Nachrichten, Status, Dringlichkeit und Wiedervorlagedatum
 
 Mitarbeitende können den fachlichen Abschluss bestätigen. Das System kann ausserhalb verpflichtender menschlicher Entscheidungen die vereinbarten Abschlussgründe aus FALL-07 anwenden. Ein späterer Mieterhinweis «behoben» umgeht keinen offenen Prüfbedarf nach FALL-10.
 
+**Vereinbart am 15.12.2026 – Abschlusshinweis während der Bearbeitung:** Meldet der Mieter in «In Bearbeitung» eine Behebung, zeigt die Empfehlungskarte die «Abschlussbewertung zur Prüfung» mit vorgeschlagenem Grund, Begründung und Belegstellen. Der Status bleibt «In Bearbeitung»; das System schliesst in dieser Phase nie selbst ab und erzeugt keinen Prüfbedarf. Der Mitarbeiter entscheidet und schliesst bei Bedarf über «Fall abschliessen» ([FALL-07](../specifications/fallverwaltung.md#fall-07-abschluss-und-zeit-danach)).
+
 Nach Abschluss bleiben die gespeicherten Fallinhalte bei gültiger Berechtigung lesbar. Neue Nachrichten und interne Memos sind für alle Absender gesperrt; auch verspätete KI-Ergebnisse umgehen diese Sperre nicht. Ein Versandproblem nach Abschluss eröffnet den Fall nicht wieder.
 
 **Bestätigt am 10.10.2026:** Mit dem erfolgreichen Abschluss endet noch offener Mieterantwortbedarf gemäss KOM-04. Die bisherigen Rückfragen bleiben im Verlauf erhalten, ohne unbeantwortete Fragen als beantwortet darzustellen. Der bestehende Status «Abgeschlossen» ist massgeblich; dafür wird kein zusätzlicher Fall- oder Rückfragestatus eingeführt. UI1 und UI3 verlangen danach keine Antwort mehr. Ein abgebrochener oder fehlgeschlagener Abschluss lässt den bisherigen Antwortbedarf bestehen.
@@ -471,6 +473,8 @@ Diese Kriterien bilden die bestätigten Fachregeln und Bedienungsentscheidungen 
 - **FD-AK-23:** Bei Vergrösserung der Nachrichtentextbox auf breiten Bildschirmen bleibt ihre Breite konstant; der Eingabebereich wächst nach oben, der Verlauf wird bis auf mindestens 200 CSS-Pixel verkleinert und der Senden-Button bleibt sichtbar. An der Grenze scrollt nur der längere Text innerhalb der Textbox. Verkleinern gibt dem Verlauf Platz zurück, ohne Nachrichten oder Eingabetext zu verlieren. Auf kleinen Bildschirmen wächst die Textbox automatisch bis zur vorgesehenen Maximalhöhe und scrollt danach intern. Kopf und rechte Spalte bleiben unverändert; Aktionen und sichtbarer KI-Vorschlag werden bei der Höhenbegrenzung berücksichtigt.
 
 - **FD-AK-24:** Der Anwendungskopf zeigt das angemeldete Mitarbeiterkonto gemäss ÜB-AK-18. Die Kontoadresse im Kopf wird nicht mit der Kontaktadresse des Falls verwechselt: Beide stehen getrennt und mit eigener Beschriftung.
+
+- **FD-AK-25:** Meldet der Mieter in «In Bearbeitung» eine Behebung, erscheint die Abschlussbewertung als Hinweis in der Empfehlungskarte. Status, Prüfbedarf und Verlauf ändern sich dadurch nicht; es entsteht keine System-Abschlussnachricht. Eine nicht verfügbare oder unklare Bewertung unterbricht die Bearbeitung nicht.
 
 ## 8. Abgleich und verbleibende Konkretisierungen
 

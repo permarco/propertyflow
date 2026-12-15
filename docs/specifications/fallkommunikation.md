@@ -445,6 +445,8 @@ gültiges Schema ersetzen keine Inhaltsprüfung durch den Dienst. Der Dienst
 prüft bei beiden Aufgaben Fall-/Prozessbezug, zulässigen Status,
 Abschlussgrund, aktuelle Nachrichten und den Vorrang menschlicher Entscheidungen.
 Mitarbeiterprüfung, Mitarbeiterbearbeitung und Wiedervorlage werden nicht übergangen.
+In «In Bearbeitung» ist eine Abschlussbewertung nur ein Hinweis für den Mitarbeiter;
+sie löst keine Abschlussnachricht aus ([FALL-07, Nachtrag 15.12.2026](fallverwaltung.md#fall-07-abschluss-und-zeit-danach)).
 Bei fehlender gültiger Fachregel ist kein automatischer Abschluss wegen fehlenden
 Verwaltungsbedarfs zulässig; ein eigener freigegebener Erklärungstext ist nicht nötig.
 

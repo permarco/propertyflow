@@ -234,7 +234,9 @@ public class ConversationEvaluationService {
                 return new Result("STALE", evaluationId);
             }
             Outcome outcome = evaluation.outcome();
-            boolean approvedClosure = outcome.closureAssessment() != null && outcome.closureAssessment().proposed()
+            // In «In Bearbeitung» ist die Abschlussbewertung nur ein Hinweis für den Mitarbeiter (FALL-07, 15.12.2026).
+            boolean hintOnly = !automaticClosurePhase(state.status());
+            boolean approvedClosure = !hintOnly && outcome.closureAssessment() != null && outcome.closureAssessment().proposed()
                     && closureRelease.approved(outcome.closureAssessment()) && closureAssessment.current(outcome.closureAssessment(),
                             evaluations.input(caseId).messages().stream().map(message -> new ClosureAssessment.Message(
                                     message.id(), message.author(), message.text(), message.sequence())).toList());
@@ -243,7 +245,7 @@ public class ConversationEvaluationService {
             } else {
                 evaluations.applyAnswers(evaluation);
                 urgency.conversation(caseId, evaluationId, Urgency.valueOf(outcome.analysis().urgency()));
-                if (outcome.closureAssessment() != null) {
+                if (outcome.closureAssessment() != null && !hintOnly) {
                     if (outcome.closureAssessment().failure() != null) {
                         evaluations.signal(evaluation, "ANALYSIS_FAILED");
                     } else if (outcome.closureAssessment().outcome() != ClosureAssessment.Outcome.NONE
@@ -282,8 +284,13 @@ public class ConversationEvaluationService {
         return recommendation.recommend(json.writeValueAsString(input));
     }
 
+    /** Phasen, aus denen das System selbst abschliessen darf; eine laufende Mitarbeiterbearbeitung gehört nicht dazu. */
+    static boolean automaticClosurePhase(String phase) {
+        return "UNDER_CLARIFICATION".equals(phase) || "WAITING_FOR_TENANT".equals(phase);
+    }
+
     private boolean closureRequired(String phase, ConversationAnalysis.Result analysis, Recommendation.Result advice) {
-        return ("UNDER_CLARIFICATION".equals(phase) || "WAITING_FOR_TENANT".equals(phase)) && analysis.failure() == null
+        return (automaticClosurePhase(phase) || "IN_PROGRESS".equals(phase)) && analysis.failure() == null
                 && !analysis.humanRequired() && !"CRITICAL".equals(analysis.urgency()) && advice != null
                 && advice.failure() == null && !advice.humanRequired();
     }

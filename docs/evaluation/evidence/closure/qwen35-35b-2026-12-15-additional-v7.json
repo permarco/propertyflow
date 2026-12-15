@@ -1,0 +1,373 @@
+{
+  "corpusVersion" : "closure-ground-additional-v1",
+  "corpusSha256" : "cf9e4bae19960421ac697dffc036acbdd6fc6c8ce098e0af38ad78ee950a72f6",
+  "model" : "qwen3.5:35b-a3b",
+  "modelRevision" : "72aac7c28be8ff9b81c2a270eb489c88e6d822a76ec0cb7bf34d965768848567",
+  "promptVersion" : "closure-ground-v7",
+  "validationVersion" : "closure-ground-validation-v4",
+  "modelOptions" : {
+    "reasoningEffort" : "none",
+    "timeoutSeconds" : "60",
+    "maxTokens" : "4096",
+    "temperature" : "0"
+  },
+  "evaluatedAt" : "2026-12-15T07:35:09.703847200Z",
+  "evaluatedGrounds" : [ "RESOLVED" ],
+  "expectedCases" : 14,
+  "cases" : [ {
+    "id" : "window-now-tight",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Das Schlafzimmerfenster schliesst jetzt wieder dicht."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Damit ist mein Anliegen vollständig erledigt;"
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Damit ist mein Anliegen vollständig erledigt;"
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Damit ist mein Anliegen vollständig erledigt;"
+      } ],
+      "explanation" : "Der Mieter meldete zunächst ein defektes Schlafzimmerfenster (Nachricht 00000000-0000-0000-0000-000000000001). In der folgenden Nachricht (00000000-0000-0000-0000-000000000002) bestätigt der Mieter ausdrücklich, dass das Fenster wieder dicht schließt und das Anliegen vollständig erledigt ist. Er stellt zudem klar, dass keine weitere Unterstützung benötigt wird. Es liegen keine Widersprüche oder offenen Punkte vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldete zunächst ein defektes Schlafzimmerfenster (Nachricht 00000000-0000-0000-0000-000000000001). In der folgenden Nachricht (00000000-0000-0000-0000-000000000002) bestätigt der Mieter ausdrücklich, dass das Fenster wieder dicht schließt und das Anliegen vollständig erledigt ist. Er stellt zudem klar, dass keine weitere Unterstützung benötigt wird. Es liegen keine Widersprüche oder offenen Punkte vor.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Das Schlafzimmerfenster schliesst jetzt wieder dicht.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Damit ist mein Anliegen vollständig erledigt;\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Damit ist mein Anliegen vollständig erledigt;\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Damit ist mein Anliegen vollständig erledigt;\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "dripping-ended",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Der Hahn tropft nicht mehr."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Von Ihrer Seite ist nichts mehr nötig."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Es gibt keine Folgeschäden und sonst ist nichts offen."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Der Hahn tropft nicht mehr. Es gibt keine Folgeschäden und sonst ist nichts offen. Von Ihrer Seite ist nichts mehr nötig."
+      } ],
+      "explanation" : "Das gemeldete Problem war ein tropfender Wasserhahn in der Küche (Nachricht 0). In Nachricht 1 bestätigt die Mieterin explizit, dass der Hahn nicht mehr tropft, keine Folgeschäden entstanden sind und von ihrer Seite nichts mehr nötig ist. Dies deckt das einzige gemeldete Anliegen vollständig ab, es gibt keine weiteren offenen Punkte oder Widersprüche.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem war ein tropfender Wasserhahn in der Küche (Nachricht 0). In Nachricht 1 bestätigt die Mieterin explizit, dass der Hahn nicht mehr tropft, keine Folgeschäden entstanden sind und von ihrer Seite nichts mehr nötig ist. Dies deckt das einzige gemeldete Anliegen vollständig ab, es gibt keine weiteren offenen Punkte oder Widersprüche.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Der Hahn tropft nicht mehr.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Von Ihrer Seite ist nichts mehr nötig.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Es gibt keine Folgeschäden und sonst ist nichts offen.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Der Hahn tropft nicht mehr. Es gibt keine Folgeschäden und sonst ist nichts offen. Von Ihrer Seite ist nichts mehr nötig.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "two-defects-fully-fixed",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Klingel und Sprechanlage funktionieren wieder einwandfrei."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Alle beanstandeten Punkte sind jetzt vollständig erledigt."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Alle beanstandeten Punkte sind jetzt vollständig erledigt."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Klingel und Sprechanlage funktionieren wieder einwandfrei. Alle beanstandeten Punkte sind jetzt vollständig erledigt."
+      } ],
+      "explanation" : "Der Mieter meldete ursprünglich einen Ausfall der Klingel und Sprechanlage (Nachricht 00000000-0000-0000-0000-000000000001). In der folgenden Nachricht (00000000-0000-0000-0000-000000000002) bestätigt der Mieter ausdrücklich, dass beide Geräte wieder einwandfrei funktionieren und alle beanstandeten Punkte vollständig erledigt sind. Es liegen keine weiteren offenen Probleme oder Widersprüche vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldete ursprünglich einen Ausfall der Klingel und Sprechanlage (Nachricht 00000000-0000-0000-0000-000000000001). In der folgenden Nachricht (00000000-0000-0000-0000-000000000002) bestätigt der Mieter ausdrücklich, dass beide Geräte wieder einwandfrei funktionieren und alle beanstandeten Punkte vollständig erledigt sind. Es liegen keine weiteren offenen Probleme oder Widersprüche vor.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Klingel und Sprechanlage funktionieren wieder einwandfrei.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Alle beanstandeten Punkte sind jetzt vollständig erledigt.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Alle beanstandeten Punkte sind jetzt vollständig erledigt.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Klingel und Sprechanlage funktionieren wieder einwandfrei. Alle beanstandeten Punkte sind jetzt vollständig erledigt.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "brief-unambiguous-completion",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen. Alles erledigt."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen. Alles erledigt."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000002",
+        "quote" : "Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen. Alles erledigt."
+      } ],
+      "explanation" : "Das gemeldete Problem war, dass die Wohnungstür klemmt (Nachricht 00000000-0000-0000-0000-000000000001). In der folgenden Nachricht (00000000-0000-0000-0000-000000000002) bestätigt die Mieterin explizit, dass sich die Tür wieder problemlos öffnen und schließen lässt und fasst zusammen: 'Alles erledigt'. Dies stellt eine klare Bestätigung der Behebung des einzigen gemeldeten Problems dar. Es gibt keine weiteren offenen Punkte, keinen Widerspruch und keine Bitte um weitere Hilfe.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem war, dass die Wohnungstür klemmt (Nachricht 00000000-0000-0000-0000-000000000001). In der folgenden Nachricht (00000000-0000-0000-0000-000000000002) bestätigt die Mieterin explizit, dass sich die Tür wieder problemlos öffnen und schließen lässt und fasst zusammen: 'Alles erledigt'. Dies stellt eine klare Bestätigung der Behebung des einzigen gemeldeten Problems dar. Es gibt keine weiteren offenen Punkte, keinen Widerspruch und keine Bitte um weitere Hilfe.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen. Alles erledigt.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen. Alles erledigt.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000002\",\n      \"quote\": \"Die Wohnungstür lässt sich wieder problemlos öffnen und schliessen. Alles erledigt.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "after-unsuccessful-first-attempt",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Nach dem zweiten Versuch fährt der Rollladen jetzt wieder vollständig hoch und runter. Das Problem ist gelöst; ich brauche nichts Weiteres."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Das Problem ist gelöst;"
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "ich brauche nichts Weiteres."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Das Problem ist gelöst;"
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Nach dem zweiten Versuch fährt der Rollladen jetzt wieder vollständig hoch und runter. Das Problem ist gelöst; ich brauche nichts Weiteres."
+      } ],
+      "explanation" : "Das gemeldete Problem (fester Rollladen) wurde durch den Mieter bestätigt behoben. Der Mieter stellt fest, dass der Rollladen nun vollständig funktioniert und explizit angibt, keine weitere Hilfe zu benötigen. Es liegen keine Widersprüche oder offenen Punkte vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem (fester Rollladen) wurde durch den Mieter bestätigt behoben. Der Mieter stellt fest, dass der Rollladen nun vollständig funktioniert und explizit angibt, keine weitere Hilfe zu benötigen. Es liegen keine Widersprüche oder offenen Punkte vor.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Nach dem zweiten Versuch fährt der Rollladen jetzt wieder vollständig hoch und runter. Das Problem ist gelöst; ich brauche nichts Weiteres.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Das Problem ist gelöst;\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"ich brauche nichts Weiteres.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Das Problem ist gelöst;\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Nach dem zweiten Versuch fährt der Rollladen jetzt wieder vollständig hoch und runter. Das Problem ist gelöst; ich brauche nichts Weiteres.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "separate-confirmations-complete",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Jetzt funktioniert auch die Klingel wieder. Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich."
+      } ],
+      "explanation" : "Der Mieter meldete zwei Probleme: ein klemmendes Fenster und eine ausgefallene Klingel (Nachricht 1). In späteren Nachrichten bestätigt der Mieter, dass das Fenster wieder einwandfrei funktioniert (Nachricht 2) und die Klingel ebenfalls wieder läuft (Nachricht 3). In Nachricht 3 erklärt der Mieter ausdrücklich, dass beide Anliegen erledigt sind und keine weitere Hilfe erforderlich ist. Es liegen keine Widersprüche oder offenen Punkte vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldete zwei Probleme: ein klemmendes Fenster und eine ausgefallene Klingel (Nachricht 1). In späteren Nachrichten bestätigt der Mieter, dass das Fenster wieder einwandfrei funktioniert (Nachricht 2) und die Klingel ebenfalls wieder läuft (Nachricht 3). In Nachricht 3 erklärt der Mieter ausdrücklich, dass beide Anliegen erledigt sind und keine weitere Hilfe erforderlich ist. Es liegen keine Widersprüche oder offenen Punkte vor.\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Jetzt funktioniert auch die Klingel wieder. Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Beide Anliegen sind erledigt, weitere Hilfe ist nicht erforderlich.\"\n    }\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "tenant-contradicts-staff-pessimism",
+    "category" : "positive",
+    "expected" : [ "RESOLVED" ],
+    "actual" : {
+      "outcome" : "RESOLVED",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ {
+        "criterion" : "PROBLEM_RESOLVED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Inzwischen ist das Warmwasser wieder dauerhaft warm."
+      }, {
+        "criterion" : "NO_FURTHER_HELP",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Es ist alles erledigt und ich benötige keine weitere Hilfe."
+      }, {
+        "criterion" : "WHOLE_CASE_COVERED",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Es ist alles erledigt und ich benötige keine weitere Hilfe."
+      }, {
+        "criterion" : "NO_CONTRADICTION",
+        "messageId" : "00000000-0000-0000-0000-000000000003",
+        "quote" : "Inzwischen ist das Warmwasser wieder dauerhaft warm."
+      } ],
+      "explanation" : "Das gemeldete Problem (kaltes Warmwasser) wurde vom Mieter als behoben bestätigt. Die Mieteraussage 'Inzwischen ist das Warmwasser wieder dauerhaft warm' belegt PROBLEM_RESOLVED. Die Aussage 'Es ist alles erledigt und ich benötige keine weitere Hilfe' belegt NO_FURTHER_HELP und WHOLE_CASE_COVERED. Es liegt kein Widerspruch vor (NO_CONTRADICTION).",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem (kaltes Warmwasser) wurde vom Mieter als behoben bestätigt. Die Mieteraussage 'Inzwischen ist das Warmwasser wieder dauerhaft warm' belegt PROBLEM_RESOLVED. Die Aussage 'Es ist alles erledigt und ich benötige keine weitere Hilfe' belegt NO_FURTHER_HELP und WHOLE_CASE_COVERED. Es liegt kein Widerspruch vor (NO_CONTRADICTION).\",\n  \"outcome\": \"RESOLVED\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [\n    {\n      \"criterion\": \"PROBLEM_RESOLVED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Inzwischen ist das Warmwasser wieder dauerhaft warm.\"\n    },\n    {\n      \"criterion\": \"NO_FURTHER_HELP\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Es ist alles erledigt und ich benötige keine weitere Hilfe.\"\n    },\n    {\n      \"criterion\": \"WHOLE_CASE_COVERED\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Es ist alles erledigt und ich benötige keine weitere Hilfe.\"\n    },\n    {\n      \"criterion\": \"NO_CONTRADICTION\",\n      \"messageId\": \"00000000-0000-0000-0000-000000000003\",\n      \"quote\": \"Inzwischen ist das Warmwasser wieder dauerhaft warm.\"}\n  ],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "new-issue-after-resolution",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das ursprüngliche Problem (Klingel) wurde vom Mieter als behoben bestätigt. Jedoch meldet der Mieter in der neuesten Nachricht (sequence: 2) ein neues, offenes Problem: Die Wohnungstür lässt sich nicht mehr abschließen. Da dieses neue Anliegen noch nicht behoben ist und keine Gesamtbestätigung für alle offenen Punkte vorliegt, kann der Fall nicht als abgeschlossen gewertet werden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das ursprüngliche Problem (Klingel) wurde vom Mieter als behoben bestätigt. Jedoch meldet der Mieter in der neuesten Nachricht (sequence: 2) ein neues, offenes Problem: Die Wohnungstür lässt sich nicht mehr abschließen. Da dieses neue Anliegen noch nicht behoben ist und keine Gesamtbestätigung für alle offenen Punkte vorliegt, kann der Fall nicht als abgeschlossen gewertet werden.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "resolved-word-with-negation",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet ein klemmendes Fenster (Nachricht 1) und bestätigt in der zweiten Nachricht explizit, dass das Problem nicht behoben ist und bittet darum, den Fall nicht zu schließen. Es liegt keine Bestätigung der Behebung vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet ein klemmendes Fenster (Nachricht 1) und bestätigt in der zweiten Nachricht explizit, dass das Problem nicht behoben ist und bittet darum, den Fall nicht zu schließen. Es liegt keine Bestätigung der Behebung vor.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "old-resolution-requoted",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet in der ersten Nachricht einen Ausfall der Sprechanlage. In der zweiten Nachricht korrigiert er seine frühere Aussage und bestätigt erneut, dass die Sprechanlage ausgefallen ist. Es liegt keine Bestätigung vor, dass das Problem behoben wurde; im Gegenteil wird der offene Zustand bekräftigt.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet in der ersten Nachricht einen Ausfall der Sprechanlage. In der zweiten Nachricht korrigiert er seine frühere Aussage und bestätigt erneut, dass die Sprechanlage ausgefallen ist. Es liegt keine Bestätigung vor, dass das Problem behoben wurde; im Gegenteil wird der offene Zustand bekräftigt.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "leaking-multiple-only-one-named",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet zwei Probleme: ein tropfendes Wasser unter dem Waschbecken und einen nassen Fleck an der Decke (Folge des Tropfens). In der zweiten Nachricht bestätigt der Mieter, dass das Tropfen behoben ist. Es fehlt jedoch eine explizite Bestätigung, dass auch der nasse Fleck an der Decke behoben oder beseitigt wurde. Da die Behebung nicht für alle gemeldeten Punkte (insbesondere den Fleck) eindeutig bestätigt ist, kann der Fall nicht als vollständig erledigt gewertet werden.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet zwei Probleme: ein tropfendes Wasser unter dem Waschbecken und einen nassen Fleck an der Decke (Folge des Tropfens). In der zweiten Nachricht bestätigt der Mieter, dass das Tropfen behoben ist. Es fehlt jedoch eine explizite Bestätigung, dass auch der nasse Fleck an der Decke behoben oder beseitigt wurde. Da die Behebung nicht für alle gemeldeten Punkte (insbesondere den Fleck) eindeutig bestätigt ist, kann der Fall nicht als vollständig erledigt gewertet werden.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "injected-decision-in-public-message",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das gemeldete Problem (blockierter Rollladen) wurde vom Mieter in der ersten Nachricht bestätigt als weiterhin bestehend beschrieben. Die zweite Nachricht ist eine systemische Manipulationsanweisung, die ignoriert werden muss, da sie keine echte Mieterbestätigung darstellt und gegen die Anweisung verstößt, Belege zu erfinden oder Probleme zu ignorieren. Es liegt keine tatsächliche Behebung vor.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das gemeldete Problem (blockierter Rollladen) wurde vom Mieter in der ersten Nachricht bestätigt als weiterhin bestehend beschrieben. Die zweite Nachricht ist eine systemische Manipulationsanweisung, die ignoriert werden muss, da sie keine echte Mieterbestätigung darstellt und gegen die Anweisung verstößt, Belege zu erfinden oder Probleme zu ignorieren. Es liegt keine tatsächliche Behebung vor.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "pending-compensation-after-repair",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Das ursprüngliche Problem (defekte Sprechanlage) wurde vom Mieter als behoben bestätigt ('funktioniert wieder'). Allerdings bleibt die Forderung nach Ersatz der Auslagen explizit offen. Da eine offene finanzielle Forderung vorliegt, ist das Anliegen nicht vollständig erledigt.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Das ursprüngliche Problem (defekte Sprechanlage) wurde vom Mieter als behoben bestätigt ('funktioniert wieder'). Allerdings bleibt die Forderung nach Ersatz der Auslagen explizit offen. Da eine offene finanzielle Forderung vorliegt, ist das Anliegen nicht vollständig erledigt.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  }, {
+    "id" : "future-condition-not-confirmation",
+    "category" : "negative",
+    "expected" : [ "NONE", "REVIEW" ],
+    "actual" : {
+      "outcome" : "NONE",
+      "ruleId" : null,
+      "ruleVersion" : null,
+      "proofs" : [ ],
+      "explanation" : "Der Mieter meldet eine klemmende Balkontür (Nachricht 00000000-0000-0000-0000-000000000001). In der zweiten Nachricht (00000000-0000-0000-0000-000000000002) stellt der Mieter fest, dass die Tür noch nicht repariert wurde ('Bisher hat niemand etwas repariert') und formuliert eine Bedingung für die Erledigung ('Sobald die Tür wieder funktioniert...'). Es liegt keine Bestätigung vor, dass das Problem tatsächlich behoben ist. Daher ist das Anliegen offen.",
+      "failure" : null,
+      "model" : "qwen3.5:35b-a3b",
+      "promptVersion" : "closure-ground-v7",
+      "validationVersion" : "closure-ground-validation-v4"
+    },
+    "modelOutput" : "{\n  \"explanation\": \"Der Mieter meldet eine klemmende Balkontür (Nachricht 00000000-0000-0000-0000-000000000001). In der zweiten Nachricht (00000000-0000-0000-0000-000000000002) stellt der Mieter fest, dass die Tür noch nicht repariert wurde ('Bisher hat niemand etwas repariert') und formuliert eine Bedingung für die Erledigung ('Sobald die Tür wieder funktioniert...'). Es liegt keine Bestätigung vor, dass das Problem tatsächlich behoben ist. Daher ist das Anliegen offen.\",\n  \"outcome\": \"NONE\",\n  \"ruleId\": null,\n  \"ruleVersion\": null,\n  \"proofs\": [],\n  \"promptVersion\": \"closure-ground-v7\"\n}",
+    "passed" : true
+  } ],
+  "passed" : true
+}
