@@ -58,9 +58,14 @@ class StaffAccountPostgresTest {
             assertTrue(staffDb.queryForObject("select account_administration from pf_staff_account where id = ?", Boolean.class, accountId));
             WebAccountContext context = new WebAccountContext(accountId);
             assertEquals(StaffAccessDecision.ALLOWED, accounts.checkStaffAccess(context));
+            String storedEmail = staffDb.queryForObject("select email from pf_staff_account where id = ?", String.class, accountId);
+            assertEquals(java.util.Optional.of(new StaffAccountStore.Identity("Verwaltung", storedEmail)), accounts.signedInIdentity(accountId));
+            assertEquals(java.util.Optional.empty(), accounts.signedInIdentity(null));
+            assertEquals(java.util.Optional.empty(), accounts.signedInIdentity(UUID.randomUUID()));
 
             staffDb.update("update pf_staff_account set staff_role = false, account_administration = false where id = ?", accountId);
             assertEquals(StaffAccessDecision.FORBIDDEN, accounts.checkStaffAccess(context));
+            assertEquals(java.util.Optional.empty(), accounts.signedInIdentity(accountId));
         } finally {
             database.execute("drop schema if exists " + schema + " cascade");
         }

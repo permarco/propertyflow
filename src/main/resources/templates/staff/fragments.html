@@ -14,6 +14,11 @@
         <a th:href="@{/mitarbeiter/betrieb}">Aufträge prüfen</a>
         <a th:if="${canManageAccounts == true}" th:href="@{/mitarbeiter/konten}">Kontoverwaltung</a>
         <a th:if="${canManageCaseAccess == true}" th:href="@{/mitarbeiter/fallzugaenge}">Fallzugänge</a>
+        <div th:if="${signedInStaff != null}" class="account-identity" role="group" aria-label="Angemeldetes Konto">
+            <span>Angemeldet als</span>
+            <strong th:text="${signedInStaff.name()}"></strong>
+            <span th:text="${signedInStaff.email()}"></span>
+        </div>
         <form th:action="@{/abmelden}" method="post">
             <input type="hidden" name="csrf" th:value="${csrf}">
             <button class="secondary" type="submit">Abmelden</button>

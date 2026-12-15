@@ -135,6 +135,8 @@ Nachrichtenblasen: Mieter und Immobilienverwaltung `#EEF2F7`, Systemnachrichten 
 
 PropertyFlow prüft bei jeder Lese- und Schreibaktion die gültige Anmeldung und Mitarbeiterrolle gemäss [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen). Angemeldete Mitarbeitende mit Mitarbeiterrolle haben dieselben fachlichen Fallrechte und können die internen Memos einsehen. Der Server verwendet für Änderungsnachweise die Benutzer-ID des handelnden Mitarbeiterkontos. Der geheime Mieterzugangstoken wird nicht als Falldatum angezeigt.
 
+**Ergänzt am 15.12.2026:** Der Anwendungskopf zeigt wie in der Fallübersicht das angemeldete Mitarbeiterkonto mit Name, geschäftlicher E-Mail-Adresse und «Abmelden» gemäss [Screen 02 – Anwendungskopf mit angemeldetem Konto](ansicht-02-mitarbeiter-falluebersicht.md#anwendungskopf-mit-angemeldetem-konto). Diese Anzeige ist vom Kontakt des Falls in «Falldaten» getrennt.
+
 UI3 bietet ausschliesslich die für Mitarbeitende freigegebenen Aktionen des aktuellen Camunda-Prozessschritts an. Solange der Prozessstart aussteht oder Camunda nicht erreichbar ist, bleibt der zuletzt bestätigte Fallstand lesbar. PropertyFlow sperrt in dieser Situation sämtliche Mitarbeiter-Schreibaktionen am Fall auch bei direkten Backend-Aufrufen. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow)
 
 Fehlt die Anmeldung oder ist sie abgelaufen, bietet die Ansicht die Anmeldung per [E-Mail-Einmalcode](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung) nach [UC-006](../use_cases/UC-006-mitarbeiter-anmelden.md) an. Sichtbare Falldaten werden entfernt und weitere automatische Abrufe gestoppt. Bei gültiger Anmeldung ohne Mitarbeiterberechtigung erscheint ein Zugriffshinweis ohne Falldaten. Abgewiesene Schreibaktionen werden nicht automatisch wiederholt.
@@ -345,7 +347,8 @@ Der vollständige Vorschlag wird vom Mitarbeiter geprüft und kann bearbeitet we
 Die Skizze zeigt die bestätigte Anordnung; Beispieldaten sind fiktiv. `[Person]`, `[Roboter]` und `[Schloss]` stehen hier für die in Abschnitt 3 festgelegten Icons. Gleich breite Blasen enthalten alle Metadaten; Text und Metadaten folgen der jeweiligen Ausrichtung. Details zu Farben und Karten stehen in Abschnitt 2.1.
 
 ~~~text
-PropertyFlow · Mitarbeiterbereich                                     [Zur Fallübersicht]
+PropertyFlow · Mitarbeiterbereich   [Zur Fallübersicht]   Angemeldet als Erika Muster
+                                                          erika.muster@example.test  [Abmelden]
 REQ-2026-001 · Heizung funktioniert nicht     Status | Dringlichkeit | Wiedervorlage
                                             bestätigt | Hoch · System | kein Termin
 
@@ -447,6 +450,8 @@ Diese Kriterien bilden die bestätigten Fachregeln und Bedienungsentscheidungen 
 - **FD-AK-22:** Status, Dringlichkeit und Wiedervorlage stehen auf breiten Bildschirmen rechts neben dem Falltitel. Geschlossene Änderungskarten wiederholen die Werte nicht. Öffnen zeigt den gespeicherten Wert vorausgewählt; ungespeicherte Auswahl verändert den Kopf nicht. Abbrechen übernimmt nichts. Mieterblasen sind links angeordnet und linksbündig, Verwaltungs-/Systemblasen und Ereignisse rechts angeordnet und rechtsbündig. Alle Blasen sind gleich breit; Quelle, Rolle, Zeitpunkt und interne Kennzeichnung liegen vollständig darin. Personen-, Roboter- und Schloss-Icons, Rollen und Tooltips folgen Abschnitt 3 und sind per Tastatur sowie mit zugänglicher Beschriftung verständlich. Beide Eingabe-Toggles haben denselben Stil. Farblegende, Abschluss-Hilfstext und der Überschriftszusatz «ungespeichert» fehlen; fachliche Bestätigung und Veröffentlichung bleiben erforderlich.
 
 - **FD-AK-23:** Bei Vergrösserung der Nachrichtentextbox auf breiten Bildschirmen bleibt ihre Breite konstant; der Eingabebereich wächst nach oben, der Verlauf wird bis auf mindestens 200 CSS-Pixel verkleinert und der Senden-Button bleibt sichtbar. An der Grenze scrollt nur der längere Text innerhalb der Textbox. Verkleinern gibt dem Verlauf Platz zurück, ohne Nachrichten oder Eingabetext zu verlieren. Auf kleinen Bildschirmen wächst die Textbox automatisch bis zur vorgesehenen Maximalhöhe und scrollt danach intern. Kopf und rechte Spalte bleiben unverändert; Aktionen und sichtbarer KI-Vorschlag werden bei der Höhenbegrenzung berücksichtigt.
+
+- **FD-AK-24:** Der Anwendungskopf zeigt das angemeldete Mitarbeiterkonto gemäss ÜB-AK-18. Die Kontoadresse im Kopf wird nicht mit der Kontaktadresse des Falls verwechselt: Beide stehen getrennt und mit eigener Beschriftung.
 
 ## 8. Abgleich und verbleibende Konkretisierungen
 
