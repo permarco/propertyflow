@@ -6,7 +6,7 @@
 **Use Case Name:** Userkonto eröffnen  
 **Primary Actor:** Mieterin / Mieter  
 **Goal:** Ein freiwilliges Mieterkonto mit verifizierter E-Mail-Adresse eröffnen und alle Fälle mit derselben aktuellen Kontaktadresse im Konto sehen.  
-**Status:** Im integrierten PostgreSQL-Backend umgesetzt: Registrierung mit Codeprüfung, persistentes Mieterkonto und automatische Fallzuordnung. [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md)
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-005)
 
 **Fachliche Grundlage:** [ADR-005](../architecture/adr/ADR-005-zugriffsmodell.md) beschreibt Konto, Fallzuordnung und MCP-Zugriff. [ADR-004](../architecture/adr/ADR-004-tokenbasierter-mieterzugriff.md) regelt den persönlichen Fall-Link. Ein Anliegen kann gemäss [UC-001](UC-001-mieteranliegen-einreichen.md) ohne Konto eingereicht werden.
 
@@ -32,35 +32,27 @@ classDef goal fill:#334155,stroke:#6d8eae,color:#ffffff
 style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 ```
 
-## Flussdiagramm · Anmeldung für Web und MCP
+<a id="flussdiagramm--anmeldung-für-web-und-mcp"></a>
 
-Mieter und Mitarbeitende nutzen denselben Anmeldedienst für PropertyFlow-Web und den MCP-Client im LLM-Chat. Solange die Anmeldung im selben Browserprofil gültig ist, genügt sie für beide Zugänge. Die Web-Anwendung verwendet eine Browsersitzung. Der MCP-Client erhält nach Freigabe ein eigenes OAuth-Zugriffstoken für den MCP-Endpunkt über HTTP. Die Verwaltung richtet Mitarbeiterkonten ein. Mitarbeitende melden sich gemäss [UC-006](UC-006-mitarbeiter-anmelden.md) mit einem E-Mail-Einmalcode an.
+## Flussdiagramm · Mieterkonto eröffnen und E-Mail bestätigen
+
+[UI4](../frontend/ansicht-04-login.md#3-flussdiagramm--anmeldung-und-rückkehr) zeigt die gemeinsame Anmeldung für Web und MCP.
+Bei der Registrierung bestätigt der Code die angegebene E-Mail-Adresse.
+Die Registrierung vergibt oder ändert keine Mitarbeiterrolle.
 
 ```mermaid
 flowchart TD
-    Web(["PropertyFlow-Web öffnen"])
-    Chat(["PropertyFlow im LLM-Chat verbinden"])
-    Sitzung{"Gültige Anmeldung im Browser vorhanden?"}
-    Anmelden["Persönlich anmelden · E-Mail-Einmalcode für Mitarbeitende und Mieter"]
-    Pruefung{"Anmeldung erfolgreich?"}
-    Anmeldung["Sitzung beim gemeinsamen Anmeldedienst eröffnen"]
-    Ziel{"Welcher Zugang wurde angefragt?"}
-    Faelle(["Web-Sitzung eröffnen und Fälle gemäss Berechtigung anzeigen"])
-    Freigabe{"Gibt die angemeldete Person dem LLM-Chat Zugriff?"}
-    Token["MCP-Client erhält per OAuth ein Zugriffstoken für MCP über HTTP"]
-    Zugriff(["PropertyFlow prüft bei jedem MCP-Aufruf Token, Rolle, delegierte Aktion und Fallberechtigung"])
-    Ende(["Verbindung endet ohne Zugriffstoken"])
-
-    Web --> Sitzung
-    Chat -->|"öffnet denselben Anmeldedienst im Browser"| Sitzung
-    Sitzung -->|"Ja"| Ziel
-    Sitzung -->|"Nein"| Anmelden --> Pruefung
-    Pruefung -->|"Nein · erneut versuchen"| Anmelden
-    Pruefung -->|"Ja"| Anmeldung --> Ziel
-    Ziel -->|"Web"| Faelle
-    Ziel -->|"LLM-Chat"| Freigabe
-    Freigabe -->|"Ja"| Token --> Zugriff
-    Freigabe -->|"Nein"| Ende
+    Start(["«Userkonto eröffnen» wählen"]) --> Mail["E-Mail-Adresse eingeben<br/>und Code anfordern"]
+    Mail --> Code["Einmalcode eingeben und<br/>«E-Mail bestätigen» wählen"]
+    Code --> Pruefung{"Code für diese Adresse<br/>und Registrierung gültig?"}
+    Pruefung -->|Nein| Fehler["Keine Aktivierung<br/>Eingabe prüfen"]
+    Fehler -->|Korrigieren| Code
+    Fehler -->|Neuer Code| Mail
+    Pruefung -->|Ja| Konto{"Mieterkonto für diese<br/>Adresse vorhanden?"}
+    Konto -->|Nein| Neu["Mieterkonto aktivieren"]
+    Konto -->|Ja| Bestehend["Bestehendes Konto öffnen"]
+    Neu --> Faelle(["«Meine Fälle» anzeigen"])
+    Bestehend --> Faelle
 ```
 
 ## Preconditions
@@ -87,7 +79,7 @@ Die Oberfläche zeigt den passenden Hinweis und ermöglicht eine Korrektur oder 
 
 ### A3: Für die Adresse besteht bereits ein Konto
 
-Es bleibt bei einem Mieterkonto für die Adresse. Die Person kann sich gemäss [UC-022](UC-022-mieter-anmelden.md) anmelden. Für die öffentliche Rückmeldung gelten die [gemeinsamen Einmalcode-Regeln](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
+Nach erfolgreicher Verifikation öffnet PropertyFlow das bestehende Mieterkonto. Es entsteht kein zweites Konto. Die spätere Anmeldung folgt [UC-022](UC-022-mieter-anmelden.md). Für die öffentliche Rückmeldung gelten die [gemeinsamen Einmalcode-Regeln](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
 
 ## Postconditions
 
@@ -106,24 +98,31 @@ Es bleibt bei einem Mieterkonto für die Adresse. Die Person kann sich gemäss [
 
 ## Lokale Umsetzung und Nachweise
 
-`/registrieren` führt durch Kontoeröffnung und Verifikation, `/anmelden` dient der
-späteren Anmeldung. Nach erfolgreicher Verifikation öffnet `/mieter/faelle` die Übersicht.
-Ein Konto ohne passende Fälle erhält eine leere Übersicht mit «Neues Anliegen melden».
-Die Code- und Anforderungslimits der Demo stehen in [ZUG-04 · E-Mail-Einmalcode](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
+Über `/registrieren` eröffnen Mieter ein Konto und bestätigen ihre Adresse.
+Für die spätere Anmeldung verwenden sie `/mieter/anmelden`. Nach erfolgreicher
+Verifikation öffnet sich «Meine Fälle» unter `/mieter/faelle`. Ohne zugehörige
+Fälle erscheint eine leere Übersicht mit «Neues Anliegen melden».
+Für Anforderung und Prüfung des Codes gilt [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung).
 Ungültige Eingaben, fehlgeschlagene Zustellung und fehlgeschlagene Verifikation
-aktivieren kein Konto. Die Sitzung und der CSRF-Wert werden nach erfolgreicher
-Verifikation erneuert.
+aktivieren kein Konto. Nach erfolgreicher Verifikation erneuert PropertyFlow
+die Sitzungs-ID und den CSRF-Wert.
 
-`TenantRegistrationTest` prüft Aktivierung, Ablauf, Einmaligkeit, Parallelzugriffe,
-Anforderungslimits und bestehende Rollen. `StaffAccessWebTest` prüft UC-005-AK-01,
-Zugriffssperren, mieteröffentliche Inhalte, Nachrichten und leere Konten.
-`tenant-registration.test.mjs` prüft mit Mailpit den vollständigen Browserablauf
-von Gast-Anliegen über Registrierung bis zur neuen Fallanlage und Abmeldung.
-Start und Ausführung: [Testanleitung](../../src/test/README.md).
+Der [Browsertest](../../src/test/browser/dev-accounts.test.mjs) prüft für
+**UC-005-AK-01** die Registrierung mit zwei eigenen Gastfällen und den
+abgewiesenen Zugriff auf einen fremden Fall. Für **UC-005-AK-02** prüft
+[`TenantOtpServiceTest`](../../src/test/java/com/pertegato/propertyflow/access/service/TenantOtpServiceTest.java) ungültige, abgelaufene und bereits verwendete
+Codes. Die [Testanleitung](../../src/test/README.md#konten-und-fallzugänge-im-integrierten-backend)
+beschreibt die Ausführung.
 
 Für **UC-005-AK-03** belegt der [MCP-Test mit Claude Code](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff)
 den Abruf eigener Fälle. Ein direkter Vergleich der Falllisten und sichtbaren
 Inhalte in Web und MCP für dasselbe Konto ist dort nicht dokumentiert.
+
+### Historischer Testlauf der Frontend-Demo
+
+Damals prüften `TenantRegistrationTest` und `StaffAccessWebTest` unter anderem
+Aktivierung, Zugriffssperren, Rollen und leere Konten. `tenant-registration.test.mjs`
+prüfte mit Mailpit den Ablauf von der Gastmeldung bis zur Abmeldung.
 
 **Ausgeführt am 13.11.2026:** Java: 58 bestanden, 1 optionaler Live-Ollama-Test
 übersprungen; JavaScript: 6 bestanden; Browser mit Test-Mailpit: 50 bestanden,

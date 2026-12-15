@@ -6,7 +6,7 @@
 **Use Case Name:** Mieteranliegen erfassen  
 **Primary Actor:** Mieterin / Mieter  
 **Goal:** Ein Mieteranliegen erfassen und seine dauerhafte Annahme mit Case-ID erkennen.  
-**Status:** Im integrierten Backend mit PostgreSQL und Camunda umgesetzt. Die UI-Regression verwendet reale Fallaufnahme und persistierte Fälle; siehe [Übertragungsmatrix](../architecture/frontend-demo-ablosung-2026-11-16.md). Die fachliche Modellevaluation bleibt zurückgestellt.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-001) · [UI-Regression im integrierten Backend](../architecture/frontend-demo-ablosung-2026-11-16.md)
 
 **Fachliche Grundlage:** [Fallverwaltung](../specifications/fallverwaltung.md), insbesondere FALL-01 bis FALL-04. Darstellung und Web-Routen beschreibt [Screen 01](../frontend/ansicht-01-mieter-fallansicht.md); Nachrichtenregeln beschreibt die [Fallkommunikation](../specifications/fallkommunikation.md). Persönlicher Tokenlink und sicherer Erstzugriff folgen [Fallzugriff und Sicherheit](../specifications/fallzugriff-und-sicherheit.md), insbesondere ZUG-01 bis ZUG-03.
 
@@ -17,7 +17,7 @@ Dieser Use Case beschreibt die Web-Erfassung. Für den Eingang per E-Mail gelten
 ```mermaid
 flowchart LR
 MIETER["Mieterin / Mieter"]:::participant
-MAIL["E-Mail-Dienst (Bestätigung geplant) (System)"]:::participant
+MAIL["E-Mail-Dienst (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
     UC(["UC-001 · Mieteranliegen erfassen"]):::goal
@@ -49,7 +49,7 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 
 ### Sequenzdiagramm
 
-Der Zielablauf zeigt die dauerhafte Annahme im Web und die zeitlich
+Das Diagramm zeigt die dauerhafte Annahme im Web und die zeitlich
 entkoppelte Übergabe an Camunda. Den Versand des persönlichen Fall-Links
 beschreibt [UC-019](UC-019-fallbenachrichtigung-zustellen.md).
 

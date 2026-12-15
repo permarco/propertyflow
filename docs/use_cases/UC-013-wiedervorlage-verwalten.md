@@ -7,7 +7,7 @@
 **Primary Actor:** Mitarbeitende der Immobilienbewirtschaftung  
 **Supporting Actor:** Camunda-Fallprozess  
 **Goal:** Einen aktiven Fall zu einem gewählten Termin erneut prüfen oder die Bearbeitung vorher wieder aufnehmen.  
-**Status:** Setzen, Ändern und Löschen sind in der lokalen Frontend-Demo vorhanden. Dauerhafte Speicherung und Camunda-Timer gehören zum Zielbild.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-013)
 
 ## Use-Case-Diagramm
 

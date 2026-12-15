@@ -4,6 +4,8 @@ Dieser Ordner dokumentiert, **wie KI bei der Entwicklung von PropertyFlow einges
 
 Datierte Protokolle beschreiben den jeweils geprüften Stand. Sie sind keine pauschale Aussage über den heutigen Implementierungsstand. Verbindliche Fachregeln und Architekturentscheidungen werden in den zuständigen Spezifikationen und ADRs gepflegt und von hier aus referenziert.
 
+Die [Entwicklungsanleitung](../../dev/README.md#isolierte-ci-prüfung) beschreibt die heutige Demo im integrierten Backend und die isolierte Browserprüfung. Der [MCP-HTTP-Test](../../src/test/README.md#mcp-http-und-lokale-netzwerkdiagnose) läuft in der CI mit PostgreSQL.
+
 ## Dokumente
 
 | Datei | Zweck |
@@ -15,7 +17,8 @@ Datierte Protokolle beschreiben den jeweils geprüften Stand. Sie sind keine pau
 | [Backend-Fortsetzung: Prozesse, Kommunikation und Falldaten](backend-fortsetzung-pruefung-2026-11-15.md) | Mailversand, Triage, native Mitarbeiterentscheidungen, Mieternachrichten, Mitarbeiterkommunikation und Falldaten; Integrations- und Browsernachweise. |
 | [Antwortauswertung und Falllebenszyklus](antwortauswertung-und-lebenszyklus-pruefung-2026-11-15.md) | Zentrale Auswertung, Empfehlung, Wartepfade, Terminänderung, Wiedereröffnung und manuelle Aufhebung von Antwortbedarf; aktuelle Prüfungen und verbleibende Laufzeitlücken. |
 | [Abschlussbewertung und individuelle Mitteilung](abschluss-evaluation-2026-11-16.md) | Echte lokale Modellläufe, gezielte Fehlerkorrekturen, Textsichtung und weiterhin gesperrte automatische Abschlüsse. |
-| [Datenbank-Initialskripte nach Modulen](datenbankmodule-pruefung-2026-11-16.md) | Schemaabgleich, Erhalt der historischen Migrationskette und Neuaufbau der isolierten Testdatenbank. |
+| [Datenbank-Initialskripte nach Modulen](datenbankmodule-pruefung-2026-11-16.md) | Schemaabgleich, verworfener Plan zum Erhalt der Migrationskette und Entscheid für den Neuaufbau. |
+| [Übergabe vom 16.11.2026](konsolidierungsstand-2026-11-16.md) | Damaliger Auftrag für den lokalen Betrieb mit zurückgestellter Modellevaluation. Die separate Frontend-Demo und der Ausschluss des MCP-HTTP-Tests aus der CI gehören zu diesem historischen Stand. |
 | [Diff-Review: gemeinsame E-Mail-Prüfung](diff-review-1f315c4.md) | Repo-weite Änderung aus Commit `1f315c4`: Rahmen, Ausgangslage, Befunde und Bewertung je Datei. |
 | [Prüfung der Projektdokumentation](doku-pruefung-2026-11-30.md) | Links, Kohärenz, Grafiken, Code-Abgleich und veraltete Angaben; Korrekturen und Guideline-Kandidaten. |
 | [Diff-Review: BPMN-Umbau](diff-review-bpmn-cleanup.md) | Repo-weiter BPMN-Umbau aus PR #46 mit den Vorgaben des Entwicklers: Neuzeichnung, Konstanten, Farben und eigenes LLM-Modell. |
@@ -31,6 +34,3 @@ Die historischen Nachweise zum Block-2-Prüfprotokoll liegen derzeit unter `docs
 ## Abgrenzung zur Evaluation
 
 [Evaluation](../evaluation/README.md) definiert, was geprüft werden soll und anhand welcher Kriterien das Verhalten beurteilt wird. Dieser Ordner hält fest, was gemacht und geprüft wurde und welche Erkenntnisse daraus entstanden sind. Neue Erkenntnisse gehören zum passenden Thema oder Prüfprotokoll; ändern sie Anforderungen oder Architekturentscheidungen, müssen auch deren zuständige Quellen nachgeführt werden.
-
-
-[Konsolidierungsstand und aktiver Betriebsauftrag](konsolidierungsstand-2026-11-16.md) hält die Rückstellung der Modellevaluation und den aktuellen Auftrag für eine produktionsnahe lokale Version fest.

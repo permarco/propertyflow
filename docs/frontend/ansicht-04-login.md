@@ -52,7 +52,7 @@ Felder haben sichtbare Beschriftungen. Der Einmalcode kann in ein Feld eingefüg
 
 ### Wireframes für Desktop, Tablet und Mobil
 
-Die Entwürfe zeigen in jeder Grösse zwei aufeinanderfolgende Zustände der Mitarbeiteranmeldung: **Code anfordern** und **Einmalcode eingeben**. Sie verwenden die gemeinsame [Gestaltungsbasis von UI2](ansicht-02-mitarbeiter-falluebersicht.md#bestätigte-schriftgrössen-abstände-und-farben) mit weisser Kopfzeile, hellem Hintergrund, weisser Formularkarte und blauer Hauptaktion. Auf Mobilgeräten nutzt die Hauptaktion die volle Formularbreite.
+Die Entwürfe zeigen in jeder Grösse zwei aufeinanderfolgende Zustände der Mitarbeiteranmeldung: **Code anfordern** und **Einmalcode eingeben**. Sie verwenden die gemeinsame [Gestaltung der Fallansichten](README.md#gemeinsame-gestaltung-der-fallansichten) mit weisser Kopfzeile, hellem Hintergrund, weisser Formularkarte und blauer Hauptaktion. Auf Mobilgeräten nutzt die Hauptaktion die volle Formularbreite.
 
 | Ansicht | Browserbreite | Entwurf |
 | --- | --- | --- |
@@ -62,45 +62,38 @@ Die Entwürfe zeigen in jeder Grösse zwei aufeinanderfolgende Zustände der Mit
 
 ## 3. Flussdiagramm · Anmeldung und Rückkehr
 
+Mieter und Mitarbeitende können ihre Anmeldung im selben Browserprofil für Web und
+MCP wiederverwenden. Der persönliche Fall-Link öffnet nur den zugehörigen Fall in
+[UI1](ansicht-01-mieter-fallansicht.md). Für die Freigabe an einen Client braucht es
+ein persönliches Konto und die Zustimmung gemäss [UC-023](../use_cases/UC-023-mcp-zugriff-delegieren.md).
+
 ```mermaid
 flowchart TD
-    Web(["Geschützte PropertyFlow-Seite öffnen"])
-    Chat(["PropertyFlow im LLM-Chat verbinden"])
-    Sitzung{"Gültige Anmeldung beim <br>gemeinsamen Anmeldedienst?"}
-    Adresse["E-Mail-Adresse eingeben und Code anfordern"]
-    Code["Neutralen Hinweis anzeigen · Einmalcode eingeben"]
-    Pruefung{"Code gültig und unverbraucht?"}
-    Fehler["Fehler anzeigen · Eingabe korrigieren oder Code neu anfordern"]
-    Anmeldung["Code verbrauchen und persönliche Sitzung eröffnen"]
-    Zugang{"Angefragter Zugang?"}
-    Berechtigung{"Zielseite für das Konto erlaubt?"}
-    Ziel(["Angeforderte Seite öffnen"])
-    KeinZugriff(["Zugriffshinweis anzeigen"])
-    Freigabe{"Angeforderte MCP-Rechte erlauben?"}
-    Austausch["Client tauscht den Autorisierungscode mit PKCE ein"]
-    Token(["Client erhält ein MCP-Zugriffstoken"])
-    Ende(["Verbindung ohne Zugriffstoken beenden"])
-
-    Web --> Sitzung
-    Chat --> Sitzung
-    Sitzung -->|"Ja"| Zugang
-    Sitzung -->|"Nein"| Adresse --> Code --> Pruefung
-    Pruefung -->|"Nein"| Fehler
-    Fehler -->|"Eingabe korrigieren"| Code
-    Fehler -->|"Neuen Code anfordern"| Adresse
-    Pruefung -->|"Ja"| Anmeldung --> Zugang
-    Zugang -->|"Web"| Berechtigung
-    Berechtigung -->|"Ja"| Ziel
-    Berechtigung -->|"Nein"| KeinZugriff
-    Zugang -->|"MCP"| Freigabe
-    Freigabe -->|"Ja"| Austausch --> Token
-    Freigabe -->|"Nein"| Ende
+    Web(["Geschützte Seite öffnen"]) --> Sitzung
+    Chat(["MCP-Client verbinden"]) --> Sitzung
+    Sitzung{"Gültige Sitzung im<br/>selben Browserprofil?"}
+    Sitzung -->|Nein| Adresse["E-Mail-Adresse eingeben<br/>und Code anfordern"]
+    Adresse --> Code["Neutralen Hinweis anzeigen<br/>und Einmalcode eingeben"]
+    Code --> Pruefung{"Code gültig und<br/>Konto berechtigt?"}
+    Pruefung -->|Ja| Anmeldung["Code verbrauchen und<br/>Sitzung eröffnen"]
+    Pruefung -->|Nein| Fehler["Fehler anzeigen"]
+    Fehler -->|Eingabe korrigieren| Code
+    Fehler -->|Neuen Code anfordern| Adresse
+    Anmeldung --> Zugang
+    Sitzung -->|Ja| Zugang{"Welcher Zugang?"}
+    Zugang -->|Web| Recht{"Zielseite erlaubt?"}
+    Recht -->|Ja| Ziel(["Zielseite öffnen"])
+    Recht -->|Nein| KeinZugriff(["Zugriffshinweis anzeigen"])
+    Zugang -->|MCP| Freigabe{"Dem Client die<br/>angeforderten Rechte<br/>erteilen?"}
+    Freigabe -->|Ja| Tausch["Autorisierungscode<br/>mit PKCE einlösen"]
+    Tausch --> Token(["Client erhält Zugriffstoken"])
+    Freigabe -->|Nein| Ende(["Kein Zugriffstoken"])
 ```
 
 ## 4. Übergänge und serverseitige Prüfungen
 
 - Code-Anforderung, Gültigkeit, Einmalverwendung und Kontozuordnung folgen den [Regeln für E-Mail-Einmalcodes](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung). Für die Mitarbeiterrolle gilt die serverseitige Prüfung nach [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen).
-- Beim Verbinden eines Clients setzt PropertyFlow nach der Anmeldung die geprüfte OAuth-Anfrage fort. Die Person kann die [MCP-Delegation](../specifications/fallzugriff-und-sicherheit.md#gemeinsame-anmeldung-und-mcp-delegation) erlauben oder ablehnen.
+- Beim Verbinden eines Clients setzt PropertyFlow nach der Anmeldung die geprüfte OAuth-Anfrage fort. Die Person kann die [MCP-Delegation](../specifications/fallzugriff-und-sicherheit.md#gemeinsame-anmeldung-und-mcp-delegation) erlauben oder ablehnen. Die Prüfung bei jedem Aufruf und den Widerruf beschreibt [UC-023](../use_cases/UC-023-mcp-zugriff-delegieren.md#main-success-scenario).
 - Öffnet die Person eine [Schreibbestätigung](../architecture/adr/ADR-006-mcp-mieterwerkzeuge-und-nachrichtenfreigabe.md#ablauf-der-bestätigung) ohne gültige Sitzung, gelangt sie nach der Anmeldung zurück zur Bestätigungsseite. Erst dort entscheidet sie über die vorbereitete Aktion.
 
 ## 5. Prüfkriterien

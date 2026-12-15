@@ -1,7 +1,7 @@
 # Screen 02 – Mitarbeiter-Fallübersicht
 
 **Projekt:** PropertyFlow – FFHS CAS AISE  
-**Status:** Fachliche Spezifikation und Desktop-Gestaltung bestätigt, einschliesslich JPG und konsolidierter Bedienung vom 10.10.2026. Desktop- und responsive Gestaltung sind bestätigt; die lokale Frontend-Demo implementiert; produktive Integrationen bleiben offen.
+**Status:** Fachliche Spezifikation, Bedienung und Gestaltung für Desktop und mobile Ansichten sind bestätigt. Den technischen Stand zeigt die [Umsetzungsmatrix zu UC-002](../use_cases/umsetzungsstand-2026-11-16.md#uc-002).
 
 **Stand:** 10.10.2026\
 **Zielgruppe:** Angemeldete Mitarbeitende der Immobilienbewirtschaftung mit Mitarbeiterrolle\
@@ -9,7 +9,7 @@
 
 ## 1. Bestandsaufnahme und Verbindlichkeit
 
-Diese Spezifikation beschreibt die eigenständige Mitarbeiter-Fallübersicht. Zusammen mit der [Mieter-Fallansicht](ansicht-01-mieter-fallansicht.md) und der [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) bildet sie die vereinbarten drei Screens. Unter `src` liegt bisher das Anwendungsgrundgerüst mit Hello-World-Funktion und Tests; die fachlichen Screens sind noch nicht implementiert.
+Diese Spezifikation beschreibt die eigenständige Mitarbeiter-Fallübersicht. Zusammen mit der [Mieter-Fallansicht](ansicht-01-mieter-fallansicht.md) und der [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) bildet sie die vereinbarten drei Screens.
 
 **Bestehende Grundlage:** [UC-002](../use_cases/UC-002-mieteranliegen-anzeigen.md) verlangt mindestens Referenz, Kurzbeschreibung, Dringlichkeit und Bearbeitungsstatus, verständliche Leer-/Fehlerzustände und die Auswahl eines Falls für [UC-003](../use_cases/UC-003-mieteranliegen-details-anzeigen.md). Dringlichkeit darf nicht allein durch Farbe erkennbar sein. Die [Vision](../vision.md) und [ADR-001](../architecture/adr/ADR-001-grundarchitektur.md) begründen schnelle fachliche Orientierung und manuelle Bearbeitbarkeit bei KI-Ausfall.
 
@@ -85,7 +85,11 @@ Die [Dringlichkeitsbewertung](../specifications/dringlichkeitsbewertung.md) defi
 
 Interne Problemhinweise bleiben gemäss FALL-05/FALL-06 am Fall nachvollziehbar, werden aber nicht in der Übersicht angezeigt, auch nicht als Zusatz in anderen Spalten. Bei aktiven Fällen zeigt der Bearbeitungsstatus «Mitarbeiterprüfung erforderlich» den Prüfbedarf. Die Darstellung der Gründe wird bei Screen 03 konkretisiert. Allgemeine Lade-, Such- und Aktualisierungsfehler der Übersicht bleiben verständlich sichtbar. Es werden keine Live-Abfragen an LLM, Maildienst oder Camunda pro Tabellenzeile vorausgesetzt.
 
-**Farbkennzeichnung – vereinbart:** Die Dringlichkeitsanzeige verwendet die bestätigte zentrale Zuordnung aus [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die Bezeichnung bleibt immer als Text sichtbar. UI2 verwendet die bestätigte gemeinsame [Gestaltungsbasis aus UI3](ansicht-03-mitarbeiter-falldetail.md#21-gemeinsame-gestaltung-und-änderungskarten): helle Oberfläche, weisse Karten, dunkle Schrift, dezente Rahmen und Blau für Aktionen, passend zu den JPGs (bestätigt am 10.10.2026). Die Desktop-Listengestaltung ist gemäss Abschnitt 8.1 bestätigt. Dringlichkeitsfarben sind in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt; die übrigen Farbcodes sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt; Kontrastnachweise folgen in der Umsetzung; die bestätigten Listenfunktionen bleiben massgeblich.
+Die Dringlichkeitsanzeige verwendet die Farben aus [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung).
+Die Bezeichnung bleibt immer als Text sichtbar. Für die übrigen Farben gilt die
+[gemeinsame Gestaltung der Fallansichten](README.md#gemeinsame-gestaltung-der-fallansichten).
+Die [Desktop-Ansicht](#81-breiter-bildschirm--standardansicht) und die vereinbarten
+Listenfunktionen bleiben massgeblich.
 
 ### Bestätigte responsive Darstellung
 
@@ -97,7 +101,7 @@ Interne Problemhinweise bleiben gemäss FALL-05/FALL-06 am Fall nachvollziehbar,
 | 768–1199 px | Kompakte Ansicht mit umgebrochenem Kopf |
 | Unter 768 px | Mobile Ansicht mit einer Spalte |
 
-**Geändert am 12.10.2026:** Auf allen Bildschirmbreiten bleiben Anwendungskopf und die untere Seitennavigation sichtbar. Die Fallliste scrollt im verfügbaren Bereich dazwischen; in der Tabellenansicht bleiben auch die Spaltenüberschriften sichtbar. Titel, Filter und Trefferzahl stehen oberhalb der Liste. Bei geringer Höhe ist der Filterbereich auf 35 % der sichtbaren Fensterhöhe begrenzt und separat scrollbar. Es gibt kein horizontales Scrollen; lange Wörter und Referenzen dürfen umbrechen. Bedienelemente bleiben mindestens 44 px hoch. Unter 768 px gelten 16 px Seitenrand, 24 px allgemeine Seitentitel (kompakte Falltitel in UI1/UI3: 22 px) und weiterhin 16 px Nachrichtentext. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken; Filter- und Listenbereich sind unabhängig scrollbar und per Tastatur erreichbar.
+**Geändert am 12.10.2026:** Auf allen Bildschirmbreiten bleiben Anwendungskopf und die untere Seitennavigation sichtbar. Die Fallliste scrollt im verfügbaren Bereich dazwischen. In der Tabellenansicht bleiben auch die Spaltenüberschriften sichtbar. Titel, Filter und Trefferzahl stehen oberhalb der Liste. Bei geringer Höhe ist der Filterbereich auf 35 % der sichtbaren Fensterhöhe begrenzt und separat scrollbar. Lange Wörter und Referenzen dürfen umbrechen, damit die Seite ohne horizontales Scrollen auskommt. Für den Seitentitel gilt bei geringer Fensterhöhe die [Ausnahme der Fallübersicht](#bestätigte-schriftgrössen-abstände-und-farben). Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken. Filter- und Listenbereich sind unabhängig scrollbar und per Tastatur erreichbar.
 
 Unter 1200 px ersetzen Fallkarten die Tabelle. Jede Karte zeigt dieselben sieben Angaben mit Beschriftungen in der bisherigen Feldreihenfolge; die Case-ID öffnet das Detail. Die Suche steht oben über die ganze Breite. Darunter folgen Dringlichkeitsfilter und Sortierauswahl für Spalte und Richtung einschliesslich Standardsortierung.
 
@@ -115,56 +119,18 @@ Unter 768 px stehen die Filter untereinander. Der Toggle «Abgeschlossene Fälle
 
 ### Bestätigte Schriftgrössen, Abstände und Farben
 
-**Bestätigt am 10.10.2026:** Die folgenden Werte gelten gemeinsam für UI1, UI2 und UI3. Sie konkretisieren die JPG-Gestaltung für die Umsetzung; die JPGs sind keine pixelgenauen Farbreferenzen. Grössen sind in CSS-Pixeln angegeben. Die Schriftfamilie ist Inter mit der Systemschrift des Geräts als Fallback; halbfett entspricht Schriftgewicht 600, normal 400.
+Die Fallübersicht verwendet die [gemeinsamen Gestaltungswerte](README.md#gemeinsame-gestaltung-der-fallansichten)
+für Tabellen, Formulare, Statusanzeigen und Aktionen. Sie enthält keine Nachrichtenblasen.
 
-| Textelement | Grösse / Gewicht |
-|---|---|
-| Allgemeine Seitentitel | 30 px / 600; unter 768 px 24 px; in UI2 bei Fensterhöhe bis 600 px unabhängig von der Breite 20 px |
-| Kompakte Falltitel in UI1/UI3 | 24 px / 600; unter 768 px 22 px; ersetzt für diese Fallköpfe die frühere Angabe 30/24 px |
-| Kartenüberschrift | 20 px / 600 |
-| Nachrichtentext, Formulare und Tabellen | 16 px / 400 |
-| Buttons und Feldbeschriftungen | 14 px / 600 |
-| Zeitangaben und ergänzende Informationen | 14 px / 400 |
-
-Nachrichtentexte erhalten einen Zeilenabstand von 1,5.
-
-| Abstand / Form | Wert |
-|---|---|
-| Seitenrand Desktop / Mobil | 24 px / 16 px |
-| Abstand zwischen Karten | 16 px |
-| Innenabstand Karten | 20 px |
-| Innenabstand Nachrichtenblasen | 16 px |
-| Abstand zwischen Nachrichten | 12 px |
-| Abstand Feldlabel zum Feld | 8 px |
-| Mindesthöhe Buttons und Eingabefelder | 44 px |
-| Eckenradius Karten | 10 px |
-| Eckenradius Felder und Buttons | 6 px |
-| Rahmenstärke | 1 px |
-
-| Grundfarbe | Farbcode |
-|---|---|
-| Seitenhintergrund | `#F2F8FC` |
-| Karten und Eingabefelder | `#FFFFFF` |
-| Haupttext | `#172033` |
-| Ergänzende Texte und Zeitangaben | `#52627A` |
-| Kartenrahmen | `#DCE5EF` |
-| Eingabefeldrahmen | `#8292A8` |
-| Aktionen und Links | `#006FBB` |
-| Button bei Hover | `#005A99` |
-| Text auf primären Buttons | `#FFFFFF` |
-| Neutrale Statusanzeige | Hintergrund `#E9EEF5`, Text `#42536B` |
-
-**Dringlichkeitsfarben:** Farbfamilien, Hintergrund-/Textkombinationen und Verlaufskreise sind ausschliesslich in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt.
-
-Die responsive Darstellung ist im entsprechenden Abschnitt bestätigt. Die Kontrastprüfung an den tatsächlich umgesetzten Komponenten steht noch aus.
-
-UI2 verwendet die Tabellen-, Formular-, Status- und Aktionswerte; Nachrichtenblasen gehören nicht zu dieser Ansicht.
+Bei einer Fensterhöhe von **höchstens 600 px** ist der Seitentitel **20 px** gross.
+Das gilt unabhängig von der Fensterbreite und hat Vorrang vor beiden Grössen
+für allgemeine Seitentitel.
 
 ## 4. Suche, Filter und Sortierung
 
 | Bedienelement | Verhalten |
 |---|---|
-| Volltextsuche | **Vereinbart:** Mitarbeiter-Fallübersicht durchsuchen, einschliesslich gespeicherter veröffentlichter externer Nachrichten und sämtlicher gespeicherter interner Memos; externe Entwürfe ausschliessen. Die Liste aktualisiert sich nach kurzer Eingabepause automatisch; Konkretisierung: 1 Sekunde nach der letzten Textänderung. Kein Suchbutton in der normalen Bedienung. Durchsuchbare Fallfelder: Case-ID, Betreff, ursprüngliche Beschreibung und ursprüngliche bzw. bestätigte Objekt-/Wohnungsreferenz. |
+| Volltextsuche | Durchsuchbar sind Case-ID, Betreff, ursprüngliche Beschreibung sowie ursprüngliche bzw. bestätigte Objekt-/Wohnungsreferenz. Für Nachrichten und Memos gelten die [Regeln zum Suchumfang](#volltextsuche-über-fälle-und-nachrichten). Die [automatische Suche](#automatische-suche-und-filteranwendung) beginnt nach einer Eingabepause. |
 | Abgeschlossene Fälle ein-/ausblenden | **Vereinbart:** Standardmässig nur aktive Fälle. Ein Toggle im selben Stil wie die Toggles in UI3 mit der festen Beschriftung «Abgeschlossene Fälle» blendet abgeschlossene Fälle zusätzlich ein oder wieder aus. Ausgeschaltet bedeutet nur aktive Fälle; eingeschaltet bedeutet aktive und abgeschlossene Fälle. Erneutes Betätigen schaltet den Toggle wieder aus; die Bedienung ist per Maus und Tastatur möglich. Eine zusätzliche Anzeige «Nur aktive Fälle» entfällt. «Inaktiv» bezeichnet hier abgeschlossene Fälle gemäss FALL-05, keinen neuen Status. |
 | Dringlichkeit | **Vereinbart:** Filter mit «Alle» als Vorgabe, den vier Stufen gemäss [DRING-01](../specifications/dringlichkeitsbewertung.md#dring-01-fachliche-stufen) sowie «Noch nicht bewertet». Die Auswahl schränkt die Liste auf die gewählte Stufe bzw. den unbewerteten Zustand ein. |
 | Hinweise | **Vereinbart:** Keine Hinweisspalte, keine fallbezogenen Problemhinweise und kein Hinweisfilter in der Liste. |
@@ -177,7 +143,10 @@ Die Filter wirken kombiniert (UND). Suchtext und gewählte Filter bleiben sichtb
 
 ### Automatische Suche und Filteranwendung
 
-**Vereinbart am 09.10.2026:** Suche und Filter wirken ohne ausdrückliches Absenden. Für Texteingaben ist eine kurze Verzögerung von etwa 1–2 Sekunden vorgesehen; diese Spezifikation konkretisiert sie auf **1 Sekunde nach der letzten Textänderung** (Debounce). Jede weitere Eingabe startet die Wartezeit erneut. Dies gilt auch beim Löschen von Text; ein leeres Suchfeld hebt die Suchbeschränkung nach derselben kurzen Pause auf. Die Suche wartet nicht auf den nächsten 20-Sekunden-Abruf.
+Die Suche startet ohne Suchbutton **1 Sekunde nach der letzten Textänderung**. Jede weitere Eingabe
+startet die Wartezeit erneut. Das gilt auch beim Löschen. Ein leeres Suchfeld hebt
+die Suchbeschränkung nach derselben Pause auf. Die Suche läuft unabhängig von der
+[periodischen Aktualisierung](#5-aktionen-und-aktualisierung).
 
 Der Dringlichkeitsfilter und der Toggle «Abgeschlossene Fälle» wirken sofort. Dabei wird die gesamte aktuelle Such-/Filterauswahl übernommen; eine noch laufende Eingabewartezeit entfällt. Zurücksetzen wirkt ebenfalls sofort. Eine neue Suche oder Filterauswahl startet auf Seite 1 und erhält die gewählte Sortierung; Zurücksetzen stellt dagegen die vereinbarten Vorgaben wieder her.
 
@@ -244,25 +213,48 @@ Der Mitarbeiterbereich setzt eine gültige persönliche Anmeldung voraus. Den An
 
 **Vereinbart am 09.10.2026:** Auch die Mitarbeiter-Fallübersicht aktualisiert den gespeicherten Stand automatisch alle **20 Sekunden**. Damit werden zwischenzeitliche Ergebnisse der Camunda-gesteuerten Verarbeitung sichtbar, sobald PropertyFlow sie fachlich gespeichert hat. Vanilla JavaScript aktualisiert den Ergebnisbereich ohne vollständiges Seitenneuladen. Der Browser liest ausschliesslich über PropertyFlow; er fragt Camunda nicht direkt ab und startet oder beendet durch diese Abrufe keine Verarbeitung.
 
-**Bedienungs- und Fehlerverhalten:** Die nachfolgend ausdrücklich als vereinbart bezeichneten Regeln sind am 09.10.2026 bestätigt. Ergänzende technische Abläufe bleiben Konkretisierungsvorschläge.
+Die folgenden Regeln beschreiben die vereinbarte Bedienung. Ergänzende technische Abläufe bleiben Vorschläge.
 
 - Die periodische Aktualisierung erhält Suche, Filter, Ein-/Ausblenden abgeschlossener Fälle, Sortierung und aktuelle Seite. Eine Such- oder Filteränderung beginnt dagegen gemäss Abschnitt 4 auf Seite 1. Texteingaben während der kurzen Debounce-Pause werden nicht überschrieben.
 - **Vereinbart – Listenzugehörigkeit:** Status, Dringlichkeit, Trefferzahl und Listenzugehörigkeit werden aus derselben autorisierten Auswahl aktualisiert. Ein abgeschlossener Fall entfällt aus der Nur-aktiv-Auswahl; bei eingeblendeten abgeschlossenen Fällen bleibt er sichtbar, sofern die übrigen Filter passen.
-- **Vereinbart – verschobene Zeilen:** Geänderte Sortierwerte ordnen die Fälle entsprechend der gewählten Sortierung neu ein. Fokus und Leseposition bleiben soweit möglich am bisherigen Fall verankert; kein ungefragtes Scrollen zum Listenanfang. Entfällt der fokussierte Fall, wird der Fokus kontrolliert auf den Ergebnisbereich gesetzt und die Änderung verständlich gemeldet. DOM-Aktualisierungen dürfen keine unbeabsichtigte Öffnung eines anderen Falls bewirken.
-- **Vereinbart – entfallene Seiten:** Existiert die aktuelle Seite nach einer Aktualisierung nicht mehr, wechselt die Ansicht auf die letzte gültige Seite derselben Auswahl. Beispiel: Aus Seite 3 von 3 wird Seite 2 von 2. Eine kurze Meldung erklärt den Wechsel; Suche, Filter und Sortierung bleiben erhalten. Bei null Treffern erscheint die passende Leermeldung gemäss Abschnitt 7.
+- **Leseposition und Fokus.** Unmittelbar vor dem Austausch der Liste merkt sich die Ansicht
+  den ersten sichtbaren Fall, seinen Abstand zum oberen Rand und den Tastaturfokus.
+  Damit wird auch Scrollen während des Ladens berücksichtigt. Bei einer automatischen
+  Aktualisierung bleibt dieser Fall möglichst auf derselben Höhe. Entfällt er, bleibt
+  die Scrollposition erhalten, soweit es die neue Liste erlaubt.
+- Der Tastaturfokus bleibt beim bisherigen Fall. Entfällt dieser Fall, erhält der
+  Ergebnisbereich den Fokus und ein Hinweis erklärt die Änderung. Ein Klick darf nach
+  dem Verschieben einer Zeile keinen anderen Fall öffnen. Wer Suche, Filter, Sortierung
+  oder Seite bewusst ändert, beginnt oben in der Ergebnisliste.
+- **Entfallene Seite.** Existiert die angezeigte Seite nach einer Aktualisierung nicht
+  mehr, erscheint die letzte gültige Seite mit einem [Hinweis zum Seitenwechsel](#85-mehrere-seiten-und-änderungen-bei-aktualisierung).
+  Suche, Filter und Sortierung bleiben erhalten. Bei null Treffern gilt die passende
+  [Leermeldung](#7-zustände-und-fehlerfälle--darstellungsvorschlag).
 - Höchstens eine Listenanfrage läuft gleichzeitig; Live-Suche, Filterabrufe und periodische Aktualisierung werden gemeinsam koordiniert. Während der Debounce-Pause und eines Such-/Filterabrufs startet kein zusätzlicher 20-Sekunden-Abruf. Bereits bei Änderung der Eingabe oder Auswahl gelten ältere Antworten als überholt und werden verworfen; eine noch laufende Anfrage wird beendet oder die neueste Auswahl anschliessend verarbeitet. Ein ausgeblendeter Tab pausiert automatische Abrufe; bei Rückkehr wird die aktuelle Auswahl neu gelesen und danach das Intervall fortgesetzt.
-- **Vereinbart – Ladefehler:** Scheitert der erste Abruf, erscheint «Die Fallübersicht konnte nicht geladen werden.» mit «Erneut versuchen». Scheitert eine spätere Aktualisierung, bleiben zuletzt erfolgreich gelesene Daten sichtbar, ergänzt um «Aktualisierung momentan nicht möglich. Stand: …» mit dem letzten erfolgreichen Lesezeitpunkt. Fehlgeschlagene Abrufe erzeugen keine falsche Leerliste. Technische Wiederholungen erfolgen verzögert; konkrete Abstände bleiben festzulegen, Rate Limits beachten gegebenenfalls `Retry-After`.
-- Bei fehlender oder abgelaufener Anmeldung stoppt die Ansicht die Abrufe, entfernt die sichtbaren Falldaten und verweist auf die Anmeldung nach UC-006. Bei gültiger Anmeldung ohne Mitarbeiterberechtigung zeigt sie stattdessen einen Zugriffshinweis ohne Falldaten. Ein technischer Ladefehler folgt dem zuvor beschriebenen Fehlerverhalten. Jeder Abruf wahrt die Datenabgrenzung nach ZUG-04.
+- **Ladefehler.** Beim ersten Abruf erscheint im Fehlerfall «Die Fallübersicht konnte
+  nicht geladen werden.» mit «Erneut versuchen». Ein Fehler darf keine leere Liste
+  vortäuschen. Bei einer fehlgeschlagenen Aktualisierung bleiben die zuletzt geladene
+  Liste, Suche und Filter sichtbar. «Aktualisierung momentan nicht möglich. Stand: …»
+  nennt den letzten erfolgreichen Lesezeitpunkt.
+- «Erneut versuchen» lädt die Liste ohne parallelen Abruf. Sobald das Laden gelingt,
+  verschwindet der Fehlerhinweis. Automatische Wiederholungen erfolgen verzögert und
+  beachten gegebenenfalls `Retry-After`. Die genauen Abstände sind noch offen.
+- **Verweigerter Lesezugriff.** Bei HTTP 401 oder 403 verschwinden Falldaten und
+  Trefferzahlen. Die Ansicht stoppt automatische und manuelle Listenabrufe. Fehlt
+  die Anmeldung oder ist sie abgelaufen, bietet die Ansicht die Anmeldung nach UC-006 an.
+  Fehlt bei gültiger Anmeldung die Mitarbeiterberechtigung, erscheint ein
+  Zugriffshinweis. Bei jedem Seitenaufruf prüft PropertyFlow die Berechtigung gemäss
+  [ZUG-04](../specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen).
 - «Zuletzt aktualisiert am …» bezeichnet den letzten erfolgreichen Lesezeitpunkt, nicht die letzte fachliche Falländerung. Manuelles Aktualisieren bleibt verfügbar; ohne JavaScript erfolgt Aktualisierung über erneuten Seitenaufruf.
 
 Die gesamte Liste kann aktive Fälle enthalten, auch wenn einzelne Fälle abgeschlossen wurden; ein einzelner Abschluss beendet daher das Listen-Polling nicht. Hintergrundverarbeitung läuft unabhängig vom Seitenwechsel weiter. Die technische Route für ergänzende Leseabrufe wird im Servicevertrag konkretisiert.
 
-### Geplanter HTTP-Vertrag – neuer Vorschlag, keine vorhandenen Controller
+### Lesezugriffe auf Fallliste und Falldetail
 
 | Methode und Route | Zweck |
 |---|---|
 | `GET /mitarbeiter/faelle` | Berechtigte Fallübersicht, validierte Such-/Filter-/Sortier-/Seitenparameter; SSR. |
-| `GET /mitarbeiter/faelle/{caseId}` | Separat autorisiertes Falldetail gemäss UC-003; Route im nächsten Screen abstimmen. |
+| `GET /mitarbeiter/faelle/{caseId}` | Separat autorisiertes Falldetail gemäss UC-003. |
 
 Case-ID ist hier eine Referenz im Mitarbeiterbereich und gewährt allein keinen Zugriff. Mieter-Tokenlinks bleiben getrennt. GETs sind rein lesend. Serverseitig werden Parameterlängen, zulässige Filter-/Sortierwerte und Seitengrenzen geprüft; konkrete technische Namen und Grenzwerte folgen im Servicevertrag.
 
@@ -297,7 +289,7 @@ Die Übersicht enthält keine Mieter-Zugriffstokens, verschlüsselten Versandkop
 
 **Abgleich am 09.10.2026:** Die Grundansichten und ergänzenden Zustandsausschnitte bilden die bestätigten UI2-Entscheidungen ab. Die Ausschnitte zeigen alternative Zustände derselben Seite; unveränderte Bereiche werden nicht jedes Mal wiederholt.
 
-Die Skizze bildet die vereinbarten Listenfunktionen ab. Für schmale Bildschirme sind Fallblöcke mit sieben Angaben sowie Suche, Filter und Sortierauswahl darüber vereinbart. Die Desktop-Gestaltung ist mit dem JPG in Abschnitt 8.1 bestätigt; Farbfamilien folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die gemeinsamen Gestaltungswerte sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt. Die responsive Darstellung ist bestätigt; Kontrastnachweise werden bei der Umsetzung erbracht. Alle Beispieldaten sind fiktiv. «Aktiv» ist die Filtergruppe, die Statusspalte zeigt die fachlichen Bearbeitungsstatus aus FALL-05.
+Die Skizze bildet die vereinbarten Listenfunktionen ab. Für schmale Bildschirme sind Fallblöcke mit sieben Angaben sowie Suche, Filter und Sortierauswahl darüber vereinbart. Das JPG in Abschnitt 8.1 zeigt die bestätigte Desktop-Gestaltung. Die Farbfamilien folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Die [responsive Darstellung](#bestätigte-responsive-darstellung) ist bestätigt. Alle Beispieldaten sind fiktiv. «Aktiv» ist die Filtergruppe, die Statusspalte zeigt die fachlichen Bearbeitungsstatus aus FALL-05.
 
 ### 8.1 Breiter Bildschirm – Standardansicht
 
@@ -347,7 +339,7 @@ Pagination-Links ohne Ziel sind deaktiviert. Lange Texte werden umbrochen, fachl
 
 ### 8.2 Schmaler Bildschirm
 
-**Vereinbart am 09.10.2026:** Jeder Fall erscheint als kompakter, beschrifteter Block mit denselben sieben Angaben untereinander und derselben Feldreihenfolge. Suche und Filter stehen oberhalb der Fallblöcke. Case-ID bleibt Link. Die Sortierauswahl darüber bietet die Standardsortierung und alternativ jede der sieben Spalten mit auf-/absteigender Richtung und demselben Pfeil ↑ bzw. ↓; alle sieben Angaben bleiben auch auf schmalen Bildschirmen verfügbar. Schrift und gemeinsame Abstände sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt; die Umschaltbreiten sind im Abschnitt «Bestätigte responsive Darstellung» festgelegt.
+**Vereinbart am 09.10.2026:** Jeder Fall erscheint als kompakter, beschrifteter Block mit denselben sieben Angaben untereinander und derselben Feldreihenfolge. Suche und Filter stehen oberhalb der Fallblöcke. Case-ID bleibt Link. Die Sortierauswahl darüber bietet die Standardsortierung und alternativ jede der sieben Spalten mit auf-/absteigender Richtung und demselben Pfeil ↑ bzw. ↓. Alle sieben Angaben bleiben auch auf schmalen Bildschirmen verfügbar. Für Schrift und Abstände gilt die [Gestaltung der Fallübersicht](#bestätigte-schriftgrössen-abstände-und-farben). Die [responsive Darstellung](#bestätigte-responsive-darstellung) legt die Umschaltbreiten fest.
 
 ```text
 PropertyFlow · Mitarbeiterbereich
@@ -478,12 +470,14 @@ Suche, Filter und Sortierung gelten vor der Seitenaufteilung und bleiben beim Bl
 **Entfallene Seite:** Wenn bei unveränderter Auswahl aus drei Seiten zwei werden, folgt der Wechsel auf die letzte gültige Seite mit kurzer Erklärung. Die Textfassung konkretisiert die bestätigte Rückmeldung aus Abschnitt 5.
 
 ```text
-Die bisherige Seite entfällt. Sie sehen jetzt die letzte verfügbare Seite.
+Die bisherige Seite ist nicht mehr verfügbar. Seite 2 wird angezeigt.
 100 Treffer · Fälle 51–100
 [Rückwärts]       Seite 2 von 2       [Vorwärts – deaktiviert]
 ```
 
-**Verschobene Zeilen:** Neue Mieternachrichten oder geänderte wirksame Dringlichkeiten ordnen Zeilen gemäss gewählter Sortierung neu ein. Kein ungefragter Sprung zum Listenanfang; Fokus und Leseposition bleiben soweit möglich am bisherigen Fall. Entfällt ein fokussierter Fall, wird der Fokus kontrolliert auf den Ergebnisbereich gesetzt. Eine laufende Aktualisierung darf keinen unbeabsichtigten Klick auf einen anderen Fall auslösen. Ein abgeschlossener Fall entfällt aus der Standardauswahl; die Aktualisierung der Liste läuft weiter.
+Ändern sich der letzte Mieterkontakt oder die Dringlichkeit, kann ein Fall in der
+gewählten Sortierung die Position wechseln. Für [Leseposition und Fokus](#5-aktionen-und-aktualisierung)
+gelten dieselben Regeln wie beim Wegfall eines abgeschlossenen Falls aus der Standardauswahl.
 
 ### 8.6 Leere Liste und keine Suchtreffer
 
@@ -530,12 +524,15 @@ Ein fehlgeschlagener Abruf zeigt weder eine erfolgreiche leere Liste noch einen 
 ```text
 Fallübersicht
 Aktualisierung momentan nicht möglich. Stand: 09.10.2026, 11:00
+[Erneut versuchen]
 
 ... bisherige Suche, Filter und zuletzt erfolgreich gelesene Liste ...
 ... bisherige Seitennavigation ...
 ```
 
-Der angegebene Stand bleibt der letzte erfolgreiche Lesezeitpunkt. Bei einem technischen Ladefehler bleiben vorhandene Daten und Eingaben erhalten. Ein erfolgreicher Abruf entfernt den Fehlerhinweis und aktualisiert den Stand. Bei Sitzungsablauf oder fehlender Berechtigung gilt das Zugriffsverhalten aus Abschnitt 5. Konkrete technische Wiederholungsabstände bleiben dort zu konkretisieren.
+Der Zeitstempel ändert sich erst nach dem nächsten erfolgreichen Abruf.
+[Abschnitt 5](#5-aktionen-und-aktualisierung) beschreibt die Wiederholung und
+das Verhalten bei abgelaufener Sitzung oder fehlender Berechtigung.
 
 ### 8.8 Abdeckung der bestätigten Entscheidungen
 
@@ -567,22 +564,22 @@ Als Modulzuordnung wird ein fallbezogener Lesevertrag über `caseprocessing` vor
 
 - **ÜB-AK-01:** Die Übersicht zeigt je berechtigtem Fall Referenz, Betreff als Kurzbeschreibung, Dringlichkeit bzw. eindeutig fehlende Bewertung und fachlichen Status. Die sieben Spalten aus Abschnitt 3 sind vollständig enthalten. Eine zusätzliche Zusammenfassung, eine Hinweisspalte oder fallbezogene Problemhinweise in anderen Spalten werden weder auf breiten noch auf schmalen Bildschirmen ausgegeben.
 - **ÜB-AK-02:** Dringlichkeit und Status bleiben ohne Farbwahrnehmung verständlich. Die Farbe folgt [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung); die Bewertungsquelle wird in UI2 nicht angezeigt. Anzeige, Filter und Sortierung verwenden die wirksame Stufe; eine abweichende Systembewertung überschreibt keine manuelle Einstufung.
-- **ÜB-AK-03:** Standardmässig erscheinen nur aktive Fälle; unbewertete Fälle zuerst, innerhalb dieser Gruppe nach ältestem letztem Mieterkontakt. Bewertete Fälle werden nach Dringlichkeit und danach Letzter Aktion des Mieters (ältester Kontakt zuerst) sortiert. Alle sieben Spalten sind per Spaltentitel sortierbar: erster Klick ↑/aufsteigend, zweiter Klick ↓/absteigend, dritter Klick wieder ↑. Ein Wechsel der Spalte startet aufsteigend; nur die gewählte Spalte zeigt den Richtungspfeil und einen entsprechenden zugänglichen Sortierzustand. «Fall» sortiert nach Betreff A–Z bzw. Z–A. Suche und Filter bleiben erhalten, die Sortierung startet auf Seite 1; der Toggle blendet abgeschlossene Fälle zusätzlich ein und wieder aus. Suche, Filter, Sortierung, Pagination und manuelles Aktualisieren funktionieren ohne JavaScript und erhalten die Auswahl. Der Toggle zeigt seinen Zustand ohne zusätzliche Anzeige «Nur aktive Fälle». «Filter zurücksetzen» ist als rechtsbündiger Button in derselben Filterzeile sichtbar. Es gibt keinen Aktualisieren-Button und keinen sichtbaren Sortiererklärungstext; Browser-Neuladen und automatische Aktualisierung bleiben verfügbar. Noch offene Sortierdetails werden vor Umsetzung ergänzt.
+- <a id="ueb-ak-03"></a>**ÜB-AK-03:** Standardmässig erscheinen nur aktive Fälle; unbewertete Fälle zuerst, innerhalb dieser Gruppe nach ältestem letztem Mieterkontakt. Bewertete Fälle werden nach Dringlichkeit und danach Letzter Aktion des Mieters (ältester Kontakt zuerst) sortiert. Alle sieben Spalten sind per Spaltentitel sortierbar: erster Klick ↑/aufsteigend, zweiter Klick ↓/absteigend, dritter Klick wieder ↑. Ein Wechsel der Spalte startet aufsteigend; nur die gewählte Spalte zeigt den Richtungspfeil und einen entsprechenden zugänglichen Sortierzustand. «Fall» sortiert nach Betreff A–Z bzw. Z–A. Suche und Filter bleiben erhalten, die Sortierung startet auf Seite 1; der Toggle blendet abgeschlossene Fälle zusätzlich ein und wieder aus. Suche, Filter, Sortierung, Pagination und manuelles Aktualisieren funktionieren ohne JavaScript und erhalten die Auswahl. Der Toggle zeigt seinen Zustand ohne zusätzliche Anzeige «Nur aktive Fälle». «Filter zurücksetzen» ist als rechtsbündiger Button in derselben Filterzeile sichtbar. Es gibt keinen Aktualisieren-Button und keinen sichtbaren Sortiererklärungstext; Browser-Neuladen und automatische Aktualisierung bleiben verfügbar. Noch offene Sortierdetails werden vor Umsetzung ergänzt.
 - **ÜB-AK-04:** Falllink öffnet den richtigen, erneut autorisierten Fall auf einer separaten Detailseite. Direktaufruf und manipulierte Parameter erweitern keine Rechte. Die Gestaltung der Rücknavigation ist Screen 03 vorbehalten.
-- **ÜB-AK-05:** Eine erfolgreich geladene Standardauswahl ohne aktive Fälle zeigt «Heute nichts zu bearbeiten.» auf breiten und schmalen Bildschirmen; dies gilt auch für ein System ohne Fälle. Abgeschlossene Fälle bleiben über den Toggle erreichbar. Ein neuer aktiver Fall wird durch die laufende Aktualisierung sichtbar. Eine erfolglose Suche oder ein einschränkender Filter zeigt dagegen «Keine Fälle für diese Auswahl.»; vorhandene aktive Fälle ausserhalb der Auswahl werden nicht als erledigt dargestellt. Ladefehler und fehlende Zugriffsrechte erzeugen keine dieser Erfolgsmeldungen. Ein Listenfehler wird nicht als erfolgreich geladene Teilliste dargestellt.
+- <a id="ueb-ak-05"></a>**ÜB-AK-05:** Eine erfolgreich geladene Standardauswahl ohne aktive Fälle zeigt «Heute nichts zu bearbeiten.» auf breiten und schmalen Bildschirmen; dies gilt auch für ein System ohne Fälle. Abgeschlossene Fälle bleiben über den Toggle erreichbar. Ein neuer aktiver Fall wird durch die laufende Aktualisierung sichtbar. Eine erfolglose Suche oder ein einschränkender Filter zeigt dagegen «Keine Fälle für diese Auswahl.»; vorhandene aktive Fälle ausserhalb der Auswahl werden nicht als erledigt dargestellt. Ladefehler und fehlende Zugriffsrechte erzeugen keine dieser Erfolgsmeldungen. Ein Listenfehler wird nicht als erfolgreich geladene Teilliste dargestellt.
 - **ÜB-AK-06:** KI-/Mail-/Camunda-Ausfälle schliessen einen gespeicherten Fall nicht; fachlicher Status und intern gespeicherte Problemhinweise bleiben getrennt. Die Liste zeigt bei den Prüfgründen aus FALL-05 den Status «Mitarbeiterprüfung erforderlich», aber keine Problemhinweise. Details bleiben für Berechtigte lesbar. Mitarbeiteraktionen setzen die Freigabe durch den Fallprozess voraus. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow)
 - **ÜB-AK-07:** HTML-/Script-Inhalte in Betreff und Objektangaben bleiben Text; Liste, Zähler und Datenantworten enthalten nur berechtigte Inhalte und keine Tokengeheimnisse.
 - **ÜB-AK-08:** Bei Änderung oder Abschluss zwischen Liste und Detail wird der aktuelle Stand gelesen; Screen 02 löst keine Nachrichten, E-Mails oder Prozessaktionen aus.
-- **ÜB-AK-09:** Tastaturbedienung und schmale Darstellung erreichen alle Filter, Werte und Falllinks. Auf schmalen Bildschirmen erscheinen je Fall die sieben beschrifteten Angaben untereinander; Suche, Filter und die Sortierauswahl mit ↑/↓ stehen darüber. Case-ID bleibt Link. Zeitpunktdarstellung berücksichtigt Sommerzeit in Europe/Zurich.
-- **ÜB-AK-10:** Texteingaben aktualisieren die Liste ohne Suchbutton nach einer Sekunde ohne weitere Textänderung; weitere Eingaben starten die Wartezeit erneut. Leeren des Suchfelds hebt die Suchbeschränkung auf. Filteränderungen wirken sofort und berücksichtigen den aktuellen Suchtext; Zurücksetzen stellt die Vorgaben sofort wieder her. Suche und Filterwechsel starten auf Seite 1. Periodische Abrufe alle 20 Sekunden erhalten dagegen die gewählte Seite und Auswahl. Debounce, Suchabruf und Polling erzeugen keine überlappenden Listenanfragen. Fokus und Eingabetext bleiben erhalten; veraltete Antworten überschreiben keine neuere Auswahl. Ein gezielter Ablauf mit schnellem Tippen, unmittelbar folgendem Filterwechsel und verspäteter Antwort prüft dies. Ohne JavaScript bleibt der Formular-Fallback nutzbar.
-- **ÜB-AK-11:** Ausgeblendeter Tab, langsame Anfrage, Netzwerkfehler und Rate Limit prüfen Pausieren, höchstens eine laufende Anfrage, verzögerte Wiederholung und sichtbare Aktualisierungsfehler. Ein fehlgeschlagener Erstabruf zeigt «Die Fallübersicht konnte nicht geladen werden.» mit «Erneut versuchen». Bei fehlgeschlagener späterer Aktualisierung bleiben vorhandene Daten mit «Aktualisierung momentan nicht möglich. Stand: …» und dem letzten erfolgreichen Lesezeitpunkt sichtbar. Bei abgelaufener Anmeldung oder entzogener Mitarbeiterberechtigung stoppen die Abrufe und sichtbare Falldaten werden entfernt. Bei abgelaufener Anmeldung ist der Anmeldeweg nach UC-006 verfügbar. Bei gültiger Anmeldung ohne Mitarbeiterberechtigung erscheint ein Zugriffshinweis. Geänderte Sortierwerte ordnen Zeilen neu ein, ohne zum Listenanfang zu springen; die Leseposition bleibt soweit möglich erhalten und ein Klick darf nicht unbeabsichtigt einen anderen Fall öffnen. Ein abgeschlossener Fall entfällt aus der Standardliste, beendet aber das Listen-Polling nicht. Abrufe haben keine fachlichen Seiteneffekte und greifen nicht direkt auf Camunda zu.
-- **ÜB-AK-12:** Maximal 50 Fälle erscheinen je Seite. Bei 51 passenden Fällen ist der weitere Fall über «Vorwärts» erreichbar und «Rückwärts» führt zurück. Filter und Sortierung gelten für die gesamte Treffermenge und bleiben beim Seitenwechsel erhalten. Entfällt Seite 3 von 3, wechselt die Ansicht auf Seite 2 von 2 und erklärt den Wechsel kurz. Suche, Filter und Sortierung bleiben erhalten. Bei null Treffern erscheint die zur Auswahl passende Leermeldung gemäss ÜB-AK-05; Randseiten bleiben korrekt bedienbar. Die Seitenangabe steht nur unten bei der Navigation, nicht zusätzlich über der Tabelle.
-- **ÜB-AK-13:** Vollständige Wörter und Teilwörter am Wortanfang, innerhalb und am Wortende liefern den zugehörigen Fall. Gross-/Kleinschreibung wird ignoriert: «heiz», «Heiz» und «HEIZ» sowie «heiz KALT» und «HEIZ kalt» liefern bei ansonsten gleicher Auswahl jeweils dieselben Treffer. Bei mehreren Suchwörtern müssen alle als vollständiges Wort oder Teilwort im selben Fall vorkommen; sie dürfen auf Fallfelder, veröffentlichte externe Nachrichten und gespeicherte interne Memos verteilt sein oder im selben Wort vorkommen. «Heiz ausfall» findet «Heizungsausfall». «Heiz kalt» findet «Heizung» im Betreff zusammen mit «kalt» in einer veröffentlichten Nachricht oder einem gespeicherten Memo. Fehlt «kalt» oder steht es ausschliesslich in einem externen Entwurf, wird dieser Fall nicht gefunden. Suchwörter in unterschiedlichen Fällen werden nicht zu einem Treffer kombiniert. Mehrere Fundstellen erzeugen keinen doppelten Fall. Suche, Filter und Sortierung werden vor Pagination angewandt und bei automatischer Aktualisierung erhalten. Sonderzeichen werden in Eingabe und Inhalten gleichermassen ignoriert: «REQ2026001» findet «REQ-2026-001», «Heiz, kalt!» liefert dieselben Treffer wie «Heiz kalt». Reine Sonderzeicheneingaben wirken wie eine leere Suche. Leerzeichen bleiben Suchworttrenner; ein nach Bereinigung verbleibendes fehlendes Suchwort schliesst den Fall weiterhin aus. Originaltexte bleiben unverändert.
-- **ÜB-AK-14:** Zwei angemeldete Mitarbeitende mit Mitarbeiterrolle finden bei gleicher Auswahl dieselben Fälle und internen Memos. Ein ausschliesslich in einem externen Entwurf vorhandener Marker erzeugt keinen Suchtreffer. Ohne gültige Anmeldung und Mitarbeiterrolle liefern auch direkte Suchaufrufe gemäss ZUG-04 keine Treffer, Zähler oder Fundstellen. Suche erweitert keine zulässigen Kommunikations-LLM-Grundlagen.
-- **ÜB-AK-15:** Die Spalte «Letzte Aktion des Mieters» zeigt im vereinbarten Zeitmodell die letzte gespeicherte Mieter-Nachricht bzw. ohne weitere Nachricht die Einreichung. Seitenaufrufe, interne Memos und System-/Verwaltungsnachrichten verändern den Wert nicht. Neue Mieter-Nachrichten aktualisieren ihn beim nächsten erfolgreichen Abruf; Datumssortierung funktioniert in beide Richtungen. Auf breiten Bildschirmen stehen Datum und Uhrzeit in einer Zeile; auf schmalen Bildschirmen ist ein Umbruch zulässig.
-- **ÜB-AK-16:** Der Dringlichkeitsfilter bietet «Alle», «Kritisch», «Hoch», «Normal», «Niedrig» und «Noch nicht bewertet». Standard ist «Alle». Die Auswahl wirkt zusammen mit Volltextsuche und dem Ein-/Ausblenden abgeschlossener Fälle, beginnt auf Seite 1 und bleibt bei Sortierung, Seitenwechsel und automatischer Aktualisierung erhalten. «Filter zurücksetzen» stellt «Alle» wieder her.
+- <a id="ueb-ak-09"></a>**ÜB-AK-09:** Tastaturbedienung und schmale Darstellung erreichen alle Filter, Werte und Falllinks. Auf schmalen Bildschirmen erscheinen je Fall die sieben beschrifteten Angaben untereinander; Suche, Filter und die Sortierauswahl mit ↑/↓ stehen darüber. Case-ID bleibt Link. Zeitpunktdarstellung berücksichtigt Sommerzeit in Europe/Zurich.
+- <a id="ueb-ak-10"></a>**ÜB-AK-10:** Texteingaben aktualisieren die Liste ohne Suchbutton nach einer Sekunde ohne weitere Textänderung; weitere Eingaben starten die Wartezeit erneut. Leeren des Suchfelds hebt die Suchbeschränkung auf. Filteränderungen wirken sofort und berücksichtigen den aktuellen Suchtext; Zurücksetzen stellt die Vorgaben sofort wieder her. Suche und Filterwechsel starten auf Seite 1. Periodische Abrufe alle 20 Sekunden erhalten dagegen die gewählte Seite und Auswahl. Debounce, Suchabruf und Polling erzeugen keine überlappenden Listenanfragen. Fokus und Eingabetext bleiben erhalten; veraltete Antworten überschreiben keine neuere Auswahl. Ein gezielter Ablauf mit schnellem Tippen, unmittelbar folgendem Filterwechsel und verspäteter Antwort prüft dies. Ohne JavaScript bleibt der Formular-Fallback nutzbar.
+- <a id="ueb-ak-11"></a>**ÜB-AK-11:** Ausgeblendeter Tab, langsame Anfrage, Netzwerkfehler und Rate Limit prüfen Pausieren, höchstens eine laufende Anfrage, verzögerte Wiederholung und sichtbare Aktualisierungsfehler. Ein fehlgeschlagener Erstabruf zeigt «Die Fallübersicht konnte nicht geladen werden.» mit «Erneut versuchen». Bei fehlgeschlagener späterer Aktualisierung bleiben vorhandene Daten mit «Aktualisierung momentan nicht möglich. Stand: …» und dem letzten erfolgreichen Lesezeitpunkt sichtbar. Bei abgelaufener Anmeldung oder entzogener Mitarbeiterberechtigung stoppen die Abrufe und sichtbare Falldaten werden entfernt. Bei abgelaufener Anmeldung ist der Anmeldeweg nach UC-006 verfügbar. Bei gültiger Anmeldung ohne Mitarbeiterberechtigung erscheint ein Zugriffshinweis. Geänderte Sortierwerte ordnen Zeilen neu ein, ohne zum Listenanfang zu springen; die Leseposition bleibt soweit möglich erhalten und ein Klick darf nicht unbeabsichtigt einen anderen Fall öffnen. Ein abgeschlossener Fall entfällt aus der Standardliste, beendet aber das Listen-Polling nicht. Abrufe haben keine fachlichen Seiteneffekte und greifen nicht direkt auf Camunda zu.
+- <a id="ueb-ak-12"></a>**ÜB-AK-12:** Maximal 50 Fälle erscheinen je Seite. Bei 51 passenden Fällen ist der weitere Fall über «Vorwärts» erreichbar und «Rückwärts» führt zurück. Filter und Sortierung gelten für die gesamte Treffermenge und bleiben beim Seitenwechsel erhalten. Entfällt Seite 3 von 3, wechselt die Ansicht auf Seite 2 von 2 und erklärt den Wechsel kurz. Suche, Filter und Sortierung bleiben erhalten. Bei null Treffern erscheint die zur Auswahl passende Leermeldung gemäss ÜB-AK-05; Randseiten bleiben korrekt bedienbar. Die Seitenangabe steht nur unten bei der Navigation, nicht zusätzlich über der Tabelle.
+- <a id="ueb-ak-13"></a>**ÜB-AK-13:** Vollständige Wörter und Teilwörter am Wortanfang, innerhalb und am Wortende liefern den zugehörigen Fall. Gross-/Kleinschreibung wird ignoriert: «heiz», «Heiz» und «HEIZ» sowie «heiz KALT» und «HEIZ kalt» liefern bei ansonsten gleicher Auswahl jeweils dieselben Treffer. Bei mehreren Suchwörtern müssen alle als vollständiges Wort oder Teilwort im selben Fall vorkommen; sie dürfen auf Fallfelder, veröffentlichte externe Nachrichten und gespeicherte interne Memos verteilt sein oder im selben Wort vorkommen. «Heiz ausfall» findet «Heizungsausfall». «Heiz kalt» findet «Heizung» im Betreff zusammen mit «kalt» in einer veröffentlichten Nachricht oder einem gespeicherten Memo. Fehlt «kalt» oder steht es ausschliesslich in einem externen Entwurf, wird dieser Fall nicht gefunden. Suchwörter in unterschiedlichen Fällen werden nicht zu einem Treffer kombiniert. Mehrere Fundstellen erzeugen keinen doppelten Fall. Suche, Filter und Sortierung werden vor Pagination angewandt und bei automatischer Aktualisierung erhalten. Sonderzeichen werden in Eingabe und Inhalten gleichermassen ignoriert: «REQ2026001» findet «REQ-2026-001», «Heiz, kalt!» liefert dieselben Treffer wie «Heiz kalt». Reine Sonderzeicheneingaben wirken wie eine leere Suche. Leerzeichen bleiben Suchworttrenner; ein nach Bereinigung verbleibendes fehlendes Suchwort schliesst den Fall weiterhin aus. Originaltexte bleiben unverändert.
+- <a id="ueb-ak-14"></a>**ÜB-AK-14:** Zwei angemeldete Mitarbeitende mit Mitarbeiterrolle finden bei gleicher Auswahl dieselben Fälle und internen Memos. Ein ausschliesslich in einem externen Entwurf vorhandener Marker erzeugt keinen Suchtreffer. Ohne gültige Anmeldung und Mitarbeiterrolle liefern auch direkte Suchaufrufe gemäss ZUG-04 keine Treffer, Zähler oder Fundstellen. Suche erweitert keine zulässigen Kommunikations-LLM-Grundlagen.
+- <a id="ueb-ak-15"></a>**ÜB-AK-15:** Die Spalte «Letzte Aktion des Mieters» zeigt im vereinbarten Zeitmodell die letzte gespeicherte Mieter-Nachricht bzw. ohne weitere Nachricht die Einreichung. Seitenaufrufe, interne Memos und System-/Verwaltungsnachrichten verändern den Wert nicht. Neue Mieter-Nachrichten aktualisieren ihn beim nächsten erfolgreichen Abruf; Datumssortierung funktioniert in beide Richtungen. Auf breiten Bildschirmen stehen Datum und Uhrzeit in einer Zeile; auf schmalen Bildschirmen ist ein Umbruch zulässig.
+- <a id="ueb-ak-16"></a>**ÜB-AK-16:** Der Dringlichkeitsfilter bietet «Alle», «Kritisch», «Hoch», «Normal», «Niedrig» und «Noch nicht bewertet». Standard ist «Alle». Die Auswahl wirkt zusammen mit Volltextsuche und dem Ein-/Ausblenden abgeschlossener Fälle, beginnt auf Seite 1 und bleibt bei Sortierung, Seitenwechsel und automatischer Aktualisierung erhalten. «Filter zurücksetzen» stellt «Alle» wieder her.
 
-- **ÜB-AK-17:** Die zusätzliche Spalte «Wiedervorlage» ist auf breiten und schmalen Bildschirmen sichtbar und in beiden Richtungen sortierbar. Aufsteigend stehen frühere vor späteren Terminen, absteigend umgekehrt. Fälle ohne Termin stehen in beiden Richtungen zuletzt und zeigen «–». Gleiche Termine bleiben über die eindeutige Fallreferenz stabil sortiert. Sortieren berücksichtigt die gesamte Treffermenge vor der Seiteneinteilung. Setzen, Ändern, Löschen in UI3 und das Aufheben nach einer Mieternachricht werden beim nächsten erfolgreichen Abruf konsistent in Termin, Status und gewählter Reihenfolge angezeigt. Nach dem Aufheben durch eine Mieternachricht zeigt die Liste «–» und «Mitarbeiterprüfung erforderlich». Die Standardsortierung bleibt erhalten, solange keine Spaltensortierung gewählt wird.
+- <a id="ueb-ak-17"></a>**ÜB-AK-17:** Die zusätzliche Spalte «Wiedervorlage» ist auf breiten und schmalen Bildschirmen sichtbar und in beiden Richtungen sortierbar. Aufsteigend stehen frühere vor späteren Terminen, absteigend umgekehrt. Fälle ohne Termin stehen in beiden Richtungen zuletzt und zeigen «–». Gleiche Termine bleiben über die eindeutige Fallreferenz stabil sortiert. Sortieren berücksichtigt die gesamte Treffermenge vor der Seiteneinteilung. Setzen, Ändern, Löschen in UI3 und das Aufheben nach einer Mieternachricht werden beim nächsten erfolgreichen Abruf konsistent in Termin, Status und gewählter Reihenfolge angezeigt. Nach dem Aufheben durch eine Mieternachricht zeigt die Liste «–» und «Mitarbeiterprüfung erforderlich». Die Standardsortierung bleibt erhalten, solange keine Spaltensortierung gewählt wird.
 - **ÜB-AK-18:** Auf jeder Seite des Mitarbeiterbereichs zeigt der Anwendungskopf «Angemeldet als» mit Name und geschäftlicher E-Mail-Adresse des aktuellen Mitarbeiterkontos neben «Abmelden», auf breiten und schmalen Bildschirmen. Melden sich nacheinander zwei Mitarbeitende im selben Browser an, zeigt jede Seite nur das jeweils aktuelle Konto. Manipulierte Parameter oder Formularfelder ändern die Anzeige nicht. Ohne gültige Anmeldung erscheint keine Kontoanzeige; nach dem Abmelden zeigt auch die Zurück-Navigation des Browsers keine Kontodaten mehr an.
 
 Diese Kriterien werden nach Abstimmung bei der späteren Umsetzung geprüft. Für diese Dokumentänderung werden keine Anwendungstests oder Messwerte als ausgeführt behauptet.
@@ -601,34 +598,27 @@ Entscheidungen, fachliche Prüfung und Verantwortung verbleiben bei Marco. KI al
 
 | Thema | Vereinbarter Stand |
 |---|---|
-| Liste und Detail | **Vereinbart:** Eigene Mitarbeiter-Falldetailseite als dritter Screen; kein gleichzeitiges Detailpanel. Rücknavigation wird bei Screen 03 besprochen. |
-| Spaltenumfang | **Vereinbart:** Die sieben Spalten aus Abschnitt 3; Betreff als Kurzbeschreibung ohne zusätzliche Zusammenfassung. Keine Hinweisspalte oder fallbezogenen Problemhinweise in der Liste. |
-| Standardauswahl und Reihenfolge | **Vereinbart:** Nur aktive Fälle, höchste Dringlichkeit zuerst, danach Letzte Aktion des Mieters, ältester Kontakt zuerst. Noch nicht bewertete Fälle stehen vor allen bewerteten Fällen, innerhalb dieser Gruppe ebenfalls ältester letzter Mieterkontakt zuerst. |
-| Spaltensortierung | **Vereinbart:** Klick auf den Spaltentitel: zuerst aufsteigend ↑, danach absteigend ↓, weitere Klicks wechseln die Richtung. «Fall» nach ursprünglichem Betreff. Weitere Sortierwerte und technischer Textvergleich folgen Abschnitt 4. |
-| Abgeschlossene Fälle | **Vereinbart:** Per Toggle «Abgeschlossene Fälle» zusätzlich einblenden und wieder ausblenden. |
-| Bearbeitungsstatus-Filter | **Vereinbart:** Wird nicht aufgenommen; Anzeige und Spaltensortierung bleiben erhalten. |
-| Suche und weitere Filter | **Vereinbart:** Volltextsuche ausschliesslich in der Mitarbeiterliste, auch in veröffentlichten Nachrichten und allen gespeicherten internen Memos; vollständige Wörter und Teilwörter ohne Unterscheidung der Gross-/Kleinschreibung und unter Ignorieren von Satz- und Sonderzeichen, bei mehreren Suchwörtern alle innerhalb desselben Falls (UND). Automatische Suche nach kurzer Eingabepause, hier auf 1 Sekunde konkretisiert; Filteränderungen wirken sofort. Dringlichkeitsfilter mit «Alle», den vier Stufen und «Noch nicht bewertet». Kein Hinweisfilter. Externe Entwürfe sind ausgeschlossen. Weitere technische Suchdetails und Trefferanzeige folgen Abschnitt 4. |
-| Aktualisierung | **Vereinbart:** Automatisch alle 20 Sekunden über PropertyFlow; manuelles Aktualisieren bleibt verfügbar. Konkretes Verhalten bei Listenänderungen siehe Abschnitt 5. |
-| Ergebnisumfang | **Vereinbart:** Maximal 50 Fälle je Seite, Scrollen innerhalb der Seite und «Vorwärts»/«Rückwärts» für weitere Treffer. |
-| Leere Standardliste | **Vereinbart:** «Heute nichts zu bearbeiten.» bei erfolgreich geladener Standardauswahl ohne aktive Fälle. Suche oder einschränkende Filter ohne Treffer erhalten eine eigene Meldung. |
-| Schmaler Bildschirm | **Vereinbart:** Fallblöcke mit sieben beschrifteten Angaben untereinander; Suche, Filter und Sortierauswahl mit ↑/↓ darüber. |
-| Verschobene Zeilen und entfallene Seiten | **Vereinbart:** Gewählte Sortierung nachführen, kein Sprung zum Listenanfang, Leseposition soweit möglich erhalten. Entfällt die Seite, auf die letzte gültige Seite wechseln und den Wechsel erklären; bei null Treffern passende Leermeldung. |
-| Ladefehler | **Vereinbart:** Erstabruf mit Fehlermeldung und «Erneut versuchen»; bei späterem Fehler vorhandene Daten mit «Aktualisierung momentan nicht möglich. Stand: …» erhalten. |
+| Liste und Detail | **Vereinbart:** Das Falldetail öffnet sich auf einer eigenen Seite. Die Übersicht enthält kein Detailpanel. Die [Rückkehr zur Fallübersicht](ansicht-03-mitarbeiter-falldetail.md#6-bestätigte-bedienung-und-randfälle) ist in UI3 geregelt. |
+| Spalten und Darstellung | [Inhalte der Fallliste](#3-inhalte-und-spalten) und [Darstellung auf schmalen Bildschirmen](#82-schmaler-bildschirm) |
+| Auswahl und Sortierung | [Standardauswahl, abgeschlossene Fälle, Filter und Sortierfolge](#4-suche-filter-und-sortierung) |
+| Volltextsuche | [Suchumfang und Treffer](#volltextsuche-über-fälle-und-nachrichten) sowie [Eingabepause und veraltete Antworten](#automatische-suche-und-filteranwendung) |
+| Aktualisierung und Seiten | [Manuelle und automatische Abrufe](#5-aktionen-und-aktualisierung) sowie [Seitengrösse, Leseposition und entfallene Seiten](#85-mehrere-seiten-und-änderungen-bei-aktualisierung) |
+| Leere Liste und Fehler | [Leermeldungen](#86-leere-liste-und-keine-suchtreffer) und [Ladefehler](#87-lade--und-aktualisierungsfehler) |
 
 **Fachlicher Abschluss am 09.10.2026:** Die Listenfunktionen, Suche, Filter, Sortierung und Bedienungsregeln sind festgelegt, einschliesslich schmaler Ansicht, verschobener Zeilen, entfallener Seiten und Ladefehler. Für die Umsetzung verbleiben technischer Textvergleich, Such- und Leseverträge, Parametergrenzen und Wiederholungsabstände. Die Desktop-Gestaltung wurde am 10.10.2026 gemäss Abschnitt 8.1 bestätigt; die responsive Darstellung und die gemeinsamen Gestaltungswerte sind ebenfalls bestätigt. Diese Konkretisierungen öffnen die bestätigten Listenentscheidungen nicht erneut.
 
 Die [Dringlichkeitsbewertung](../specifications/dringlichkeitsbewertung.md) führt Stufen, Farben, Bewertungsablauf, Vorrang manueller Anpassungen und transparente Historie. [FALL-07](../specifications/fallverwaltung.md#fall-07-abschluss-und-zeit-danach) erlaubt den Abschluss durch Mitarbeitende sowie durch das System bei bestätigter Behebung ohne weiteren Hilfebedarf oder eindeutig fehlendem Bearbeitungsbedarf der Verwaltung nach Fachregel. Offene menschliche Entscheidungen nach [FALL-10](../specifications/fallverwaltung.md#fall-10-automatisierung-und-menschliche-freigabe) bleiben verbindlich. Beide Abschlusswege liefern den Status «Abgeschlossen» und wirken gleich auf die Listenauswahl: standardmässig ausblenden, über den Toggle weiterhin einsehbar. Eine Abschlussaktion in der Liste ist nicht vorgesehen.
 
-Zentral offen bleiben die technische Synchronisierung konkurrierender Bewertungen, konkrete Prozessübergänge und die technische Konkretisierung der vereinbarten Abschlussregeln. Entscheidungen dazu werden an der jeweiligen fachlichen Quelle ergänzt und hier verlinkt. Die [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) ist als UI3 fachlich spezifiziert, einschliesslich Verlauf links, Falldaten und Aktionen rechts sowie Rücknavigation mit erhaltener Listenauswahl. Die drei UI-Spezifikationen wurden mit den bestätigten Fachregeln abgeglichen. Der bestätigte UI2-JPG-Entwurf ist in Abschnitt 8.1 verlinkt; Die lokale Frontend-Demo ist implementiert; produktive Integrationen bleiben separat umzusetzen.
+Zentral offen bleiben die technische Synchronisierung konkurrierender Bewertungen, konkrete Prozessübergänge und die technische Konkretisierung der vereinbarten Abschlussregeln. Entscheidungen dazu werden an der jeweiligen fachlichen Quelle ergänzt und hier verlinkt. Die [Mitarbeiter-Falldetailansicht](ansicht-03-mitarbeiter-falldetail.md) ist als UI3 fachlich spezifiziert, einschliesslich Verlauf links, Falldaten und Aktionen rechts sowie Rücknavigation mit erhaltener Listenauswahl. Die drei UI-Spezifikationen wurden mit den bestätigten Fachregeln abgeglichen. Der bestätigte UI2-JPG-Entwurf ist in Abschnitt 8.1 verlinkt.
 
 ## Implementierungs- und Qualitätsnachweise
 
-Die lokale Demo und ihre Startanleitung stehen in der [README](../../dev/README.md). Das [Block-2-Prüfprotokoll](../ai-usage/block2-oberflaechen-pruefung.md#ergänzung-browser-qualitätsnachweis-und-präsentationsentscheidung) enthält ausgeführte Browser-, Streaming-, A11y- und Performance-Prüfungen einschliesslich Grenzen. Fachliche und produktive Prüfziele bleiben in der [Evaluationsgrundlage](../evaluation/evaluationsgrundlage.md) massgebend; die Demo-Nachweise ersetzen keine Produktivfreigabe.
+Das [Block-2-Prüfprotokoll](../ai-usage/block2-oberflaechen-pruefung.md#ergänzung-browser-qualitätsnachweis-und-präsentationsentscheidung)
+dokumentiert die damaligen Browser-, Streaming-, Barrierefreiheits- und Performanceprüfungen mit ihren Grenzen. Für die Fallübersicht
+beschreiben die Einträge vom 13.10.2026 die Korrekturen an
+[Leseposition und Fokus (F07)](../ai-usage/block2-oberflaechen-pruefung.md#korrektur-f07--leseposition-bei-aktualisierung)
+sowie am [Verhalten bei Ladefehlern und Zugriffsverlust (F09)](../ai-usage/block2-oberflaechen-pruefung.md#korrektur-f09--aktualisierungsfehler-und-verweigerter-zugriff).
 
-### Korrektur F07 – Leseposition bei Aktualisierung
-
-Bestätigt am 13.10.2026: Automatische Aktualisierungen verankern die Liste möglichst am ersten sichtbaren Fall und dessen Abstand zum oberen Rand. Entfällt dieser Fall, wird die bisherige Scrollposition soweit innerhalb der neuen Liste möglich erhalten. Position und Fokus werden unmittelbar vor dem Austausch erfasst, damit Scrollen während einer laufenden Anfrage berücksichtigt wird. Entfällt die aktuelle Seite, erscheint «Die bisherige Seite ist nicht mehr verfügbar. Seite X wird angezeigt.»; Suche, Filter und Sortierung bleiben erhalten. Bewusste Such-, Filter-, Sortier- und Seitenwechsel beginnen dagegen oben. Ein entfallener fokussierter Fall wird gemeldet und der Fokus auf den Ergebnisbereich gesetzt. Implementiert in propertyflow.js; Syntaxprüfung ausgeführt, neue Testdateien bleiben dem parallel arbeitenden Testagenten vorbehalten.
-
-### Korrektur F09 – Aktualisierungsfehler und verweigerter Zugriff
-
-Am 13.10.2026 bestätigt: Bei fehlgeschlagenem Leseabruf bleiben letzter Stand und Eingaben erhalten; «Erneut versuchen» startet einen erneuten Abruf ohne parallele Anfrage. Nach erfolgreicher Detailaktualisierung verschwindet die Lesefehlermeldung. Bei ausdrücklicher Lesezugriffsverweigerung (HTTP 401/403) werden Falldaten ausgeblendet und weitere automatische/manuelle AJAX-Abrufe sowie Speichern gesperrt. Ungesendeter Nachrichtentext bleibt lesbar und kopierbar, ohne Veröffentlichung. Ein bewusster Seiten-Neuaufruf prüft den Zugriff erneut. Ein POST-403 allein wird nicht als Lesezugriffsverlust gewertet, da er auch einen ungültigen CSRF-Nachweis bedeuten kann. Testdateien des parallel arbeitenden Agenten bleiben unverändert.
+Den lokalen Start beschreibt die [Entwicklungsanleitung](../../dev/README.md#starten-und-stoppen).
+Für die fachlichen Prüfziele gilt die [Evaluationsgrundlage](../evaluation/evaluationsgrundlage.md).
+Die damaligen Ergebnisse ersetzen keine Produktivfreigabe.

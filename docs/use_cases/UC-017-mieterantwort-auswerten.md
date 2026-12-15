@@ -5,21 +5,23 @@
 **Use Case ID:** UC-017  
 **Use Case Name:** Mieterantwort auswerten  
 **Primary Actor:** Camunda-Fallprozess  
-**Supporting Actor:** PropertyFlow-Worker und zuständige Anwendungsdienste  
+**Supporting Actors:** PropertyFlow-Worker, zuständige Anwendungsdienste und Modellanbieter\
 **Goal:** Für jede offene Rückfrage feststellen, ob die neue Mieternachricht sie eindeutig beantwortet.  
-**Status:** Im integrierten Backend technisch umgesetzt: `ConversationEvaluationService` und `TenantReplyService` werten Mieterantworten im Camunda-Teilprozess «Gespräch auswerten» aus und speichern Auswertung und Antwortbedarf. Eine Aussage über die vollständige Modellqualität ist damit nicht verbunden. [Umsetzungsmatrix](umsetzungsstand-2026-11-16.md)
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-017)
 
 ## Use-Case-Diagramm
 
 ```mermaid
 flowchart LR
 AKTEUR["Camunda-Fallprozess (System)"]:::participant
+MODELL["LLM-Anbieter (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
     UC(["UC-017 · Mieterantwort auswerten"]):::goal
 end
 
 AKTEUR --- UC
+UC --- MODELL
 classDef participant fill:#1e293b,stroke:#94a3b8,color:#ffffff
 classDef goal fill:#334155,stroke:#6d8eae,color:#ffffff
 style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff

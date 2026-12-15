@@ -1,7 +1,7 @@
 # Screen 03 – Mitarbeiter-Falldetailansicht
 
 **Projekt:** PropertyFlow – FFHS CAS AISE\
-**Status:** Gestaltung und Zielablauf der Fallbearbeitung dokumentiert. Die lokale Frontend-Demo enthält noch die bisherige direkte Statusauswahl.\
+**Status:** Gestaltung und Zielablauf der Fallbearbeitung dokumentiert. Den technischen Stand zeigt die [Umsetzungsmatrix zu UC-003](../use_cases/umsetzungsstand-2026-11-16.md#uc-003).\
 **Stand:** 13.11.2026\
 **Zielgruppe:** Angemeldete Mitarbeitende mit Mitarbeiterrolle\
 **Darstellung:** Eigene SSR-Seite mit Thymeleaf und gezieltem Vanilla JavaScript
@@ -36,11 +36,13 @@ Fachliche Regeln werden in den zentralen Quellen gepflegt. UI3 beschreibt ihre B
 
 **Bestätigt am 10.10.2026 – Scrollverhalten auf breiten Bildschirmen:** Nur der Verlauf in der linken Hälfte ist separat scrollbar. «Nachricht verfassen» mit Eingabe, Aktionen und KI-Vorschlag steht als eigener fester Bereich darunter ausserhalb dieses Scrollbereichs. Das Scrollen des Verlaufs verschiebt weder diesen Eingabebereich noch die rechte Hälfte mit Falldaten und Aktionen oder den gemeinsamen Kopf. Die Arbeitsfläche nutzt die verfügbare Bildschirmhöhe bis auf einen schmalen unteren Aussenabstand; zusätzliche Höhe kommt insbesondere dem Verlauf zugute. Linker Eingabebereich und rechter Arbeitsbereich reichen bis zur gemeinsamen unteren Kante.
 
-**Korrektur vom 21.10.2026 – erreichbare KI-Aktionen:** Reicht die verfügbare Höhe trotz verkleinerter Textbox nicht für Eingabe und KI-Vorschlag, scrollt der Inhalt des fest verankerten Eingabebereichs unabhängig. «Vorschlag übernehmen» und die übrigen Aktionen müssen vollständig erreichbar bleiben. Der Verlauf behält mindestens 200 CSS-Pixel Höhe; Kopf und rechte Spalte werden beim Scrollen des Eingabebereichs nicht verschoben. Die damaligen Browser-Regressionstests (`ai-layout.test.mjs`, mit der Demo in #44 entfernt; derzeit ohne Ersatz) prüften lange Vorschläge bei 1440 × 900, 1366 × 768, 1280 × 600 und 390 × 844 Pixeln einschliesslich Übernahme ohne Veröffentlichung.
+Reicht die verfügbare Höhe trotz verkleinerter Textbox nicht für Eingabe und KI-Vorschlag, scrollt der Inhalt des fest verankerten Eingabebereichs unabhängig. «Vorschlag übernehmen» und die übrigen Aktionen müssen vollständig erreichbar bleiben. Der Verlauf behält mindestens 200 CSS-Pixel Höhe. Kopf und rechte Spalte werden beim Scrollen des Eingabebereichs nicht verschoben.
 
 **Ebenfalls bestätigt:** Wenn der rechte Inhalt die verfügbare Bildschirmhöhe überschreitet, ist die rechte Hälfte ebenfalls unabhängig scrollbar. Scrollen in einer Hälfte verschiebt die andere Hälfte und den gemeinsamen Kopf nicht. Auf schmalen Bildschirmen gilt die bestätigte Reihenfolge Kopf → Falldaten und Aktionen → Verlauf mit Nachrichteneingabe; die Seite wird als Ganzes gescrollt.
 
-Die hier beschriebenen Bedienelemente und die nachfolgenden Gestaltungsentscheidungen sind bestätigt. Dringlichkeitsfarben sind in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt; Schriftgrössen, Abstände und übrige Farbcodes sind im Abschnitt «Bestätigte Schriftgrössen, Abstände und Farben» festgelegt. Weitere komponentenspezifische Masse und Kontrastnachweise werden bei der Umsetzung konkretisiert. Auf schmalen Bildschirmen gilt Kopf → Falldaten und Aktionen → Verlauf mit Nachrichteneingabe; die Seite wird als Ganzes gescrollt.
+Die beschriebenen Bedienelemente und die [Gestaltung dieser Ansicht](#bestätigte-schriftgrössen-abstände-und-farben) sind bestätigt.
+Auf schmalen Bildschirmen folgen auf den Kopf zuerst die Falldaten und Aktionen,
+dann der Verlauf mit Nachrichteneingabe. Die Seite scrollt als Ganzes.
 
 **Bestätigt am 10.10.2026 – Vergrössern der Nachrichtentextbox:** Auf breiten Bildschirmen lässt sich die Textbox durch Ziehen nach unten ausschliesslich in der Höhe vergrössern; seitliches Vergrössern ist ausgeschlossen. Der unten verankerte Eingabebereich wächst dabei nach oben und verkleinert den Verlauf darüber. Der Senden-Button bleibt sichtbar. Der Verlauf behält mindestens 200 CSS-Pixel Höhe. Sobald diese Grenze erreicht ist, lässt sich die Textbox nicht weiter vergrössern; längerer Text scrollt innerhalb der Textbox. Beim Verkleinern erhält der Verlauf den Platz zurück. Nachrichten und ungesendeter Text bleiben erhalten. Kopf und rechte Spalte bleiben unverändert. Aktionen und der sichtbare KI-Vorschlag werden bei der verfügbaren Höhe mitberücksichtigt.
 
@@ -48,7 +50,9 @@ Unter 1200 px wächst die Textbox automatisch mit dem Inhalt von mindestens 96 p
 
 ### 2.1 Gemeinsame Gestaltung und Änderungskarten
 
-**Konsolidierter Gestaltungsstand am 10.10.2026:** Helle Oberfläche mit weissen Karten, dunkler gut lesbarer Schrift, dezenten Rahmen, abgerundeten Ecken und Blau als gemeinsame Aktionsfarbe, passend zu den JPGs (bestätigt am 10.10.2026). Diese gemeinsame Gestaltungsbasis ist in UI1, UI2 und UI3 bestätigt; ihre jeweiligen Abläufe bleiben massgeblich. Dringlichkeitsfarben folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung). Status und Prüfbedarf sind davon visuell unterscheidbar. Eine zusätzliche Farblegende «Gestaltungsbasis» gehört nicht zur Anwendungsoberfläche.
+Das Falldetail verwendet die [gemeinsame Gestaltung der Fallansichten](README.md#gemeinsame-gestaltung-der-fallansichten).
+Die Dringlichkeitsfarben folgen [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung).
+Status und Prüfbedarf sind davon visuell unterscheidbar. Eine zusätzliche Farblegende «Gestaltungsbasis» gehört nicht zur Anwendungsoberfläche.
 
 Geschlossene Karten für Dringlichkeit und Wiedervorlage zeigen nur ihre Bezeichnung und die vom Prozess freigegebene Aktion. Sie wiederholen die aktuellen Werte aus dem Kopf nicht. Beim Aufklappen ist die gespeicherte Dringlichkeit vorausgewählt. Bei Wiedervorlage ist ein vorhandener Termin in der Eingabe erkennbar. Der Kopf zeigt bis zum erfolgreichen Speichern den bestätigten Stand. «Abbrechen» schliesst die Bearbeitung ohne Übernahme. Die optionale interne Begründung folgt Abschnitt 3. Die Karte «Abschluss» zeigt den Button ohne zusätzlichen Hinweis «Abschluss erfordert Bestätigung». Beim Auslösen öffnet sich der Bestätigungsdialog.
 
@@ -64,7 +68,11 @@ Das [bestätigte JPG der Mitarbeiter-Falldetailansicht](design/ansicht-03-mitarb
 | 768–1199 px | Kompakte Ansicht mit umgebrochenem Kopf |
 | Unter 768 px | Mobile Ansicht mit einer Spalte |
 
-Unter 1200 px scrollt die ganze Seite; Kopf und Eingabebereiche sind nicht feststehend. Die Desktop-Regel mit mindestens 200 px Verlauf gilt dort nicht. Es gibt kein horizontales Scrollen; lange Wörter und Referenzen dürfen umbrechen. Bedienelemente bleiben mindestens 44 px hoch. Unter 768 px gelten 16 px Seitenrand, 24 px allgemeine Seitentitel (kompakte Falltitel in UI1/UI3: 22 px) und weiterhin 16 px Nachrichtentext. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken; diese bleiben durch Seitenscrollen erreichbar.
+Unter 1200 px scrollt die ganze Seite. Kopf und Eingabebereiche scrollen mit.
+Die Mindesthöhe von 200 px für den Verlauf gilt nur auf dem Desktop.
+Lange Wörter und Referenzen dürfen umbrechen, damit die Seite ohne horizontales
+Scrollen auskommt. Die Bildschirmtastatur darf keine Aktionen dauerhaft verdecken.
+Sie bleiben durch Seitenscrollen erreichbar.
 
 Unter 1200 px wechseln die zwei Spalten zu dieser Reihenfolge: Fallkopf → Falldaten und Aktionen → Verlauf → Nachricht verfassen → KI-Vorschlag. Status, Dringlichkeit und Wiedervorlage stehen unter dem Titel und dürfen umbrechen. Änderungskarten sind beim Öffnen der Ansicht zunächst geschlossen; beim Aufklappen erscheint der gespeicherte Wert vorausgewählt.
 
@@ -84,50 +92,12 @@ Nachrichtentextboxen wachsen unter 1200 px automatisch mit dem Inhalt von mindes
 
 ### Bestätigte Schriftgrössen, Abstände und Farben
 
-**Bestätigt am 10.10.2026:** Die folgenden Werte gelten gemeinsam für UI1, UI2 und UI3. Sie konkretisieren die JPG-Gestaltung für die Umsetzung; die JPGs sind keine pixelgenauen Farbreferenzen. Grössen sind in CSS-Pixeln angegeben. Die Schriftfamilie ist Inter mit der Systemschrift des Geräts als Fallback; halbfett entspricht Schriftgewicht 600, normal 400.
+Für das Falldetail gelten die [gemeinsamen Gestaltungswerte](README.md#gemeinsame-gestaltung-der-fallansichten).
 
-| Textelement | Grösse / Gewicht |
-|---|---|
-| Allgemeine Seitentitel | 30 px / 600; unter 768 px 24 px |
-| Kompakte Falltitel in UI1/UI3 | 24 px / 600; unter 768 px 22 px; ersetzt für diese Fallköpfe die frühere Angabe 30/24 px |
-| Kartenüberschrift | 20 px / 600 |
-| Nachrichtentext, Formulare und Tabellen | 16 px / 400 |
-| Buttons und Feldbeschriftungen | 14 px / 600 |
-| Zeitangaben und ergänzende Informationen | 14 px / 400 |
-
-Nachrichtentexte erhalten einen Zeilenabstand von 1,5.
-
-| Abstand / Form | Wert |
-|---|---|
-| Seitenrand Desktop / Mobil | 24 px / 16 px |
-| Abstand zwischen Karten | 16 px |
-| Innenabstand Karten | 20 px |
-| Innenabstand Nachrichtenblasen | 16 px |
-| Abstand zwischen Nachrichten | 12 px |
-| Abstand Feldlabel zum Feld | 8 px |
-| Mindesthöhe Buttons und Eingabefelder | 44 px |
-| Eckenradius Karten | 10 px |
-| Eckenradius Felder und Buttons | 6 px |
-| Rahmenstärke | 1 px |
-
-| Grundfarbe | Farbcode |
-|---|---|
-| Seitenhintergrund | `#F2F8FC` |
-| Karten und Eingabefelder | `#FFFFFF` |
-| Haupttext | `#172033` |
-| Ergänzende Texte und Zeitangaben | `#52627A` |
-| Kartenrahmen | `#DCE5EF` |
-| Eingabefeldrahmen | `#8292A8` |
-| Aktionen und Links | `#006FBB` |
-| Button bei Hover | `#005A99` |
-| Text auf primären Buttons | `#FFFFFF` |
-| Neutrale Statusanzeige | Hintergrund `#E9EEF5`, Text `#42536B` |
-
-**Dringlichkeitsfarben:** Farbfamilien, Hintergrund-/Textkombinationen und Verlaufskreise sind ausschliesslich in [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbkennzeichnung) festgelegt.
-
-Die responsive Darstellung ist im entsprechenden Abschnitt bestätigt. Die Kontrastprüfung an den tatsächlich umgesetzten Komponenten steht noch aus.
-
-Nachrichtenblasen: Mieter und Immobilienverwaltung `#EEF2F7`, Systemnachrichten `#E5F5F3`. Rollen beziehungsweise die vereinbarten Icons und die interne Kennzeichnung bleiben zusätzlich sichtbar.
+Nachrichten von Mietern und Immobilienverwaltung erhalten den Hintergrund
+`#EEF2F7`, Systemnachrichten den Hintergrund `#E5F5F3`. Rollen beziehungsweise
+die vereinbarten Icons und die interne Kennzeichnung bleiben in den
+Nachrichtenblasen zusätzlich sichtbar.
 
 ## 3. Fachlich verbindliche Inhalte
 
@@ -139,7 +109,21 @@ PropertyFlow prüft bei jeder Lese- und Schreibaktion die gültige Anmeldung und
 
 UI3 bietet ausschliesslich die für Mitarbeitende freigegebenen Aktionen des aktuellen Camunda-Prozessschritts an. Solange der Prozessstart aussteht oder Camunda nicht erreichbar ist, bleibt der zuletzt bestätigte Fallstand lesbar. PropertyFlow sperrt in dieser Situation sämtliche Mitarbeiter-Schreibaktionen am Fall auch bei direkten Backend-Aufrufen. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow)
 
-Fehlt die Anmeldung oder ist sie abgelaufen, bietet die Ansicht die Anmeldung per [E-Mail-Einmalcode](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung) nach [UC-006](../use_cases/UC-006-mitarbeiter-anmelden.md) an. Sichtbare Falldaten werden entfernt und weitere automatische Abrufe gestoppt. Bei gültiger Anmeldung ohne Mitarbeiterberechtigung erscheint ein Zugriffshinweis ohne Falldaten. Abgewiesene Schreibaktionen werden nicht automatisch wiederholt.
+Verweigert der Server beim Lesen den Zugriff (HTTP 401 oder 403), blendet die Ansicht
+die Falldaten aus. Sie stoppt automatische und manuelle Aktualisierungen und sperrt
+das Speichern und Senden. Ungesendeter Nachrichtentext bleibt im geöffneten Tab
+lesbar und kopierbar. Er wird weder veröffentlicht noch nach einer erneuten Anmeldung
+automatisch übertragen.
+
+Fehlt die Anmeldung oder ist sie abgelaufen, bietet die Ansicht die Anmeldung per
+[E-Mail-Einmalcode](../specifications/fallzugriff-und-sicherheit.md#e-mail-einmalcode-für-registrierung-und-anmeldung)
+nach [UC-006](../use_cases/UC-006-mitarbeiter-anmelden.md) an. Bei gültiger Anmeldung
+ohne Mitarbeiterberechtigung erscheint ein Zugriffshinweis. Bei einem neuen Seitenaufruf
+prüft PropertyFlow den Zugriff erneut.
+
+Ein HTTP 403 beim Speichern allein belegt keinen Verlust des Lesezugriffs.
+Auch ein ungültiger CSRF-Nachweis kann dazu führen. Die Ansicht wiederholt
+abgewiesene Schreibaktionen nicht automatisch.
 
 **Bestätigt am 10.10.2026:** Der persönliche Fall-Link des Mieters hat keine zeitliche Ablauffrist. UI3 enthält keine Aktion zur Verlängerung oder zum Ersetzen dieses Links. Die Zugangsregeln werden zentral in ZUG-05 geführt.
 
@@ -393,23 +377,58 @@ Auf schmalen Bildschirmen: Kopf → Falldaten und Aktionen → Verlauf mit Einga
 
 ## 6. Bestätigte Bedienung und Randfälle
 
-Die folgenden Regeln gelten für die Bedienung des Mitarbeiterdetails.
+Die folgenden Regeln beschreiben die vereinbarte Bedienung des Mitarbeiterdetails.
 
 | Thema | Regel |
 |---|---|
-| Rückkehr zu UI2 | «Zur Fallübersicht» erhält Suche, Filter, Sortierung und zuletzt gewählte Seite. Für entfallene Seiten gelten die UI2-Regeln. |
+| Rückkehr zu UI2 | «Zur Fallübersicht» stellt Suchtext, Dringlichkeitsfilter, die Auswahl «Abgeschlossene Fälle», Sortierspalte und Sortierrichtung sowie die tatsächlich angezeigte Seite wieder her. Das gilt auch nach dem Speichern und ohne JavaScript. Für [entfallene Seiten](ansicht-02-mitarbeiter-falluebersicht.md#5-aktionen-und-aktualisierung) gelten die Regeln der Fallübersicht. |
+| Direktaufruf | Nur die lokale Fallübersicht ist als Rückkehrziel zulässig. Ohne gültiges Ziel öffnet «Zur Fallübersicht» die Standardauswahl. |
 | Aktualisierung | Alle 20 Sekunden den gespeicherten Verlauf, Status, die wirksame Dringlichkeit, den Wiedervorlagetermin und die bestätigte Objekt-/Wohnungszuordnung nachführen. Neue Nachrichten und Memos erscheinen links ohne doppelte Einträge. |
 | Neue Daten | Popup bei neuen Nachrichten/Memos und bei Status-/Dringlichkeits- oder Zuordnungsänderungen. Es zeigt den Hinweis auf neue Einträge und bei Wertänderungen alten/neuen Wert; bei mehreren Änderungen alle betroffenen Werte. «OK» schliesst den Hinweis, ohne eine fachliche Änderung freizugeben. |
 | Erhaltungsregel | Datenabgleich und Popup erhalten Mitarbeitereingabe, KI-Teiltext, vollständigen Vorschlag, übernommenen Text und Leseposition. Der laufende Stream wird weder abgebrochen noch neu gestartet. Fokus bleibt beim Datenabgleich erhalten; Popup-Fokusführung wird technisch ausgearbeitet. |
 | Konflikt beim Speichern | Vor dem Anwenden einer Mitarbeiteraktion den aktuellen Fallstand und die Prozessfreigabe prüfen. Bei Konflikt den bestätigten Stand laden und «konnte nicht erfolgreich gespeichert werden» anzeigen. Eingaben bleiben erhalten. Prüfung und Speicherung müssen konsistent gegen gleichzeitige Änderungen abgesichert sein. |
 | Camunda-Prozess noch ausstehend oder nicht erreichbar | Den zuletzt bestätigten Stand lesbar anzeigen und erklären, warum Fallaktionen nicht zur Verfügung stehen. Direkte Schreibaufrufe serverseitig abweisen. Bei einer bereits übermittelten Aktion mit unklarem Ergebnis zeigt die Ansicht den letzten bestätigten Status und lässt den Ausgang bis zur Klärung offen. |
 | Erstabruf fehlgeschlagen | «Die Fallansicht konnte nicht geladen werden.» mit «Erneut versuchen» und «Zur Fallübersicht». Erneut versuchen liest nur; es entsteht kein Fall und keine Nachricht. |
-| Aktualisierung fehlgeschlagen | Letzten bestätigten Fallstand erhalten und «Aktualisierung fehlgeschlagen» mit «Erneut versuchen» anzeigen. Den alten Stand nicht als erfolgreich aktualisiert ausgeben. Eingabe und KI-Stream bleiben erhalten. Eigenständige KI-Verbindungsfehler folgen UC-004. |
+| Aktualisierung fehlgeschlagen | «Aktualisierung fehlgeschlagen» anzeigen. Der letzte bestätigte Fallstand, die Eingabe und der KI-Stream bleiben erhalten. «Erneut versuchen» liest den Fall ohne parallelen Abruf neu. Nach erfolgreichem Laden verschwindet die Fehlermeldung. Für [verweigerten Lesezugriff](#fall-und-zugriffsrechte) gelten eigene Regeln. KI-Verbindungsfehler folgen UC-004. |
 | Fall nicht verfügbar | «Dieser Fall ist nicht verfügbar.» mit «Zur Fallübersicht», ohne Falldaten. Technische Ladefehler folgen der separaten Erstabruf-Regel. |
 | Ungesendeter Text | Vor bewusstem Verlassen/Neuladen vor Textverlust warnen, soweit der Browser dies unterstützt. Abbrechen des Seitenwechsels erhält Text. Keine automatische Speicherung oder Entwurfsablage. Leere bzw. erfolgreich gespeicherte/gesendete Eingaben lösen keine Warnung aus. |
 | Abschluss während Eingabe/Stream | Texte und laufenden Stream erhalten. Nachrichten- und Memo-Speicherung sowie Dringlichkeitsänderungen im abgeschlossenen Zustand serverseitig sperren. Eine gespeicherte Ausgabe oder ein Stream umgeht diese Sperre nicht. |
 | Suchtreffer aus UI2 | Normale Detailansicht ohne Sprung zur Fundstelle und ohne Hervorhebung. Keine zusätzliche globale Volltextsuche. |
 | Schmaler Bildschirm | Kopf → Falldaten und Aktionen → Verlauf mit Eingabe; die Seite als Ganzes scrollen. Funktionen bleiben per Tastatur erreichbar. |
+
+### Bearbeitung nach einer Aktualisierung abbrechen
+
+Für die Konfliktprüfung einer offenen Änderung gilt weiterhin der Fallstand beim
+Beginn der Bearbeitung. Eine Aktualisierung im Hintergrund überschreibt die Eingaben
+nicht. «Abbrechen» verwirft nur die Änderungen im geöffneten Formular.
+
+- Hat die Ansicht inzwischen einen neueren Stand geladen, übernimmt das Formular
+  beim Abbrechen dessen Werte und Version. Beim nächsten Öffnen sind diese Werte vorausgewählt.
+  Ohne neu geladenen Stand bleibt die bisherige Version massgeblich.
+- Wurde der Fall inzwischen abgeschlossen, zeigt die Ansicht nur noch die
+  [für abgeschlossene Fälle zulässigen Aktionen](#abschluss-und-abgeschlossene-fälle).
+- Entwürfe in anderen eingeklappten Formularen, der Nachrichtentext und der
+  KI-Vorschlag bleiben erhalten. Der laufende KI-Stream wird nicht unterbrochen.
+
+### Berücksichtigte Prüfgründe
+
+Gemäss [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow) zeigt die Box «Prüfbedarf» nur offene Gründe. Nach dem Wechsel auf «In Bearbeitung» sowie nach Setzen, Ändern oder Löschen einer Wiedervorlage zeigt das zugehörige Änderungsereignis intern «Berücksichtigter Prüfgrund: …». Die optionale interne Begründung bleibt eine separate Angabe am selben Ereignis. In der Mieteransicht fehlen beide internen Angaben.
+
+### Historische Rückfragen
+
+Nach [KOM: historischem und aktuellem Antwortbedarf](../specifications/fallkommunikation.md#historischer-und-aktueller-antwortbedarf--präzisierung-vom-13102026) bleiben ehemalige Rückfragen als «Ursprünglich: Mieterantwort erforderlich» erkennbar. Daneben stehen Beendigungsgrund und Zeitpunkt. Nur aktuell offene Rückfragen zeigen die aktive Antwortaufforderung; Wiedereröffnung aktiviert ehemalige Rückfragen nicht erneut.
+
+### Antwortbedarf bei bereits erwarteter Mieterantwort
+
+Im Status «Wartet auf Mieterantwort» ist der Schalter «Mieterantwort erforderlich» für neue Nachrichten ausgeschaltet und gesperrt: Eine Antwort wird bereits erwartet. Weitere Informationsnachrichten bleiben möglich. Nach einem Statuswechsel wird die Bedienbarkeit erneut geprüft. Bereits abgesendete Aufträge mit unbestätigtem Ergebnis behalten beim Wiederholen ihren ursprünglichen Antwortbedarf.
+
+### Gelöschte Wiedervorlage im Verlauf
+
+Das interne Löschereignis zeigt den bisherigen Termin und «keine Wiedervorlage» gemäss [FALL: Nachweis gelöschter Wiedervorlagen](../specifications/fallverwaltung.md#nachweis-gelöschter-wiedervorlagen--präzisierung-vom-13102026). Zeitpunkt und optionale interne Begründung bleiben am Ereignis sichtbar.
+
+### Unveränderte Dringlichkeit speichern
+
+Nach [DRING: unveränderter manueller Einstufung](../specifications/dringlichkeitsbewertung.md#unveränderte-manuelle-einstufung--präzisierung-vom-13102026) erzeugt erneutes Speichern derselben manuellen Stufe keinen Eintrag. Eine gleichbleibende Systembewertung kann manuell bestätigt werden: Der Kopf zeigt danach «Immobilienverwaltung» als Quelle; der Verlauf dokumentiert die Bestätigung ausschliesslich intern, ohne Stufenwechsel-Kreise.
 
 ## 7. Prüfkriterien für die spätere Umsetzung
 
@@ -470,7 +489,7 @@ Folgende Punkte gehören zur anschliessenden Prozess- und technischen Ausarbeitu
 
 **Bestätigt am 13.10.2026 – Startposition des Verlaufs:** Aktualisiert am 16.11.2026: Beim Öffnen steht der Verlauf oben; der Pfeil neben «Verlauf» wechselt zwischen neuesten und ältesten Einträgen zuerst. Die Auswahl wird im Browser für Mitarbeiter- und Mieteransicht gemeinsam gespeichert. Wer ältere Einträge liest, behält bei automatischer Aktualisierung seine Leseposition. Bei «Neueste zuerst» stehen neu hinzukommende Einträge oben. Das Zurücksetzen von «Mieterantwort erforderlich» beim Einschalten von «Intern» ist in [Abschnitt 3](#3-fachlich-verbindliche-inhalte) bestätigt. Die bestehenden Regeln zu Textbestand, externem Antwortbedarf und Zurücksetzen nach erfolgreicher Speicherung gelten verbindlich.
 
-JPG-Entwürfe und eine lokale Frontend-Demo liegen vor. Produktive Service-, Speicher- und Integrationsverträge bleiben separat auszuarbeiten.
+Die [JPG-Entwürfe](README.md#gestaltungsentwürfe) veranschaulichen die Anordnung.
 
 ## 9. Ergänzungen zur Darstellung vom 12.10.2026
 
@@ -483,37 +502,18 @@ Gemäss [DRING-04](../specifications/dringlichkeitsbewertung.md#dring-04-farbken
 
 ## Implementierungs- und Qualitätsnachweise
 
-Die lokale Demo und ihre Startanleitung stehen in der [README](../../dev/README.md). Das [Block-2-Prüfprotokoll](../ai-usage/block2-oberflaechen-pruefung.md#ergänzung-browser-qualitätsnachweis-und-präsentationsentscheidung) enthält ausgeführte Browser-, Streaming-, A11y- und Performance-Prüfungen einschliesslich Grenzen. Fachliche und produktive Prüfziele bleiben in der [Evaluationsgrundlage](../evaluation/evaluationsgrundlage.md) massgebend; die Demo-Nachweise ersetzen keine Produktivfreigabe.
+Das [Block-2-Prüfprotokoll](../ai-usage/block2-oberflaechen-pruefung.md#ergänzung-browser-qualitätsnachweis-und-präsentationsentscheidung)
+enthält die damaligen Browser-, Streaming-, Barrierefreiheits- und Performanceprüfungen
+mit ihren Grenzen. Für das Falldetail dokumentiert es die Korrekturen vom 13.10.2026
+zur [Rückkehr zur Fallübersicht (F06)](../ai-usage/block2-oberflaechen-pruefung.md#korrektur-f06--rückkehr-zur-fallübersicht),
+zu [Ladefehlern und Zugriffsverlust (F09)](../ai-usage/block2-oberflaechen-pruefung.md#korrektur-f09--aktualisierungsfehler-und-verweigerter-zugriff)
+und zum [Abbrechen nach einer Aktualisierung (F10)](../ai-usage/block2-oberflaechen-pruefung.md#korrektur-f10--abbrechen-nach-zwischenzeitlicher-aktualisierung).
 
+Zur Korrektur vom 21.10.2026 prüften die damaligen Browsertests die Erreichbarkeit der
+KI-Aktionen bei langen Vorschlägen und die Übernahme ohne Veröffentlichung. Die
+Fenstergrössen waren 1440 × 900, 1366 × 768, 1280 × 600 und 390 × 844 Pixel. Die Testdatei `ai-layout.test.mjs`
+wurde mit der Demo in #44 entfernt. Ein Ersatz steht noch aus.
 
-### Berücksichtigte Prüfgründe
-
-Gemäss [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow) zeigt die Box «Prüfbedarf» nur offene Gründe. Nach dem Wechsel auf «In Bearbeitung» sowie nach Setzen, Ändern oder Löschen einer Wiedervorlage zeigt das zugehörige Änderungsereignis intern «Berücksichtigter Prüfgrund: …». Die optionale interne Begründung bleibt eine separate Angabe am selben Ereignis. In der Mieteransicht fehlen beide internen Angaben.
-
-### Historische Rückfragen
-
-Nach [KOM: historischem und aktuellem Antwortbedarf](../specifications/fallkommunikation.md#historischer-und-aktueller-antwortbedarf--präzisierung-vom-13102026) bleiben ehemalige Rückfragen als «Ursprünglich: Mieterantwort erforderlich» erkennbar. Daneben stehen Beendigungsgrund und Zeitpunkt. Nur aktuell offene Rückfragen zeigen die aktive Antwortaufforderung; Wiedereröffnung aktiviert ehemalige Rückfragen nicht erneut.
-
-### Antwortbedarf bei bereits erwarteter Mieterantwort
-
-Im Status «Wartet auf Mieterantwort» ist der Schalter «Mieterantwort erforderlich» für neue Nachrichten ausgeschaltet und gesperrt: Eine Antwort wird bereits erwartet. Weitere Informationsnachrichten bleiben möglich. Nach einem Statuswechsel wird die Bedienbarkeit erneut geprüft. Bereits abgesendete Aufträge mit unbestätigtem Ergebnis behalten beim Wiederholen ihren ursprünglichen Antwortbedarf.
-
-### Gelöschte Wiedervorlage im Verlauf
-
-Das interne Löschereignis zeigt den bisherigen Termin und «keine Wiedervorlage» gemäss [FALL: Nachweis gelöschter Wiedervorlagen](../specifications/fallverwaltung.md#nachweis-gelöschter-wiedervorlagen--präzisierung-vom-13102026). Zeitpunkt und optionale interne Begründung bleiben am Ereignis sichtbar.
-
-### Unveränderte Dringlichkeit speichern
-
-Nach [DRING: unveränderter manueller Einstufung](../specifications/dringlichkeitsbewertung.md#unveränderte-manuelle-einstufung--präzisierung-vom-13102026) erzeugt erneutes Speichern derselben manuellen Stufe keinen Eintrag. Eine gleichbleibende Systembewertung kann manuell bestätigt werden: Der Kopf zeigt danach «Immobilienverwaltung» als Quelle; der Verlauf dokumentiert die Bestätigung ausschliesslich intern, ohne Stufenwechsel-Kreise.
-
-### Korrektur F06 – Rückkehr zur Fallübersicht
-
-Bestätigt und umgesetzt am 13.10.2026: Falllinks führen Suche, Dringlichkeitsfilter, Einblendung abgeschlossener Fälle, Sortierung, Richtung und die tatsächlich angezeigte Seite als Rückkehrziel mit. «Zur Fallübersicht» verwendet dieses Ziel auch nach gespeicherten Detailaktionen; der Ablauf funktioniert ohne JavaScript. Direkt geöffnete Details verwenden die Standardübersicht. Der Server akzeptiert ausschliesslich Rückkehrziele auf dem lokalen Listenpfad. HTTP-/Rendering-Tests prüfen Kontextübernahme, Speichern, Direktaufruf und das Zurückweisen externer/fremder Ziele.
-
-### Korrektur F09 – Aktualisierungsfehler und verweigerter Zugriff
-
-Am 13.10.2026 bestätigt: Bei fehlgeschlagenem Leseabruf bleiben letzter Stand und Eingaben erhalten; «Erneut versuchen» startet einen erneuten Abruf ohne parallele Anfrage. Nach erfolgreicher Detailaktualisierung verschwindet die Lesefehlermeldung. Bei ausdrücklicher Lesezugriffsverweigerung (HTTP 401/403) werden Falldaten ausgeblendet und weitere automatische/manuelle AJAX-Abrufe sowie Speichern gesperrt. Ungesendeter Nachrichtentext bleibt lesbar und kopierbar, ohne Veröffentlichung. Ein bewusster Seiten-Neuaufruf prüft den Zugriff erneut. Ein POST-403 allein wird nicht als Lesezugriffsverlust gewertet, da er auch einen ungültigen CSRF-Nachweis bedeuten kann. Testdateien des parallel arbeitenden Agenten bleiben unverändert.
-
-### Korrektur F10 – Abbrechen nach zwischenzeitlicher Aktualisierung
-
-Am 13.10.2026 bestätigt: Ein offener Editor behält seinen ursprünglichen Fallstand für die Konfliktprüfung. Eine zwischenzeitlich erfolgreich geladene Sidebar wird als aktueller Stand vorgemerkt. «Abbrechen» verwirft die Eingaben dieses Editors und ersetzt ihn durch den neuesten geladenen Stand, einschliesslich Version und vorausgewählten Werten. Andere eingeklappte Entwürfe werden nicht mitverworfen. Bei inzwischen abgeschlossenem Fall wird die Sidebar auf die zulässigen Abschlussaktionen umgestellt. Nachrichtentext, KI-Vorschlag und laufender Stream bleiben erhalten. Ohne neu geladenen Stand gilt weiterhin die bisherige Versionsprüfung. Testdateien des parallel arbeitenden Agenten bleiben unangetastet; Syntaxprüfung und Build-Ressourcenaktualisierung wurden ausgeführt.
+Die [Entwicklungsanleitung](../../dev/README.md#starten-und-stoppen) beschreibt die lokale Demo.
+Die [Evaluationsgrundlage](../evaluation/evaluationsgrundlage.md) legt die fachlichen
+Prüfziele fest. Die Demo-Nachweise ersetzen keine Produktivfreigabe.

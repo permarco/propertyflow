@@ -92,8 +92,8 @@ Camunda 8 wird als separate Orchestrierungskomponente für langlebige
 Prozesse eingesetzt. Die fachlichen Daten verbleiben in PropertyFlow,
 während Camunda den technischen Workflow-State verwaltet.
 
-Die Architekturentscheidungen sind unter `docs/architecture/adr/`
-dokumentiert.
+Die [Übersicht der Architekturentscheidungen](docs/architecture/README.md#architekturentscheidungen)
+zeigt den Status jedes ADR und verlinkt die Begründung.
 
 ## Technologie-Stack
 
@@ -101,12 +101,15 @@ dokumentiert.
 - Spring Boot
 - Spring AI
 - Camunda 8
-- PostgreSQL
+- PostgreSQL mit pgvector
 - Maven
 - Docker / Docker Compose
 
-Weitere Technologien, insbesondere für semantisches Retrieval und
-Vector Storage, werden im Verlauf des Projekts evaluiert.
+Standardmässig durchsucht PropertyFlow freigegebene Dateien nach Stichwörtern
+(`file`). Beim [lokalen Start mit `-LocalAi`](dev/README.md#lokale-ki-und-wissenssuche-adr-007)
+nutzt die Wissenssuche pgvector und lokal berechnete Embeddings (`vector`).
+Die [produktive Freigabe](docs/architecture/c4-2-container.md#aktivierung-und-abnahme)
+steht noch aus und setzt eine Bewertung der Antwortqualität voraus.
 
 ## Projektstruktur
 
@@ -126,17 +129,12 @@ propertyflow/
 │   ├── specifications/
 │   ├── use_cases/
 │   └── architecture/
+│       ├── README.md     Architekturübersicht und Status der ADRs
 │       ├── c4-1-context.md
 │       ├── c4-2-container.md
 │       ├── c4-3-components.md
 │       ├── module-structure.md
-│       └── adr/
-│           ├── ADR-001-grundarchitektur.md
-│           ├── ADR-002-camunda8-workflow-orchestrierung.md
-│           ├── ADR-003-praesentationsschicht.md
-│           ├── ADR-004-tokenbasierter-mieterzugriff.md
-│           ├── ADR-005-zugriffsmodell.md
-│           └── ADR-006-mcp-mieterwerkzeuge-und-nachrichtenfreigabe.md
+│       └── adr/          Architekturentscheidungen
 │
 ├── .run/                 IntelliJ-Startkonfigurationen
 │
@@ -210,24 +208,6 @@ architektonische Source of Truth.
 
 - [docs/architecture/module-structure.md](docs/architecture/module-structure.md)
   Interne Modulstruktur und Abhängigkeitsregeln des Backends
-
-- [docs/architecture/adr/ADR-001-grundarchitektur.md](docs/architecture/adr/ADR-001-grundarchitektur.md)
-  Entscheidung für den modularen Monolithen
-
-- [docs/architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md](docs/architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md)
-  Entscheidung für Camunda 8 zur Orchestrierung langlebiger Prozesse
-
-- [ADR-003: Präsentationsschicht](docs/architecture/adr/ADR-003-praesentationsschicht.md)
-  Entscheidung für SSR mit Thymeleaf und gezieltem Vanilla JavaScript
-
-- [ADR-004: Tokenbasierter Mieterzugriff](docs/architecture/adr/ADR-004-tokenbasierter-mieterzugriff.md)
-  Zugang ohne Benutzerkonto über einen wiederverwendbaren persönlichen Link; Hash und verschlüsselte Versandkopie
-
-- [ADR-005: Zugriffsmodell](docs/architecture/adr/ADR-005-zugriffsmodell.md)
-  Gemeinsame Anmeldung für Web und MCP sowie delegierte, widerrufbare Rechte
-
-- [ADR-006: MCP-Werkzeuge und Nachrichtenfreigabe](docs/architecture/adr/ADR-006-mcp-mieterwerkzeuge-und-nachrichtenfreigabe.md)
-  Serverseitige Bestätigung wichtiger MCP-Schreibaktionen
 
 - [Abgabe Block 3](docs/abgabe/block-3-services.md)
   Services, OpenAPI-Vertrag, MCP-Nachweis und Kommunikationsentscheid

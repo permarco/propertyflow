@@ -6,7 +6,7 @@
 **Use Case Name:** Externe Nachricht mit KI formulieren
 **Primary Actor:** Immobilienbewirtschaftung
 **Goal:** Aus einer kurzen fachlichen Mitarbeitereingabe einen freundlichen externen Nachrichtenvorschlag erzeugen, prüfen und bewusst senden.
-**Status:** Im integrierten Backend technisch umgesetzt (16.11.2026): Streaming, Abbruch, bewusste Übernahme und manueller Ersatzbetrieb. Die Modellevaluation bleibt zurückgestellt. [Annahmen](../architecture/ki-formulierung-2026-11-16.md) · [Prüfbericht](../evaluation/ki-formulierung-2026-11-16.md).
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-004) · [Annahmen](../architecture/ki-formulierung-2026-11-16.md) · [Prüfbericht](../evaluation/ki-formulierung-2026-11-16.md)
 **Fachlich präzisiert:** 10.10.2026
 
 ## Geltungsbereich
@@ -20,7 +20,7 @@ Streaming und wirksamer Abbruch betreffen in UI3 die KI-Formulierung einer exter
 ```mermaid
 flowchart LR
 MITARBEITER["Mitarbeitende der Verwaltung"]:::participant
-MODELL["LLM-Anbieter (geplant) (System)"]:::participant
+MODELL["LLM-Anbieter (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
     UC(["UC-004 · Externe Nachricht mit KI formulieren"]):::goal

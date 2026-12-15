@@ -77,7 +77,7 @@ Aktueller Stand:
 - Spring Boot 4.1.1
 - Spring AI 2.0.1
 - Camunda 8.9.19
-- PostgreSQL als relationale Zieldatenbank
+- PostgreSQL als relationale Datenbank mit pgvector für die optionale Vektorsuche
 - JPA / Hibernate für relationale Persistenz
 - Flyway für versionierte Datenbankmigrationen
 - Maven
@@ -142,13 +142,6 @@ Die wichtigsten Architekturentscheidungen der Lösungsstrategie sind:
 - Thymeleaf als serverseitige Template-Engine sowie Vanilla JavaScript für
   klar abgegrenzte interaktive Komponenten
 
-Details:
-
-- [docs/architecture/adr/ADR-001-grundarchitektur.md](architecture/adr/ADR-001-grundarchitektur.md)
-- [docs/architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md](architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md)
-- [docs/architecture/adr/ADR-003-praesentationsschicht.md](architecture/adr/ADR-003-praesentationsschicht.md)
-- [ADR-004: Tokenbasierter Mieterzugriff](architecture/adr/ADR-004-tokenbasierter-mieterzugriff.md)
-
 ## 5. Bausteinsicht und Modulgrenzen
 
 Die fachlichen Backend-Module sind:
@@ -189,6 +182,8 @@ Details:
 - LLM-Ausgaben werden als nicht vertrauenswürdige Eingaben behandelt und
   vor fachlicher Verwendung validiert.
 - RAG liefert fachlichen Kontext aus freigegebenen Wissensquellen.
+  Die [Containeransicht](architecture/c4-2-container.md#aktivierung-und-abnahme)
+  beschreibt, wann die Stichwortsuche oder die Vektorsuche aktiv ist.
 - Relevante KI-Entscheidungen und verwendete Wissensquellen müssen
   auditierbar bleiben.
 - KI-Empfehlungen ersetzen keine vorgeschriebene menschliche Fachentscheidung.
@@ -422,7 +417,8 @@ dies ist am 10.10.2026 bestätigt. Weitere technische Schutzparameter bleiben al
 Review-Vorschläge gekennzeichnet. Screens, Use-Cases und Services verweisen auf diese Quelle.
 
 [ZUG-04](specifications/fallzugriff-und-sicherheit.md#zug-04-rechte-und-vertrauensgrenzen)
-beschreibt die Zugriffsmatrix gemäss [ADR-005](architecture/adr/ADR-005-zugriffsmodell.md).
+beschreibt die Zugriffsrechte für Web und MCP. Der zugehörige Vorschlag steht
+in [ADR-005](architecture/adr/ADR-005-zugriffsmodell.md).
 Ein freiwilliges Mieterkonto zeigt alle Fälle mit derselben aktuellen Kontaktadresse
 wie die verifizierte Konto-Adresse. Für UI2 und UI3 melden sich Mitarbeitende mit
 einem E-Mail-Einmalcode an. Die Verwaltung legt die Konten an und vergibt die
@@ -517,23 +513,11 @@ Die vollständigen Prüfkriterien und Begründungen sind in
 
 ## 8. Architekturentscheidungen
 
-Akzeptierte Architekturentscheidungen sind:
-
-- `ADR-001-grundarchitektur.md`: modularer Monolith als Grundarchitektur
-- `ADR-002-camunda8-workflow-orchestrierung.md`: Camunda 8 für langlebige
-  Workflow-Orchestrierung
-- `ADR-003-praesentationsschicht.md`: SSR mit gezielter clientseitiger
-  Interaktivität
-- [ADR-004-tokenbasierter-mieterzugriff.md](architecture/adr/ADR-004-tokenbasierter-mieterzugriff.md):
-  wiederverwendbarer Mieterlink ohne Benutzerkonto, getrennte Fallidentität
-  und Zugangsberechtigung sowie geschützte Token-Aufbewahrung
+Die [Architekturübersicht](architecture/README.md#architekturentscheidungen)
+verlinkt alle Architekturentscheidungen (ADRs) und zeigt ihren jeweiligen Status.
 
 Bei einem Konflikt zwischen einem KI-Vorschlag und einem akzeptierten ADR
 gilt der ADR.
-
-Details:
-
-- `docs/architecture/adr/`
 
 ## 9. Regeln für KI-gestützte Entwicklung
 

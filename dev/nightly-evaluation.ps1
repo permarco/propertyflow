@@ -9,6 +9,8 @@
       - KnowledgeRetrievalLiveTest        (Wissenssuche gegen den lokalen Korpus)
     Rohberichte landen in target/nachtlauf/<Datum>, die Zusammenfassung in
     docs/evaluation/nachtlauf/<Datum>.md. Es wird nichts committet.
+    Exit 0 gilt für die ausgewählten Prüfungen. Exit 1 meldet Fehler oder unvollständige
+    Nachweise, Exit 2 fehlende Voraussetzungen oder eine leere Auswahl.
 
 .EXAMPLE
     pwsh -File dev/nightly-evaluation.ps1
@@ -23,6 +25,14 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'nightly-evaluation-report.ps1')
+$checks = Get-NightlyChecks -SkipClosure:$SkipClosure -SkipRetrieval:$SkipRetrieval
+$tests = @($checks | Where-Object { -not $_.Skip } | ForEach-Object Name)
+if ($tests.Count -eq 0) {
+    Write-Warning 'Keine Evaluation ausgewählt. Wähle höchstens einen der Schalter -SkipClosure und -SkipRetrieval.'
+    exit 2
+}
+
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
@@ -42,9 +52,13 @@ function Write-Report([string[]] $lines) {
 $problems = @()
 try {
     $tags = Invoke-RestMethod "$OllamaUrl/api/tags" -TimeoutSec 5
-    $chat = $tags.models | Where-Object name -eq $Model | Select-Object -First 1
-    if (-not $chat) { $problems += "Modell $Model ist in Ollama nicht vorhanden." }
-    if (-not ($tags.models | Where-Object name -eq 'embeddinggemma:300m')) { $problems += 'embeddinggemma:300m fehlt in Ollama.' }
+    if (-not $SkipClosure) {
+        $chat = $tags.models | Where-Object name -eq $Model | Select-Object -First 1
+        if (-not $chat.digest) { $problems += "Modell $Model mit Revision fehlt in Ollama." }
+    }
+    if (-not $SkipRetrieval -and -not ($tags.models | Where-Object name -eq 'embeddinggemma:300m')) {
+        $problems += 'embeddinggemma:300m fehlt in Ollama.'
+    }
 } catch {
     $problems += "Ollama unter $OllamaUrl nicht erreichbar."
 }
@@ -72,71 +86,51 @@ if ($problems) {
 }
 
 # --- Lauf -----------------------------------------------------------------------------------
-$tests = @()
-if (-not $SkipClosure) { $tests += 'ClosureModelEvaluationTest', 'ClosureMessageModelEvaluationTest' }
-if (-not $SkipRetrieval) { $tests += 'KnowledgeRetrievalLiveTest' }
-
 $env:PROPERTYFLOW_TEST_DATABASE_URL = $DatabaseUrl
-$env:PROPERTYFLOW_RUN_CLOSURE_EVALUATION = 'true'
-$env:PROPERTYFLOW_EVALUATION_BASE_URL = "$OllamaUrl/v1"
-$env:PROPERTYFLOW_EVALUATION_MODEL = $Model
-$env:PROPERTYFLOW_EVALUATION_MODEL_REVISION = $chat.digest
+if (-not $SkipClosure) {
+    $env:PROPERTYFLOW_RUN_CLOSURE_EVALUATION = 'true'
+    $env:PROPERTYFLOW_EVALUATION_BASE_URL = "$OllamaUrl/v1"
+    $env:PROPERTYFLOW_EVALUATION_MODEL = $Model
+    $env:PROPERTYFLOW_EVALUATION_MODEL_REVISION = $chat.digest
+}
 $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$(Join-Path $root 'target') -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8"
 # Ausgabe von Maven/JVM als UTF-8 lesen, damit Umlaute im Bericht erhalten bleiben.
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
-foreach ($name in $tests) {
-    Get-ChildItem target/surefire-reports -Filter "TEST-*.$name.xml" -ErrorAction SilentlyContinue | Remove-Item -Force
-}
 $log = Join-Path $rawDir 'maven.log'
+$runStarted = Get-Date
 & ./mvnw.cmd -B -ntp "-Dtest=$($tests -join ',')" '-Dknowledge.live=true' '-Dsurefire.failIfNoSpecifiedTests=false' test *> $log
 $mavenExit = $LASTEXITCODE
 
 # --- Auswertung -----------------------------------------------------------------------------
+$result = Get-NightlyResult -Checks $checks -TargetDir (Join-Path $root 'target') -Started $runStarted -MavenExit $mavenExit
+foreach ($file in $result.Files) { Copy-Item -LiteralPath $file -Destination $rawDir }
+
 $lines = @(
     "# Nachtlauf KI-Evaluation $stamp", '',
-    "- Modell: ``$Model`` (Revision ``$($chat.digest.Substring(0, 12))``)",
+    "**Ergebnis:** $($result.Summary)", '',
+    'Der Nachtlauf erteilt keine fachliche Freigabe für automatische Fallabschlüsse.', ''
+    if (-not $SkipClosure) {
+        $revision = $chat.digest.Substring(0, [Math]::Min(12, $chat.digest.Length))
+        "- Chatmodell: ``$Model`` (Revision ``$revision``)"
+    }
+    if (-not $SkipRetrieval) { '- Embedding-Modell: `embeddinggemma:300m`' }
     "- Commit: ``$(git rev-parse --short HEAD)`` auf ``$(git branch --show-current)``",
     "- Dauer: $([int]((Get-Date) - $started).TotalMinutes) min, Maven-Exit $mavenExit",
     "- Rohdaten: ``target/nachtlauf/$stamp``", '',
     '## Testklassen', '', '| Klasse | Tests | Fehlgeschlagen | Fehler | Übersprungen |', '|---|---|---|---|---|'
-)
-$suiteTotal = 0
-foreach ($name in $tests) {
-    $xml = Get-ChildItem target/surefire-reports -Filter "TEST-*.$name.xml" -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $xml) { $lines += "| $name | – | – | – | kein Bericht |"; continue }
-    $suite = ([xml](Get-Content $xml.FullName -Raw)).testsuite
-    $suiteTotal += [int]$suite.tests
-    $lines += "| $name | $($suite.tests) | $($suite.failures) | $($suite.errors) | $($suite.skipped) |"
-    Copy-Item $xml.FullName $rawDir
-}
-
-$corpora = [ordered]@{
-    'Abschlussgründe' = 'target/closure-model-evaluation.json'
-    'Abschlussgründe, Zusatzfälle' = 'target/closure-additional-evaluation.json'
-    'Abschlussregeln' = 'target/closure-rule-evaluation.json'
-    'Abschlussmitteilungen' = 'target/closure-message-evaluation.json'
-}
-$lines += '', '## Evaluationskorpora', '', '| Korpus | Version | Bestanden | Fehlgeschlagene Fälle |', '|---|---|---|---|'
-foreach ($entry in $corpora.GetEnumerator()) {
-    $file = Join-Path $root $entry.Value
-    if (-not (Test-Path $file) -or (Get-Item $file).LastWriteTime -lt $started) {
-        $lines += "| $($entry.Key) | – | nicht gelaufen | |"; continue
+    $result.TestRows
+    if ($result.CorpusRows) {
+        '', '## Evaluationskorpora', '', '| Korpus | Version | Bestanden | Fehlgeschlagene Fälle |', '|---|---|---|---|'
+        $result.CorpusRows
     }
-    $report = Get-Content $file -Raw | ConvertFrom-Json
-    $failed = @($report.cases | Where-Object { -not $_.passed } | ForEach-Object id)
-    $passed = @($report.cases).Count - $failed.Count
-    $lines += "| $($entry.Key) | $($report.corpusVersion) | $passed/$(@($report.cases).Count) | $($failed -join ', ') |"
-    Copy-Item $file $rawDir
-}
+)
 
 $retrieval = Select-String -Path $log -Pattern 'Hit@5' | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
-if ($retrieval) { $lines += '', '## Wissenssuche', '', '```'; $lines += $retrieval; $lines += '```' }
+if (-not $SkipRetrieval -and $retrieval) { $lines += '', '## Wissenssuche', '', '```'; $lines += $retrieval; $lines += '```' }
 
 $failures = Select-String -Path $log -Pattern '^\[ERROR\]\s+\S+Test\.\S+:\d+' | ForEach-Object { $_.Line -replace '^\[ERROR\]\s+', '' }
 if ($failures) { $lines += '', '## Fehlgeschlagene Prüfungen', ''; $lines += ($failures | ForEach-Object { "- ``$_``" }) }
 
-$verdict = if ($mavenExit -eq 0 -and $suiteTotal -gt 0) { 'Alle Evaluationen bestanden.' } else { 'Mindestens eine Evaluation ist fehlgeschlagen oder nicht gelaufen.' }
-$lines = $lines[0..1] + "**Ergebnis:** $verdict" + '' + $lines[2..($lines.Count - 1)]
 Write-Report $lines
-exit $(if ($mavenExit -eq 0 -and $suiteTotal -gt 0) { 0 } else { 1 })
+exit $result.ExitCode

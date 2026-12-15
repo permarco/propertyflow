@@ -7,7 +7,7 @@
 **Primary Actor:** Berechtigte Person der Immobilienbewirtschaftung  
 **Supporting Actor:** E-Mail-Dienst für die nachgelagerte Fallbenachrichtigung  
 **Goal:** Eine Information oder gezielte Rückfrage für den Mieter im Fallverlauf veröffentlichen.  
-**Status:** Veröffentlichung und Antwortbedarf sind in der lokalen Demo mit Fällen im Arbeitsspeicher umgesetzt. Der Camunda-gesteuerte Ablauf, dauerhafte Speicherung und Fallbenachrichtigung sind vorgesehen.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-010)
 
 **Fachliche Grundlage:** [KOM-01](../specifications/fallkommunikation.md#kom-01-interne-und-externe-nachrichten), [FALL-05](../specifications/fallverwaltung.md#fall-05-fachlicher-lebenszyklus), [BEN-01](../specifications/benachrichtigungen-und-zustellung.md#ben-01-auslöser-und-ausschlüsse) und [UI3](../frontend/ansicht-03-mitarbeiter-falldetail.md#kommunikation-und-verlauf).
 
@@ -16,7 +16,7 @@
 ```mermaid
 flowchart LR
 MITARBEITER["Berechtigte Mitarbeitende"]:::participant
-MAIL["E-Mail-Dienst (geplant) (System)"]:::participant
+MAIL["E-Mail-Dienst (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
     UC(["UC-010 · Externe Fallnachricht veröffentlichen"]):::goal

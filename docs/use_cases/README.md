@@ -1,25 +1,17 @@
 # Use Cases von PropertyFlow
 
-**Aktueller Umsetzungsstand:** Die [Backend-Umsetzungsmatrix vom 16.11.2026](umsetzungsstand-2026-11-16.md)
-führt UI, Java, Persistenz, Camunda und Nachweise je Use Case zusammen. Die
-Standangaben in den folgenden ursprünglichen Tabellen beschreiben überwiegend die
-frühere Frontend-Demo und sind keine aktuelle Backend-Abnahme.
-
-Die Übersicht verbindet die beschriebenen Benutzerziele mit den fachlichen
-Abläufen im Hintergrund. Jeder Use Case führt Akteur, Ziel und Stand. Die
-Fachregeln bleiben in den verlinkten Spezifikationen. Ein Use Case kann
-mehrere Schnittstellen nutzen. Mehrere Use Cases können dieselbe Schnittstelle
-verwenden.
+Die Tabellen führen zu allen 29 Use Cases. Der Titel öffnet den fachlichen
+Ablauf mit Regeln und Prüfkriterien. **Stand** führt direkt zur passenden
+Zeile der [Umsetzungsmatrix](umsetzungsstand-2026-11-16.md) mit den technischen
+Nachweisen und offenen Punkten.
 
 ## Use-Case-Diagramme
 
-Die Diagramme zeigen zentrale Benutzerziele. Die Tabellen führen alle Use
-Cases und ihren Stand auf. Die [LLM-Aufrufe durch PropertyFlow](#llm-aufrufe-durch-propertyflow)
-sind in einer eigenen Übersicht dargestellt. Jede verlinkte Datei enthält ihr eigenes
-Use-Case-Diagramm. Die Darstellung verwendet kompatible Mermaid-Flowcharts: Akteure stehen ausserhalb
-der Systemgrenze, Use Cases erscheinen als abgerundete Knoten innerhalb von
-PropertyFlow. Systemakteure sind mit «System» gekennzeichnet. Eine spezielle
-UML-Erweiterung oder Mermaid 12 ist dafür nicht erforderlich.
+Die Diagramme zeigen die wichtigsten Ziele von Mietern und Mitarbeitenden.
+Die [Modellaufrufe](#llm-aufrufe-durch-propertyflow) sind separat dargestellt.
+Akteure stehen ausserhalb der Systemgrenze, die abgerundeten Knoten innerhalb
+von PropertyFlow zeigen die Use Cases. Externe Systeme tragen den Zusatz
+«System». Die Diagramme verwenden Mermaid-Flowcharts.
 
 ### Mieterinnen und Mieter
 
@@ -92,8 +84,8 @@ style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 Mitarbeitende können den LLM-Chat über MCP mit PropertyFlow verbinden.
 Der MCP-Client darf im Rahmen der Mitarbeiterrolle nur ausdrücklich
 delegierte und freigegebene Aktionen aufrufen. Kritische Aktionen erfordern die
-vorgesehene menschliche Freigabe. Für «Mit KI formulieren» sieht der Zielablauf
-einen Modellaufruf durch PropertyFlow vor. [UC-023](UC-023-mcp-zugriff-delegieren.md) ·
+vorgesehene menschliche Freigabe. Bei «Mit KI formulieren» ruft PropertyFlow
+das Modell auf. Mitarbeitende prüfen den Vorschlag vor der Übernahme. [UC-023](UC-023-mcp-zugriff-delegieren.md) ·
 [UC-004](UC-004-ki-analyse-durchfuehren.md) ·
 [ADR-005](../architecture/adr/ADR-005-zugriffsmodell.md#autorisierung-über-mcp)
 
@@ -106,83 +98,89 @@ CAMUNDA["Camunda-Fallprozess (System)"]:::participant
 MODELL["LLM-Anbieter (System)"]:::participant
 
 subgraph PF["PropertyFlow"]
-    ENTWURF(["UC-004 · Externe Nachricht mit KI formulieren"]):::goal
-    DRINGLICHKEIT(["UC-016 · Dringlichkeit automatisch bewerten"]):::goal
-    EMPFEHLUNG(["UC-018 · Zuständigkeit und Vorgehen empfehlen"]):::goal
-    RUECKFRAGE(["UC-021 · KI-Rückfrage vorschlagen (optional)"]):::goal
+    ENTWURF(["UC-004 · Formulierungshilfe"]):::goal
+    ANALYSE(["UC-016 · Dringlichkeit<br/>UC-017 · Antwortprüfung"]):::goal
+    EMPFEHLUNG(["UC-018 · Empfehlung<br/>UC-021 · Katalogfragen"]):::goal
 end
 
 MITARBEITER --- ENTWURF
-CAMUNDA --- DRINGLICHKEIT
+CAMUNDA --- ANALYSE
 CAMUNDA --- EMPFEHLUNG
 ENTWURF --- MODELL
-DRINGLICHKEIT --- MODELL
+ANALYSE --- MODELL
 EMPFEHLUNG --- MODELL
-RUECKFRAGE --- MODELL
+
 classDef participant fill:#1e293b,stroke:#94a3b8,color:#ffffff
 classDef goal fill:#334155,stroke:#6d8eae,color:#ffffff
 style PF fill:#1e293b,stroke:#006fbb,stroke-width:2px,color:#ffffff
 ```
 
-Camunda veranlasst die Dringlichkeitsbewertung und die Empfehlung über Job
-Worker in PropertyFlow. Der genaue Auslösepunkt der Empfehlung im
-Fallprozess ist offen. [ADR-002 · Job Worker](../architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md#job-worker)
+Ein gemeinsamer Knoten zeigt, welche Use Cases denselben Modellaufruf nutzen.
+Im [Teilprozess «Gespräch auswerten»](../../src/main/resources/bpmn/gespraech-auswerten.bpmn)
+nutzen [UC-016](UC-016-dringlichkeit-automatisch-bewerten.md) und
+[UC-017](UC-017-mieterantwort-auswerten.md) dieselbe Analyse. Sie bewertet
+die Dringlichkeit und prüft für jede offene Rückfrage, ob die Mieternachricht
+sie beantwortet.
 
-Bei der automatischen Prüfung von Mieterantworten ist der LLM-Einsatz noch
-offen. Beim MCP-Zugang ruft der Client im LLM-Chat freigegebene
-PropertyFlow-Funktionen auf. [UC-017](UC-017-mieterantwort-auswerten.md) ·
-[UC-023](UC-023-mcp-zugriff-delegieren.md)
+Bei Bedarf veranlasst Camunda danach die [Empfehlung](UC-018-zustaendigkeit-und-vorgehen-empfehlen.md).
+Fehlen Angaben, kann das Modell passende Frage-IDs vorschlagen. PropertyFlow
+prüft die Auswahl und veröffentlicht nur freigegebene Katalogtexte gemäss
+[UC-021](UC-021-ki-rueckfrage-vorschlagen.md).
+[ADR-002 · Job Worker](../architecture/adr/ADR-002-camunda8-workflow-orchestrierung.md#job-worker)
+
+Über [MCP](UC-023-mcp-zugriff-delegieren.md) ruft der Client im LLM-Chat
+die von der Person freigegebenen PropertyFlow-Funktionen auf.
 
 ## Fallannahme und Mieterzugriff
 
-| Use Case | Zugang und Stand |
-| --- | --- |
-| [UC-001 · Mieteranliegen erfassen](UC-001-mieteranliegen-einreichen.md) | Web als Gast oder mit Mieterkonto in der Demo. Dauerhafte Annahme und Prozessübergabe geplant. |
-| [UC-008 · Eigenen Fall einsehen](UC-008-eigenen-fall-einsehen.md) | Persönlicher Fall-Link oder «Meine Fälle» in der Demo. |
-| [UC-009 · Mieteranliegen ergänzen oder Rückfrage beantworten](UC-009-mieteranliegen-ergaenzen.md) | Web über Fall-Link oder Konto in der Demo. Nachgelagerte Auswertung geplant. |
-| [UC-020 · Mieteranliegen per E-Mail entgegennehmen](UC-020-mieteranliegen-per-e-mail-entgegennehmen.md) | Eingangskanal aus der Vision. Der sichere Kanalvertrag ist offen. |
+| Use Case | Einstieg | Backend |
+| --- | --- | --- |
+| [UC-001 · Mieteranliegen erfassen](UC-001-mieteranliegen-einreichen.md) | Anliegen als Gast oder mit Mieterkonto melden. | [Stand](umsetzungsstand-2026-11-16.md#uc-001) |
+| [UC-008 · Eigenen Fall einsehen](UC-008-eigenen-fall-einsehen.md) | Den persönlichen Fall-Link oder «Meine Fälle» öffnen. | [Stand](umsetzungsstand-2026-11-16.md#uc-008) |
+| [UC-009 · Mieteranliegen ergänzen oder Rückfrage beantworten](UC-009-mieteranliegen-ergaenzen.md) | Über den Fall-Link oder das Mieterkonto eine Nachricht senden. | [Stand](umsetzungsstand-2026-11-16.md#uc-009) |
+| [UC-020 · Mieteranliegen per E-Mail entgegennehmen](UC-020-mieteranliegen-per-e-mail-entgegennehmen.md) | Vorgesehener Eingangskanal für Meldungen und Ergänzungen per E-Mail. | [Stand](umsetzungsstand-2026-11-16.md#uc-020) |
 
 ## Fallbearbeitung durch die Verwaltung
 
-Im Zielablauf gibt der führende Camunda-Fallprozess die zulässigen Mitarbeiteraktionen frei. Bei ausstehendem Prozessstart oder unerreichbarem Camunda bleiben die Fälle für Mitarbeitende lesbar. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow)
+Der führende Camunda-Fallprozess gibt die zulässigen Mitarbeiteraktionen frei. Bei ausstehendem Prozessstart oder unerreichbarem Camunda bleiben die Fälle für Mitarbeitende lesbar. [FALL-06](../specifications/fallverwaltung.md#fall-06-fachlicher-status-und-technischer-workflow)
 
-| Use Case | Zugang und Stand |
-| --- | --- |
-| [UC-002 · Mieteranliegen anzeigen](UC-002-mieteranliegen-anzeigen.md) | Mitarbeiterübersicht mit Suche, Filter und Sortierung in der Demo. |
-| [UC-003 · Mieteranliegen im Detail anzeigen](UC-003-mieteranliegen-details-anzeigen.md) | Falldetail in der Demo. Die folgenden Use Cases beschreiben die einzelnen Bearbeitungsaktionen. |
-| [UC-004 · Externe Nachricht mit KI formulieren](UC-004-ki-analyse-durchfuehren.md) | Formulierung im Mitarbeiterdetail in der Demo simuliert. Modellanbindung geplant. |
-| [UC-010 · Externe Fallnachricht veröffentlichen](UC-010-externe-fallnachricht-veroeffentlichen.md) | Web in der Demo. Dauerhafte Speicherung und Folgeaufträge geplant. |
-| [UC-011 · Internes Memo erfassen](UC-011-internes-memo-erfassen.md) | Web in der Demo. Dauerhafte Speicherung und persönliche Zuordnung geplant. |
-| [UC-012 · Fall fachlich steuern](UC-012-fall-fachlich-steuern.md) | Fortsetzung im integrierten Backend über die konkrete Camunda-Aufgabe; Web-Pfad an OpenAPI angeglichen, weitere Vertragsunterschiede in UC-012 dokumentiert. Die separate Demo enthält noch die direkte Statusauswahl. |
-| [UC-013 · Wiedervorlage verwalten](UC-013-wiedervorlage-verwalten.md) | Termin setzen, ändern und löschen in der Demo. Im Zielablauf beendet eine neue Mieternachricht die laufende Wiedervorlage und löst die sofortige Mitarbeiterprüfung aus. |
-| [UC-014 · Fall abschliessen](UC-014-fall-abschliessen.md) | Manueller Abschluss in der Demo. Die vereinbarten Systemabschlüsse sind geplant. |
-| [UC-015 · Fall wiedereröffnen](UC-015-fall-wiedereroeffnen.md) | Mitarbeiteraktion in der Demo. Technische Fortsetzung des Fallprozesses offen. |
-| [UC-027 · Kritische Fallentscheidung treffen](UC-027-kritische-fallentscheidung-treffen.md) | Umgesetzt über Mitarbeiterprüfung und «Bearbeitung fortsetzen» mit Begründung. Kein eigenständiger Freigabeablauf (Entscheid vom 25.11.2026). |
-| [UC-028 · Antwortbedarf aufheben](UC-028-antwortbedarf-aufheben.md) | Mitarbeiteraktion in der Demo. Dauerhafte Speicherung und Prozessabstimmung geplant. |
+| Use Case | Aktion | Backend |
+| --- | --- | --- |
+| [UC-002 · Mieteranliegen anzeigen](UC-002-mieteranliegen-anzeigen.md) | Fälle suchen, filtern und sortieren. | [Stand](umsetzungsstand-2026-11-16.md#uc-002) |
+| [UC-003 · Mieteranliegen im Detail anzeigen](UC-003-mieteranliegen-details-anzeigen.md) | Falldaten und Verlauf prüfen und eine zulässige Aktion wählen. | [Stand](umsetzungsstand-2026-11-16.md#uc-003) |
+| [UC-004 · Externe Nachricht mit KI formulieren](UC-004-ki-analyse-durchfuehren.md) | Einen Nachrichtenvorschlag prüfen, bearbeiten oder verwerfen. | [Stand](umsetzungsstand-2026-11-16.md#uc-004) |
+| [UC-010 · Externe Fallnachricht veröffentlichen](UC-010-externe-fallnachricht-veroeffentlichen.md) | Eine Information senden oder eine Frage mit Antwortbedarf stellen. | [Stand](umsetzungsstand-2026-11-16.md#uc-010) |
+| [UC-011 · Internes Memo erfassen](UC-011-internes-memo-erfassen.md) | Einen Vermerk für Mitarbeitende hinterlegen. | [Stand](umsetzungsstand-2026-11-16.md#uc-011) |
+| [UC-012 · Fall fachlich steuern](UC-012-fall-fachlich-steuern.md) | Bearbeitung fortsetzen, Dringlichkeit ändern oder Zuordnung prüfen. | [Stand](umsetzungsstand-2026-11-16.md#uc-012) |
+| [UC-013 · Wiedervorlage verwalten](UC-013-wiedervorlage-verwalten.md) | Termin für die weitere Bearbeitung setzen, ändern oder löschen. | [Stand](umsetzungsstand-2026-11-16.md#uc-013) |
+| [UC-014 · Fall abschliessen](UC-014-fall-abschliessen.md) | Den Abschluss nach der letzten fachlichen Prüfung bestätigen. | [Stand](umsetzungsstand-2026-11-16.md#uc-014) |
+| [UC-015 · Fall wiedereröffnen](UC-015-fall-wiedereroeffnen.md) | Die Bearbeitung eines abgeschlossenen Falls wieder aufnehmen. | [Stand](umsetzungsstand-2026-11-16.md#uc-015) |
+| [UC-027 · Kritische Fallentscheidung treffen](UC-027-kritische-fallentscheidung-treffen.md) | Bei kritischem Prüfgrund die Entscheidung begründen und die Bearbeitung fortsetzen. | [Stand](umsetzungsstand-2026-11-16.md#uc-027) |
+| [UC-028 · Antwortbedarf aufheben](UC-028-antwortbedarf-aufheben.md) | Eine offene Rückfrage als nicht mehr erforderlich kennzeichnen. | [Stand](umsetzungsstand-2026-11-16.md#uc-028) |
 
 ## Verarbeitung und Benachrichtigungen
 
-| Use Case | Auslöser und Stand |
-| --- | --- |
-| [UC-016 · Dringlichkeit automatisch bewerten](UC-016-dringlichkeit-automatisch-bewerten.md) | Annahme oder weitere Mieternachricht. Triage-Prototyp vorhanden, Fallanbindung geplant. |
-| [UC-017 · Mieterantwort auswerten](UC-017-mieterantwort-auswerten.md) | Gespeicherte Nachricht bei offenen Rückfragen. Fachregeln vereinbart, automatische Auswertung geplant. |
-| [UC-018 · Zuständigkeit und Vorgehen empfehlen](UC-018-zustaendigkeit-und-vorgehen-empfehlen.md) | Empfehlung aus der Wissensbasis für Mitarbeitende. Camunda-Orchestrierung vorgesehen. Auslösepunkt und technischer Vertrag offen. |
-| [UC-019 · Fallbenachrichtigung zustellen](UC-019-fallbenachrichtigung-zustellen.md) | Fachliches Fallereignis. Dauerhafter Auftrag und Fall-Mailversand geplant. |
-| [UC-021 · KI-Rückfrage vorschlagen](UC-021-ki-rueckfrage-vorschlagen.md) | Fehlende Angaben im Fall. Optionale Erweiterung. Auslösung, Freigabe und Veröffentlichung offen. |
+| Use Case | Auslöser | Backend |
+| --- | --- | --- |
+| [UC-016 · Dringlichkeit automatisch bewerten](UC-016-dringlichkeit-automatisch-bewerten.md) | Fallannahme oder neue Mieternachricht. | [Stand](umsetzungsstand-2026-11-16.md#uc-016) |
+| [UC-017 · Mieterantwort auswerten](UC-017-mieterantwort-auswerten.md) | Eine Mieternachricht trifft ein, während Rückfragen offen sind. | [Stand](umsetzungsstand-2026-11-16.md#uc-017) |
+| [UC-018 · Zuständigkeit und Vorgehen empfehlen](UC-018-zustaendigkeit-und-vorgehen-empfehlen.md) | Nach der Gesprächsanalyse ist eine Empfehlung zum weiteren Vorgehen nötig. | [Stand](umsetzungsstand-2026-11-16.md#uc-018) |
+| [UC-019 · Fallbenachrichtigung zustellen](UC-019-fallbenachrichtigung-zustellen.md) | Ein Fallereignis löst eine E-Mail an den Mieter aus. | [Stand](umsetzungsstand-2026-11-16.md#uc-019) |
+| [UC-021 · KI-Rückfrage vorschlagen](UC-021-ki-rueckfrage-vorschlagen.md) | Für die Beurteilung fehlen Angaben, die eine Katalogfrage klären kann. | [Stand](umsetzungsstand-2026-11-16.md#uc-021) |
 
 ## Konten und delegierter Zugriff
 
-| Use Case | Zugang und Stand |
-| --- | --- |
-| [UC-005 · Userkonto eröffnen](UC-005-userkonto-eroeffnen.md) | Mieterkonto mit E-Mail-Verifikation in der Demo. |
-| [UC-006 · Mitarbeiter anmelden](UC-006-mitarbeiter-anmelden.md) | E-Mail-Einmalcode in der Demo. |
-| [UC-007 · Mitarbeiterkonto anlegen](UC-007-mitarbeiterkonto-anlegen.md) | Kontoverwaltung und Ersteinrichtung im Zielablauf spezifiziert. |
-| [UC-022 · Mieter anmelden](UC-022-mieter-anmelden.md) | Anmeldung mit bestehendem Mieterkonto in der Demo. |
-| [UC-023 · MCP-Zugriff freigeben und widerrufen](UC-023-mcp-zugriff-delegieren.md) | [Delegation, Widerruf und Nachweise](umsetzungsstand-2026-11-16.md#uc-023-mcp-zugriff). |
-| [UC-024 · Persönlichen Fall-Link ersetzen](UC-024-fall-link-widerrufen-oder-ersetzen.md) | HTTP-Zielvertrag für administrativen Linkersatz beschrieben. Prüfverfahren und Umsetzung offen. |
-| [UC-025 · Fall-Kontaktadresse ändern](UC-025-fall-kontaktadresse-aendern.md) | HTTP-Zielvertrag für geprüfte Adresskorrektur mit Linkersatz beschrieben. Prüfverfahren und Umsetzung offen. |
-| [UC-026 · Aus PropertyFlow abmelden](UC-026-abmelden.md) | Lokale Web-Abmeldung in der Demo. |
-| [UC-029 · Mitarbeiterzugriff entziehen](UC-029-mitarbeiterzugriff-entziehen.md) | Kontosperre und Rollenentzug gelten ab dem nächsten Zugriff auch für bestehende MCP-Delegationen. |
+| Use Case | Aktion | Backend |
+| --- | --- | --- |
+| [UC-005 · Userkonto eröffnen](UC-005-userkonto-eroeffnen.md) | Mieterkonto eröffnen und die E-Mail-Adresse bestätigen. | [Stand](umsetzungsstand-2026-11-16.md#uc-005) |
+| [UC-006 · Mitarbeiter anmelden](UC-006-mitarbeiter-anmelden.md) | Mit Mitarbeiterkonto und E-Mail-Einmalcode anmelden. | [Stand](umsetzungsstand-2026-11-16.md#uc-006) |
+| [UC-007 · Mitarbeiterkonto anlegen](UC-007-mitarbeiterkonto-anlegen.md) | Erstes Verwaltungskonto einrichten oder ein Mitarbeiterkonto anlegen. | [Stand](umsetzungsstand-2026-11-16.md#uc-007) |
+| [UC-022 · Mieter anmelden](UC-022-mieter-anmelden.md) | Ein bestehendes Mieterkonto mit E-Mail-Einmalcode öffnen. | [Stand](umsetzungsstand-2026-11-16.md#uc-022) |
+| [UC-023 · MCP-Zugriff freigeben und widerrufen](UC-023-mcp-zugriff-delegieren.md) | Einem MCP-Client ausgewählte Rechte erteilen oder wieder entziehen. | [Stand](umsetzungsstand-2026-11-16.md#uc-023) |
+| [UC-024 · Persönlichen Fall-Link ersetzen](UC-024-fall-link-widerrufen-oder-ersetzen.md) | Nach der Identitätsprüfung einen neuen Fall-Link ausstellen. | [Stand](umsetzungsstand-2026-11-16.md#uc-024) |
+| [UC-025 · Fall-Kontaktadresse ändern](UC-025-fall-kontaktadresse-aendern.md) | Die geprüfte Kontaktadresse ändern und den Fall-Link ersetzen. | [Stand](umsetzungsstand-2026-11-16.md#uc-025) |
+| [UC-026 · Aus PropertyFlow abmelden](UC-026-abmelden.md) | Die aktuelle Browsersitzung beenden. | [Stand](umsetzungsstand-2026-11-16.md#uc-026) |
+| [UC-029 · Mitarbeiterzugriff entziehen](UC-029-mitarbeiterzugriff-entziehen.md) | Ein Mitarbeiterkonto sperren oder die Mitarbeiterrolle entziehen. | [Stand](umsetzungsstand-2026-11-16.md#uc-029) |
 
 ## Bezug zur Architektur
 

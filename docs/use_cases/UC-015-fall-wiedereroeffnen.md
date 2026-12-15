@@ -7,7 +7,7 @@
 **Primary Actor:** Mitarbeitende der Immobilienbewirtschaftung  
 **Supporting Actor:** Camunda-Fallprozess\
 **Goal:** Die Bearbeitung eines abgeschlossenen Falls unter derselben Case-ID fortsetzen.  
-**Status:** Die manuelle Wiedereröffnung ist in der lokalen Frontend-Demo vorhanden. Dauerhafte Speicherung und die technische Fortsetzung mit Camunda gehören zum Zielbild.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-015)
 
 ## Use-Case-Diagramm
 

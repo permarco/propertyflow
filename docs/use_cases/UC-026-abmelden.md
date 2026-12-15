@@ -5,7 +5,7 @@
 **Use Case ID:** UC-026  
 **Primary Actor:** Angemeldeter Mieter oder Mitarbeiter  
 **Goal:** Die aktuelle Browsersitzung beenden und den kontobasierten Zugriff auf diesem Browser sperren.  
-**Status:** Lokale Web-Abmeldung in der Frontend-Demo umgesetzt.
+**Status:** [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md#uc-026)
 
 ## Use-Case-Diagramm
 

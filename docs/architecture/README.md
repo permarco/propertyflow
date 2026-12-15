@@ -1,8 +1,8 @@
 # Architektur
 
 Dieser Ordner enthält die verbindlichen Architekturdokumente sowie datierte Pläne und Umsetzungsnotizen.
-Bei Widersprüchen gelten die akzeptierten ADRs und die aktuell gültigen Dokumente; datierte Dokumente
-beschreiben den Stand ihres Datums.
+Bei Widersprüchen gelten die akzeptierten oder entschiedenen [ADRs](#architekturentscheidungen)
+und die aktuell gültigen Dokumente. Datierte Dokumente geben den damaligen Stand wieder.
 
 ## Aktuell gültig
 
@@ -26,8 +26,23 @@ was beim Start aktiv ist und welche produktiven Freigaben noch ausstehen.
 | [Datenbankmigrationen](datenbankmigrationen.md) | Migrationen je Modul und gemeinsame Updates |
 | [Schnittstellenentwurf Block 3](schnittstellenentwurf-block-3.md#schnittstellenübersicht) | Technische Verträge und Stand der Anbindungen SS-001 bis SS-006 |
 | [Zugriffsvertrag Mitarbeiter-Login](zugriffsvertrag-mitarbeiter-login.md) | Gemeinsamer Zugriffsvertrag für Login, Übersicht und Detail |
-| [ADRs](adr/) | ADR-001 bis ADR-007 |
 | [BPMN-Prozess](bpmn/README.md) | Fallprozess, Teilprozesse, Layoutregeln; mit historischem Teil |
+
+## Architekturentscheidungen
+
+Der Status jeder Entscheidung steht im jeweiligen [Architecture Decision Record (ADR)](adr/).
+Den Umsetzungsstand und die Nachweise pro Use Case zeigt die
+[Umsetzungsmatrix](../use_cases/umsetzungsstand-2026-11-16.md).
+
+| ADR | Thema | Status |
+| --- | --- | --- |
+| [ADR-001](adr/ADR-001-grundarchitektur.md) | Modularer Monolith als Grundarchitektur des Backends | Akzeptiert |
+| [ADR-002](adr/ADR-002-camunda8-workflow-orchestrierung.md) | Camunda 8 steuert langlebige Prozesse | Akzeptiert |
+| [ADR-003](adr/ADR-003-praesentationsschicht.md) | Thymeleaf für serverseitiges HTML und Vanilla JavaScript für interaktive Funktionen | Akzeptiert |
+| [ADR-004](adr/ADR-004-tokenbasierter-mieterzugriff.md) | Persönlicher Fall-Link für Mieter ohne Benutzerkonto | Akzeptiert |
+| [ADR-005](adr/ADR-005-zugriffsmodell.md) | Persönliche Konten und fallbezogener Zugriff über Web und MCP | **Vorgeschlagen** |
+| [ADR-006](adr/ADR-006-mcp-mieterwerkzeuge-und-nachrichtenfreigabe.md) | Serverseitige Bestätigung wichtiger MCP-Schreibaktionen | Entschieden am 17.11.2026 |
+| [ADR-007](adr/ADR-007-vektorsuche-fuer-freigegebenes-wissen.md) | Vektorsuche mit pgvector für freigegebenes Wissen | Entschieden am 28.11.2026 |
 
 ## Datierte Pläne und Umsetzungsnotizen
 

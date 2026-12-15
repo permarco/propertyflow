@@ -5,7 +5,7 @@
 **Use Case ID:** UC-029  
 **Primary Actor:** Angemeldete Person der Verwaltung mit aktiver Mitarbeiterrolle und dem Zusatzrecht «Mitarbeiterkonten verwalten»\
 **Goal:** Mitarbeitenden bei Bedarf den Zugriff auf den Mitarbeiterbereich entziehen.  
-**Status:** Im integrierten Web-Backend umgesetzt: Kontosperre/Rollenentzug, Audit, Idempotenz und Schutz des letzten Verwaltungskontos. Bestehende MCP-Delegationen verlieren ihre Mitarbeiterrechte ab dem nächsten Aufruf: `McpOAuthDelegations` prüft bei jedem Aufruf mit Mitarbeiter-Scope den aktuellen Mitarbeiterzugriff erneut. Nachweis: `McpOAuthFlowTest` (Rollenentzug mit gemockter Zugriffsentscheidung); ein durchgehender Test mit gesperrtem Konto in PostgreSQL fehlt noch. [Umsetzung und Nachweise](umsetzungsstand-2026-11-16.md)
+**Status:** [Rechteentzug in Web und MCP](umsetzungsstand-2026-11-16.md#uc-029)
 
 ## Use-Case-Diagramm
 
