@@ -85,5 +85,5 @@
 .message .history-urgency { white-space: normal; }
 .history-urgency-values .badge { padding: 2px 8px; }
 .history-urgency-reason { white-space: pre-wrap; }
-.tenant-session{font-size:14px;color:var(--muted);overflow-wrap:anywhere}.intake input[readonly]{background:#e9eef5;color:#42536b}
+.intake input[readonly]{background:#e9eef5;color:#42536b}
 form[aria-busy=true] button:disabled{cursor:progress;opacity:.8}
