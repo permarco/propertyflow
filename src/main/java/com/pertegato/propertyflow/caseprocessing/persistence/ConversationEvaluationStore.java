@@ -60,7 +60,8 @@ public class ConversationEvaluationStore {
     public Optional<CaseRecommendation> recommendation(String caseId, long version) {
         return find("case_id = ? AND state = 'APPLIED'", caseId).stream().findFirst().map(evaluation -> {
             Recommendation.Result result = evaluation.outcome().recommendation();
-            boolean current = evaluation.appliedVersion() != null && evaluation.appliedVersion() == version;
+            boolean current = evaluation.appliedVersion() != null
+                    && onlyStatusChangedSince(caseId, evaluation.appliedVersion(), version);
             if (result == null || evaluation.outcome().failure() != null) {
                 return new CaseRecommendation("", "", List.of(),
                         "Automatische Empfehlung nicht verfügbar. Mitarbeiterprüfung erforderlich.", current, null);
@@ -69,6 +70,27 @@ public class ConversationEvaluationStore {
                     .map(source -> source.title() + " · " + source.id() + " · Fassung " + source.version() + " · " + source.location()).toList(),
                     null, current, closureAssessment(evaluation.outcome().closureAssessment()));
         });
+    }
+
+    /**
+     * Eine Empfehlung bleibt aktuell, solange seit ihrer Anwendung nur Statuswechsel ohne neuen Inhalt
+     * die Fallversion erhöht haben, etwa der von ihr selbst ausgelöste Wechsel in die Mitarbeiterprüfung.
+     * Statuswechsel aus einer Mieternachricht (entry_id, reply_entry_id) und jede Versionserhöhung ohne
+     * Statusereignis gelten als neuer Fallstand.
+     */
+    private boolean onlyStatusChangedSince(String caseId, long applied, long version) {
+        if (applied == version) {
+            return true;
+        }
+        if (applied > version) {
+            return false;
+        }
+        Long statusOnly = database.queryForObject("""
+                SELECT COUNT(DISTINCT case_version) FROM pf_case_status_event
+                WHERE case_id = ? AND case_version > ? AND case_version <= ?
+                    AND entry_id IS NULL AND reply_entry_id IS NULL
+                """, Long.class, caseId, applied, version);
+        return statusOnly != null && statusOnly == version - applied;
     }
 
     private String closureAssessment(ClosureAssessment.Result assessment) {

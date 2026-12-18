@@ -311,6 +311,28 @@ class ConversationEvaluationPostgresTest {
     }
 
     @Test
+    void recommendationStaysCurrentAfterItsOwnReviewTransitionButNotAfterNewContent() {
+        ConversationEvaluationService service = service(input -> success("NORMAL"), advice(), context -> proposal());
+        Result result = evaluate(service);
+        assertEquals("APPLIED", apply(service, result).state());
+        assertTrue(evaluations.recommendation(caseId, version()).orElseThrow().current());
+
+        database.update("UPDATE pf_case SET status = 'STAFF_REVIEW_REQUIRED', version = version + 1 WHERE id = ?", caseId);
+        database.update("""
+                INSERT INTO pf_case_status_event (id, case_id, review_signal_id, from_status, to_status, case_version)
+                SELECT ?, case_id, id, 'UNDER_CLARIFICATION', 'STAFF_REVIEW_REQUIRED', ? FROM pf_case_review_signal WHERE case_id = ?
+                """, UUID.randomUUID(), version(), caseId);
+        assertTrue(evaluations.recommendation(caseId, version()).orElseThrow().current());
+
+        database.update("UPDATE pf_case SET version = version + 1 WHERE id = ?", caseId);
+        assertFalse(evaluations.recommendation(caseId, version()).orElseThrow().current());
+    }
+
+    private long version() {
+        return workflow.lockCase(caseId).orElseThrow().version();
+    }
+
+    @Test
     void closureFailurePreservesValidAnswerFindingsAndRequestsReview() {
         ConversationEvaluationService service = service(input -> success("HIGH"), advice(), context ->
                 new ClosureAssessment.Result(ClosureAssessment.Outcome.REVIEW, null, null, List.of(), "",
