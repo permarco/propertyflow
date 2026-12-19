@@ -224,7 +224,7 @@ Eine manuelle Einstufung darf das System nicht überschreiben, auch nicht nach n
 
 ### Prüfbedarf und menschliche Entscheidung
 
-Bei aktiven Fällen führen offene Objektzuordnung, fehlgeschlagene KI-Analyse und klärungsbedürftiger E-Mail-Versand nach FALL-05 zu «Mitarbeiterprüfung erforderlich». Die internen Gründe gehören in dieses Detail; UI2 zeigt sie nicht.
+Bei aktiven Fällen führen fehlgeschlagene KI-Analyse und klärungsbedürftiger E-Mail-Versand nach FALL-05 zu «Mitarbeiterprüfung erforderlich». Eine offene Objektzuordnung zeigt UI3 seit 18.12.2026 nur noch als «Noch nicht zugeordnet»; sie löst keine Prüfung aus. Die internen Gründe gehören in dieses Detail; UI2 zeigt sie nicht.
 
 [FALL-10](../specifications/fallverwaltung.md#fall-10-automatisierung-und-menschliche-freigabe) verlangt zusätzlich eine menschliche Entscheidung bei:
 

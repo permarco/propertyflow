@@ -269,16 +269,15 @@ class AutomaticQuestionCamundaTest {
     }
 
     @Test
-    void missingObjectAssignmentRoutesToReviewWithoutPublishing() throws Exception {
+    void missingObjectAssignmentNoLongerBlocksAutomaticQuestions() throws Exception {
         database.update("UPDATE pf_case SET assigned_unit = NULL WHERE id = ?", caseId);
         AutomaticQuestionWorkers worker = prepare(central());
-        assertEquals("REVIEW", database.queryForObject("SELECT state FROM pf_automatic_question_batch", String.class));
-        worker.finish(engine, job(AUTOMATIC_PREPARE_RESULT));
-        accept(worker);
-        startReview();
-        assertEquals("STAFF_REVIEW_REQUIRED", status());
-        assertEquals(0, count("pf_staff_message"));
-        assertEquals(0, count("pf_staff_answer_requirement"));
+        assertEquals("PREPARED", database.queryForObject("SELECT state FROM pf_automatic_question_batch", String.class));
+        worker.publish(engine, job(AUTOMATIC_PUBLISH_QUESTIONS));
+        assertEquals(2, count("pf_staff_message"));
+        assertEquals(2, count("pf_staff_answer_requirement"));
+        assertEquals(0, count("pf_case_review_signal"));
+        assertNull(database.queryForObject("SELECT assigned_unit FROM pf_case WHERE id = ?", String.class, caseId));
     }
 
     @Test

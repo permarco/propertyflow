@@ -382,7 +382,7 @@ Das LLM schlägt passende Frage-IDs vor. Der Dienst übernimmt ausschliesslich d
 Alle folgenden Bedingungen müssen unmittelbar vor dem Speichern der Nachricht erfüllt sein:
 
 1. **Zulässiger Prozessschritt:** Der Fall ist aktiv; eine automatische Abklärung oder Antwortauswertung ist freigegeben. Während Mitarbeiterbearbeitung oder Wiedervorlage erfolgt keine parallele automatische Veröffentlichung. Zulässige manuelle Kommunikation bleibt davon unberührt.
-2. **Kein offener Prüfgrund:** Es steht keine menschliche Entscheidung nach FALL-10 aus. Offene Objektzuordnung, festgestellter Analysefehler oder klärungsbedürftiger E-Mail-Versand führen nach FALL-05 zur Mitarbeiterprüfung. Bereits berücksichtigte Gründe lösen ohne neue Erkenntnisse keine erneute Prüfung aus; sie erlauben aber keine pauschalen Folgehandlungen. Ein noch ausstehender Versand allein gilt nicht als Versandfehler.
+2. **Kein offener Prüfgrund:** Es steht keine menschliche Entscheidung nach FALL-10 aus. Festgestellter Analysefehler oder klärungsbedürftiger E-Mail-Versand führen nach FALL-05 zur Mitarbeiterprüfung. Eine offene Objektzuordnung verhindert seit 18.12.2026 keine automatische Rückfrage mehr. Bereits berücksichtigte Gründe lösen ohne neue Erkenntnisse keine erneute Prüfung aus; sie erlauben aber keine pauschalen Folgehandlungen. Ein noch ausstehender Versand allein gilt nicht als Versandfehler.
 3. **Notwendige fehlende Angabe:** Die Frage passt zum konkreten Anliegen. Bekannte Angaben und bisherige Antworten werden berücksichtigt. Es werden nicht vorsorglich alle Katalogfragen gestellt.
 4. **Begrenzter Inhalt:** Die Frage-ID und Katalogfassung sind freigegeben. Die veröffentlichte Nachricht enthält ausschliesslich die ausgewählten Katalogtexte, keine Diagnose, Kostenzusage, Beauftragung oder Handlungsanweisung.
 5. **Kein wiederholter Antwortbedarf:** Bereits offene, beantwortete oder durch bekannte Angaben erledigte Fragen werden nicht erneut gestellt. Bewusst aufgehobener Antwortbedarf wird nicht durch eine erneute oder sinngleiche Frage reaktiviert.
@@ -397,7 +397,8 @@ Die Unterscheidung verhindert, dass jede unterdrückte Veröffentlichung eine ne
 | Situation | Folge |
 |---|---|
 | Offene menschliche Entscheidung zu Kosten oder verbindlichem Auftrag, sehr dringlicher/schwerwiegender Fall oder starke/eskalierte Beschwerde | Mitarbeiterprüfung gemäss FALL-10; keine automatische Rückfrage. |
-| Offene Objektzuordnung, festgestellter Analysefehler oder klärungsbedürftiger Versand | Mitarbeiterprüfung gemäss FALL-05; keine automatische Rückfrage. |
+| Festgestellter Analysefehler oder klärungsbedürftiger Versand | Mitarbeiterprüfung gemäss FALL-05; keine automatische Rückfrage. |
+| Offene Objektzuordnung | Kein Hindernis (seit 18.12.2026); die Zuordnung bleibt in UI3 offen sichtbar. |
 | Widersprüche oder fehlende verlässliche Grundlage verhindern eine zuverlässige Fragewahl | Mitarbeiterprüfung. |
 | Notwendige Frage ausserhalb des Katalogs, unbekannte Frage-ID oder individuell zu formulierende Anweisung | Mitarbeiterprüfung; kein Ersatz durch ungeprüften freien LLM-Text. |
 | Ergebnis bezieht sich auf einen überholten Fallstand | Nicht veröffentlichen; bei weiter bestehendem Bedarf am aktuellen Fallstand neu beurteilen. Der Versionskonflikt allein ist kein fachlicher Prüfgrund. |
@@ -573,7 +574,7 @@ Bei einem zugeordneten Fall in automatischer Abklärung fehlen Beginn und betrof
 
 ### KOM-AK-14: Vorrang menschlicher Entscheidungen
 
-Offene Objektzuordnung, festgestellter Analysefehler, klärungsbedürftiger Versand sowie jeder FALL-10-Prüfgrund verhindern automatische Veröffentlichung und führen zur Mitarbeiterprüfung. Ein noch ausstehender Versand allein löst diesen Fehlerpfad nicht aus. Laufende Mitarbeiterbearbeitung und Wiedervorlage werden nicht durch automatische Rückfragen verdrängt; zulässige manuelle Rückfragen bleiben möglich. Eine bekannte niedrige Dringlichkeit hebt andere Prüfgründe nicht auf. RQ-002 darf eine fehlende Objektzuordnung nicht ersetzen.
+Festgestellter Analysefehler, klärungsbedürftiger Versand sowie jeder FALL-10-Prüfgrund verhindern automatische Veröffentlichung und führen zur Mitarbeiterprüfung. Ein noch ausstehender Versand allein löst diesen Fehlerpfad nicht aus. Laufende Mitarbeiterbearbeitung und Wiedervorlage werden nicht durch automatische Rückfragen verdrängt; zulässige manuelle Rückfragen bleiben möglich. Eine bekannte niedrige Dringlichkeit hebt andere Prüfgründe nicht auf. Eine offene Objektzuordnung verhindert die Veröffentlichung seit 18.12.2026 nicht mehr. RQ-002 darf eine fehlende Objektzuordnung nicht ersetzen.
 
 ### KOM-AK-15: Wiederholungen und konkurrierende Änderungen
 

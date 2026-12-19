@@ -21,10 +21,12 @@ class AutomaticClosureReleaseTest {
     private final AutomaticClosureRelease release = new AutomaticClosureRelease(List.of(RELEASED));
 
     @Test
-    void releasesOnlyResolvedProposalsOfTheExactlyMeasuredConfiguration() {
+    void releasesResolvedAndRuleBasedProposalsOfTheExactlyMeasuredConfiguration() {
         assertThat(release.approved(result(Outcome.RESOLVED, MODEL, ClosureAssessmentService.PROMPT_VERSION))).isTrue();
+        assertThat(release.approved(rule("KU-LEUCHTMITTEL", MODEL))).isTrue();
 
         assertThat(release.approved(result(Outcome.TENANT_RESPONSIBILITY, MODEL, ClosureAssessmentService.PROMPT_VERSION))).isFalse();
+        assertThat(release.approved(rule("KU-LEUCHTMITTEL", "qwen3.5:4b"))).isFalse();
         assertThat(release.approved(result(Outcome.REVIEW, MODEL, ClosureAssessmentService.PROMPT_VERSION))).isFalse();
         assertThat(release.approved(result(Outcome.RESOLVED, "qwen3.5:4b", ClosureAssessmentService.PROMPT_VERSION))).isFalse();
         assertThat(release.approved(result(Outcome.RESOLVED, MODEL, "closure-ground-v6"))).isFalse();
@@ -45,12 +47,18 @@ class AutomaticClosureReleaseTest {
     }
 
     @Test
-    void productionReleaseCoversOnlyTheMeasuredDevModelForResolvedCases() {
+    void productionReleaseCoversOnlyTheMeasuredDevModel() {
         AutomaticClosureRelease production = new AutomaticClosureRelease();
         assertThat(AutomaticClosureRelease.RELEASED).hasSize(1);
         assertThat(production.approved(result(Outcome.RESOLVED, MODEL, ClosureAssessmentService.PROMPT_VERSION))).isTrue();
-        assertThat(production.approved(result(Outcome.TENANT_RESPONSIBILITY, MODEL, ClosureAssessmentService.PROMPT_VERSION))).isFalse();
+        assertThat(production.approved(rule("KU-LEUCHTMITTEL", MODEL))).isTrue();
         assertThat(production.approved(result(Outcome.RESOLVED, "qwen3.5:4b", ClosureAssessmentService.PROMPT_VERSION))).isFalse();
+    }
+
+    private static ClosureAssessment.Result rule(String ruleId, String model) {
+        return new ClosureAssessment.Result(Outcome.TENANT_RESPONSIBILITY, ruleId, "1",
+                List.of(new ClosureAssessment.Proof("leuchtmittel", UUID.randomUUID(), "Die Glühbirne ist kaputt.")),
+                "Regel erfüllt", null, model, ClosureAssessmentService.PROMPT_VERSION, ClosureAssessmentService.VALIDATION_VERSION);
     }
 
     private static ClosureAssessment.Result result(Outcome outcome, String model, String prompt) {

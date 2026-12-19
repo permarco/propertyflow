@@ -61,8 +61,7 @@ public class AutomaticQuestionStore {
 
     public String restriction(String caseId, long leader) {
         return database.queryForObject("""
-                SELECT CASE WHEN assigned_unit IS NULL THEN 'OBJECT_ASSIGNMENT_REQUIRED'
-                    WHEN urgency = 'CRITICAL' THEN 'CRITICAL_URGENCY'
+                SELECT CASE WHEN urgency = 'CRITICAL' THEN 'CRITICAL_URGENCY'
                     WHEN EXISTS (SELECT 1 FROM pf_case_review_signal WHERE case_id = ? AND (leading_instance_key = ? OR leading_instance_key IS NULL)
                         AND state IN ('PENDING', 'CONFIRMED') AND considered_decision_id IS NULL AND considered_wait_command_id IS NULL
                             AND considered_direct_command_id IS NULL)

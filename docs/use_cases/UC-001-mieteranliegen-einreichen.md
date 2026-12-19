@@ -137,7 +137,7 @@ sequenceDiagram
 **Trigger:** Die eingegebene Objekt-/Wohnungsreferenz kann noch nicht eindeutig den Stammdaten zugeordnet werden.
 
 1. Das gültige Anliegen wird gemäss FALL-04 angenommen.
-2. Camunda veranlasst nach Prozessstart «Mitarbeiterprüfung erforderlich» mit dem Hinweis «Zuordnung offen» gemäss FALL-05. Die Ursprungseingabe bleibt erhalten.
+2. Die Zuordnung bleibt offen und ist in UI3 als «Noch nicht zugeordnet» sichtbar. Seit 18.12.2026 löst sie keine Mitarbeiterprüfung mehr aus; die automatische Bearbeitung läuft weiter. Die Ursprungseingabe bleibt erhalten.
 
 ### A6: Einreichung aus einem verifizierten Mieterkonto
 

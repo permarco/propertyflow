@@ -333,10 +333,18 @@ class AutomaticClosurePostgresTest {
     @Test
     void independentMandatoryReviewReasonPreventsAnOtherwiseCurrentPublication() {
         UUID command = prepare();
-        database.update("UPDATE pf_case SET assigned_unit = NULL WHERE id = ?", caseId);
+        database.update("UPDATE pf_case SET urgency = 'CRITICAL', urgency_source = 'SYSTEM' WHERE id = ?", caseId);
         assertEquals("REVIEW", writeAndCheck(service, command, 200, 400).state());
         assertEquals(0, generated.get());
         assertEquals(0, count("pf_staff_message"));
+    }
+
+    @Test
+    void missingObjectAssignmentDoesNotPreventPublication() {
+        UUID command = prepare();
+        database.update("UPDATE pf_case SET assigned_unit = NULL WHERE id = ?", caseId);
+        assertEquals("PUBLISHED", writeAndCheck(service, command, 200, 400).state());
+        assertEquals(0, count("pf_case_review_signal"));
     }
 
     @Test

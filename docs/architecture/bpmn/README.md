@@ -791,8 +791,9 @@ Er veröffentlicht ausschliesslich den hinterlegten Katalogtext mit Antwortbedar
 ohne freie LLM-Ergänzungen. Die Prüfung wird unmittelbar vor der Speicherung
 wiederholt und mit ihr synchronisiert.
 
-Offene menschliche Entscheidungen, offene Objektzuordnung, Analysefehler und
-klärungsbedürftiger Versand führen zur Mitarbeiterprüfung. Dasselbe gilt,
+Offene menschliche Entscheidungen, Analysefehler und klärungsbedürftiger
+Versand führen zur Mitarbeiterprüfung; eine offene Objektzuordnung seit
+18.12.2026 nicht mehr. Dasselbe gilt,
 wenn keine zuverlässige Fragewahl möglich ist oder die notwendige Frage nicht
 im Katalog steht. Während Mitarbeiterbearbeitung oder Wiedervorlage erfolgt
 keine automatische Veröffentlichung; zulässige manuelle Rückfragen bleiben möglich.

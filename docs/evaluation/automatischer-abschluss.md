@@ -250,8 +250,9 @@ Konfliktpfade und Wiederholungsschutz werden mit synthetischer Testfreigabe gepr
 Seit dem 15.12.2026 führt `AutomaticClosureRelease` eine im Code gepflegte Liste
 freigegebener Konfigurationen ([FALL-07](../specifications/fallverwaltung.md#fall-07-abschluss-und-zeit-danach)).
 Ein Eintrag nennt Modell, Prompt- und Prüfversion der Abschlussbewertung, Prompt- und
-Prüfversion der Abschlussnachricht und den Nachweis. Er gilt nur für «Problem behoben»
-mit Belegstellen. Weicht eine Version oder das Modell ab, greift die Sperre wieder.
+Prüfversion der Abschlussnachricht und den Nachweis. Er gilt für «Problem behoben»
+mit Belegstellen und seit 18.12.2026 auf Entscheid des Projektinhabers auch für den
+regelgestützten Grund mit Regelkennung, ohne eigene Messung und Textsichtung. Weicht eine Version oder das Modell ab, greift die Sperre wieder.
 Die Liste lässt sich nicht über eine Konfiguration erweitern, und ein positiver Bericht
 schaltet nichts frei: Erst die Sichtung der Texte und der bewusste Eintrag im Code tun das.
 Solange die Liste leer ist, gehen positive Vorschläge zur Mitarbeiterprüfung.

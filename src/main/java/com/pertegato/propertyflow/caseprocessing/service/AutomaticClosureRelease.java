@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
 /**
  * Fachliche Freigabe des Systemabschlusses (FALL-07, Nachtrag 15.12.2026).
  *
- * <p>Freigegeben wird ausschliesslich der Grund «Behebung bestätigt» und nur für genau die Konfiguration,
+ * <p>Freigegeben sind die Gründe «Behebung bestätigt» und seit 18.12.2026 auf Entscheid des Projektinhabers auch
+ * «Kein Bearbeitungsbedarf nach freigegebener Fachregel» (regelgestützt, mit Regelkennung). Beides gilt nur für genau die Konfiguration,
  * deren Evaluation von Abschlussbewertung und Abschlussnachricht vollständig bestanden und deren generierte
  * Texte fachlich gesichtet wurden. Ändert sich Modell, Prompt oder Prüfversion, erlischt die Freigabe von selbst.
  * Die Liste wird nur im Code gepflegt; weder eine Konfiguration noch ein positiver Bericht oder ein
@@ -37,8 +38,14 @@ public class AutomaticClosureRelease {
     }
 
     public boolean approved(ClosureAssessment.Result assessment) {
-        return assessment != null && assessment.failure() == null && assessment.outcome() == ClosureAssessment.Outcome.RESOLVED
+        return assessment != null && assessment.failure() == null && releasedGround(assessment)
                 && !assessment.proofs().isEmpty() && released.stream().anyMatch(configuration -> configuration.covers(assessment));
+    }
+
+    private static boolean releasedGround(ClosureAssessment.Result assessment) {
+        return assessment.outcome() == ClosureAssessment.Outcome.RESOLVED
+                || assessment.outcome() == ClosureAssessment.Outcome.TENANT_RESPONSIBILITY
+                        && assessment.ruleId() != null && !assessment.ruleId().isBlank() && assessment.ruleVersion() != null;
     }
 
     /**
