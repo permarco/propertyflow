@@ -48,6 +48,9 @@ public class StaffCaseDataController {
     private static final Duration STORAGE_WAIT = Duration.ofSeconds(2);
     // Die Wiedereröffnung startet eine neue Prozessinstanz; der Auftrag wird erst beim nächsten Abholintervall (5 s) übernommen.
     private static final Duration REOPEN_WAIT = Duration.ofSeconds(15);
+    // Der Abschluss-Worker teilt sich die Camunda-Jobs mit laufenden KI-Bewertungen; 2 s reichten im Betrieb nicht
+    // (19.12.2026: 5,8 s bis zur Speicherung, gemeldet wurde trotz Abschluss ein Fehler).
+    private static final Duration CLOSE_WAIT = Duration.ofSeconds(15);
     private static final long POLL_INTERVAL_MILLIS = 100;
 
     private final StaffCaseDataCommands commands;
@@ -264,7 +267,7 @@ public class StaffCaseDataController {
             decisions.closeCase(signedIn.context(), caseId, operation, Long.parseLong(userTaskKey), Long.parseLong(version), reviewToken);
             // Erfolg erst melden, wenn der Worker «Abgeschlossen» samt Abschlussnachweis gespeichert hat (UC-014).
             String state = awaitStored(() -> decisions.decisionState(signedIn.context(), caseId, operation), "CONFIRMED",
-                    current -> !"APPLIED".equals(current) && !"REJECTED".equals(current), STORAGE_WAIT);
+                    current -> !"APPLIED".equals(current) && !"REJECTED".equals(current), CLOSE_WAIT);
             if ("REJECTED".equals(state)) {
                 throw new CaseActionException("CASE_CHANGED");
             }

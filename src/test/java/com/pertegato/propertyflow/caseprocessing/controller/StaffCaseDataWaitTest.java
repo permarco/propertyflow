@@ -67,6 +67,15 @@ class StaffCaseDataWaitTest {
     }
 
     @Test
+    void closeStoredAfterSeveralSecondsIsStillConfirmed() throws Exception {
+        long stored = System.nanoTime() + java.time.Duration.ofSeconds(3).toNanos();
+        when(decisions.decisionState(any(WebAccountContext.class), eq(CASE_ID), eq(operation)))
+                .thenAnswer(invocation -> System.nanoTime() < stored ? "CONFIRMED" : "APPLIED");
+
+        browser.perform(close()).andExpect(status().isOk());
+    }
+
+    @Test
     void closeRejectedByWorkerReportsChangedCase() throws Exception {
         when(decisions.decisionState(any(WebAccountContext.class), eq(CASE_ID), eq(operation))).thenReturn("REJECTED");
 

@@ -2085,8 +2085,9 @@ paths:
           description: >
             Camunda hat die Abschlussentscheidung bestätigt, und der Worker hat
             den Status «Abgeschlossen» mit dem Abschlussnachweis dauerhaft
-            gespeichert. PropertyFlow wartet darauf höchstens 2 Sekunden. Die
-            Antwort enthält keinen Körper. Der E-Mail-Versand folgt der
+            gespeichert. PropertyFlow wartet darauf höchstens 15 Sekunden
+            (seit 19.12.2026; 2 Sekunden reichten bei laufenden KI-Bewertungen
+            nicht). Die Antwort enthält keinen Körper. Der E-Mail-Versand folgt der
             Speicherung; die HTTP-Antwort wartet nicht auf den Versand.
           headers:
             Cache-Control:

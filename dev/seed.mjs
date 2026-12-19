@@ -22,7 +22,8 @@ class Session {
             method: fields ? 'POST' : 'GET', redirect: 'manual',
             headers: { cookie: this.cookie, ...(fields ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
             body: fields ? new URLSearchParams(fields) : undefined,
-            signal: AbortSignal.timeout(15000),
+            // Abschluss und Wiedereröffnung warten serverseitig bis 15 s auf die Speicherung.
+            signal: AbortSignal.timeout(30000),
         });
         const cookie = response.headers.getSetCookie().find(value => value.startsWith('JSESSIONID='));
         if (cookie) this.cookie = cookie.split(';')[0];
@@ -171,8 +172,14 @@ for (const [key, title, finalStatus] of pending) {
         const version = page.text.match(/id="case-head"[^>]*data-version="([0-9]+)"/)?.[1];
         const { csrf } = await staff.json(`${route(entry)}/aktionen/verfuegbar`);
         assert.ok(version, 'Fallversion fehlt.');
-        const reopened = await staff.request(`${route(entry)}/wiedereroeffnen`, { csrf, version, operationId: randomUUID() });
-        assert.equal(reopened.status, 202, 'Wiedereröffnung fehlgeschlagen.');
+        const operationId = randomUUID();
+        // Camunda meldet den abgeschlossenen Prozess erst mit Verzögerung als beendet; bis dahin PROCESS_UNAVAILABLE.
+        const reopened = await until(async () => {
+            const response = await staff.request(`${route(entry)}/wiedereroeffnen`, { csrf, version, operationId });
+            return response.status === 500 && response.text.includes('PROCESS_UNAVAILABLE') ? null : response;
+        }, 'Wiedereröffnung');
+        // Der Server bestätigt erst nach gespeichertem aktivem Status (200); 202 stammt aus früheren Ständen.
+        assert.ok([200, 202].includes(reopened.status), `Wiedereröffnung fehlgeschlagen: HTTP ${reopened.status} ${reopened.text}`);
     }
     await waitStatus(entry, finalStatus);
     entry.complete = true;
