@@ -48,6 +48,8 @@ class UrgencyBoundsTest {
                 + "Sonst ist nichts beschädigt, keine Funken und kein Brandgeruch.";
         assertEquals("NORMAL", bounds.apply("HIGH", List.of(text)).urgency());
         assertEquals("NORMAL", bounds.apply("NORMAL", List.of("Die Glühbirne ist kaputt, ohne Rauch oder Funken.")).urgency());
+        assertEquals("LOW", bounds.apply("LOW", List.of("Eine Glühbirne brennt nicht mehr. Nur die Birne ist betroffen.")).urgency());
+        assertEquals("HIGH", bounds.apply("LOW", List.of("In der Küche brennt es, bitte sofort kommen.")).urgency());
         // Verneinung nur davor und im selben Satz: hier bleiben die Funken eine Gefahr.
         assertEquals("HIGH", bounds.apply("NORMAL", List.of("Das Licht geht nicht. Es kommen Funken aus der Fassung.")).urgency());
         assertEquals("HIGH", bounds.apply("NORMAL", List.of("Seit gestern keine Heizung mehr.")).urgency());

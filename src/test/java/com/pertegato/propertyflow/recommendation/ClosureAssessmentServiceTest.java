@@ -232,6 +232,24 @@ class ClosureAssessmentServiceTest {
         assertTrue(service(output(proofs), List.of()).assess(history).proposed());
     }
 
+    @Test
+    void invalidOutputIsRetriedOnceAndTheRetryIsFullyValidated() {
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        String valid = output("RESOLVED", CRITERIA, null, null);
+        ClosureAssessmentService recovering = new ClosureAssessmentService(
+                input -> calls.incrementAndGet() == 1 ? "{\"explanation\": \"ausufernd\"}" : valid, "test", List::of);
+        assertTrue(recovering.assess(messages("TENANT")).proposed());
+        assertEquals(2, calls.get());
+
+        calls.set(0);
+        ClosureAssessmentService stillInvalid = new ClosureAssessmentService(input -> {
+            calls.incrementAndGet();
+            return "not json";
+        }, "test", List::of);
+        assertEquals("INVALID_CLOSURE_ASSESSMENT", stillInvalid.assess(messages("TENANT")).failure());
+        assertEquals(2, calls.get());
+    }
+
     private ClosureAssessmentService service(String output, List<Rule> rules) {
         return new ClosureAssessmentService(input -> output, "test", () -> rules);
     }

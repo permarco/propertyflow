@@ -154,6 +154,7 @@ public final class ClosureAssessmentService implements ClosureAssessment {
     public Result assess(List<Message> messages) {
         List<Rule> approved;
         String output;
+        String context;
         try {
             require(messages != null && !messages.isEmpty() && messages.size() <= 500);
             Set<UUID> identities = new HashSet<>();
@@ -163,13 +164,23 @@ public final class ClosureAssessmentService implements ClosureAssessment {
             }
             approved = List.copyOf(rules.get());
             require(approved.size() <= 100 && approved.stream().map(Rule::id).distinct().count() == approved.size());
-            String context = JSON.writeValueAsString(new Context(messages, approved));
+            context = JSON.writeValueAsString(new Context(messages, approved));
             require(context.length() <= 100_000);
             output = model.assess(context);
         } catch (RuntimeException exception) {
             return failure("CLOSURE_ASSESSMENT_UNAVAILABLE");
         }
-        return validate(output, messages, approved);
+        Result result = validate(output, messages, approved);
+        if (!"INVALID_CLOSURE_ASSESSMENT".equals(result.failure())) {
+            return result;
+        }
+        // Handtest 19.12.2026: Das Modell liefert gelegentlich eine ausufernde Begründung ohne Pflichtfelder.
+        // Ein einziger neuer Versuch; auch dessen Ergebnis durchläuft dieselbe vollständige Prüfung.
+        try {
+            return validate(model.assess(context), messages, approved);
+        } catch (RuntimeException exception) {
+            return result;
+        }
     }
 
     @Override

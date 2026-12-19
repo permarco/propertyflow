@@ -102,7 +102,8 @@ public final class UrgencyBounds {
             int end = index + word.length();
             boolean start = index == 0 || !Character.isLetter(text.charAt(index - 1));
             boolean ending = end == text.length() || !Character.isLetter(text.charAt(end));
-            if ((word.length() <= WHOLE_WORD_LENGTH ? start && ending : start || ending) && !negated(text, index)) {
+            if ((word.length() <= WHOLE_WORD_LENGTH ? start && ending : start || ending) && !negated(text, index)
+                    && !negatedAfter(text, end)) {
                 return true;
             }
             index = text.indexOf(word, index + 1);
@@ -124,6 +125,15 @@ public final class UrgencyBounds {
             }
         }
         return false;
+    }
+
+    /**
+     * Verneinung direkt nach dem Wort: «Die Glühbirne brennt nicht mehr» meldet kein Feuer
+     * (Handtest vom 19.12.2026: wurde sonst über den Gefahreneintrag HIGH).
+     */
+    static boolean negatedAfter(String text, int end) {
+        String[] after = text.substring(end).trim().split("[^\\p{L}]+", 3);
+        return after.length > 0 && NEGATIONS.contains(after[0]);
     }
 
     private static String level(JsonNode node) {
