@@ -16,7 +16,6 @@ import io.camunda.client.api.response.ActivatedJob;
 import io.camunda.client.api.search.response.ElementInstance;
 import io.camunda.client.api.search.response.ProcessInstance;
 import io.camunda.client.api.worker.JobClient;
-import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -138,10 +137,7 @@ public class ReplyClosureWorkers {
     }
 
     private void fail(JobClient client, ActivatedJob job, RuntimeException exception) {
-        boolean rejected = exception instanceof WorkflowRejectedException || exception instanceof IllegalArgumentException;
-        client.newFailCommand(job.getKey()).retries(rejected ? 0 : Math.max(1, job.getRetries()))
-                .retryBackoff(Duration.ofSeconds(5)).errorMessage(rejected ? "INVALID_REPLY_CLOSURE" : "REPLY_CLOSURE_PENDING")
-                .send().join();
+        WorkflowJobs.fail(client, job, exception, "INVALID_REPLY_CLOSURE", "REPLY_CLOSURE_PENDING");
     }
 
     private void require(boolean valid) {

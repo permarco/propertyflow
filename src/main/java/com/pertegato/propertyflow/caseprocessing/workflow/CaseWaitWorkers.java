@@ -12,7 +12,6 @@ import io.camunda.client.api.response.ActivatedJob;
 import io.camunda.client.api.search.response.ElementInstance;
 import io.camunda.client.api.search.response.ProcessInstance;
 import io.camunda.client.api.worker.JobClient;
-import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -154,9 +153,7 @@ public class CaseWaitWorkers {
             client.newThrowErrorCommand(job.getKey()).errorCode(STAFF_DECISION_STALE).errorMessage("WAIT_BASIS_CHANGED").send().join();
             return;
         }
-        boolean rejected = exception instanceof WorkflowRejectedException || exception instanceof IllegalArgumentException;
-        client.newFailCommand(job.getKey()).retries(rejected ? 0 : Math.max(1, job.getRetries())).retryBackoff(Duration.ofSeconds(5))
-                .errorMessage(rejected ? "INVALID_WAIT_CONTEXT" : "WAIT_TEMPORARILY_UNAVAILABLE").send().join();
+        WorkflowJobs.fail(client, job, exception, "INVALID_WAIT_CONTEXT", "WAIT_TEMPORARILY_UNAVAILABLE");
     }
 
     private void require(boolean valid) {

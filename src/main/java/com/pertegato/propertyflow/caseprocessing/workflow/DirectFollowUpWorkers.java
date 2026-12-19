@@ -14,7 +14,6 @@ import io.camunda.client.annotation.JobWorker;
 import io.camunda.client.api.response.ActivatedJob;
 import io.camunda.client.api.search.response.ProcessInstance;
 import io.camunda.client.api.worker.JobClient;
-import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -142,9 +141,7 @@ public class DirectFollowUpWorkers {
     }
 
     private void fail(JobClient client, ActivatedJob job, RuntimeException exception) {
-        boolean rejected = exception instanceof WorkflowRejectedException || exception instanceof IllegalArgumentException;
-        client.newFailCommand(job.getKey()).retries(rejected ? 0 : Math.max(1, job.getRetries())).retryBackoff(Duration.ofSeconds(5))
-                .errorMessage(rejected ? "INVALID_DIRECT_FOLLOW_UP_CONTEXT" : "DIRECT_FOLLOW_UP_TEMPORARILY_UNAVAILABLE").send().join();
+        WorkflowJobs.fail(client, job, exception, "INVALID_DIRECT_FOLLOW_UP_CONTEXT", "DIRECT_FOLLOW_UP_TEMPORARILY_UNAVAILABLE");
     }
 
     private void require(boolean valid) {

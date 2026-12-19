@@ -167,12 +167,12 @@ public class AutomaticQuestionWorkers {
         }
     }
 
-    @JobWorker(type = AUTOMATIC_WRITE_CLOSURE_MESSAGE, autoComplete = false)
+    @JobWorker(type = AUTOMATIC_WRITE_CLOSURE_MESSAGE, autoComplete = false, maxJobsActive = WorkflowJobs.AI_JOBS_ACTIVE)
     public void writeClosureMessage(JobClient client, ActivatedJob job) {
         closure(client, job, AutomaticClarificationBpmnConstants.ServiceTask.WRITE_CLOSURE_MESSAGE);
     }
 
-    @JobWorker(type = AUTOMATIC_CHECK_CLOSURE_MESSAGE, autoComplete = false)
+    @JobWorker(type = AUTOMATIC_CHECK_CLOSURE_MESSAGE, autoComplete = false, maxJobsActive = WorkflowJobs.AI_JOBS_ACTIVE)
     public void checkClosureMessage(JobClient client, ActivatedJob job) {
         closure(client, job, AutomaticClarificationBpmnConstants.ServiceTask.CHECK_CLOSURE_MESSAGE);
     }
@@ -288,13 +288,7 @@ public class AutomaticQuestionWorkers {
     }
 
     private void fail(JobClient client, ActivatedJob job, RuntimeException exception) {
-        boolean invalid = exception instanceof WorkflowRejectedException || exception instanceof IllegalArgumentException;
-        client.newFailCommand(job.getKey())
-                .retries(invalid ? 0 : Math.max(1, job.getRetries()))
-                .retryBackoff(Duration.ofSeconds(5))
-                .errorMessage(invalid ? "AUTOMATIC_QUESTION_CONTRACT_REJECTED" : "AUTOMATIC_QUESTION_PENDING")
-                .send()
-                .join();
+        WorkflowJobs.fail(client, job, exception, "AUTOMATIC_QUESTION_CONTRACT_REJECTED", "AUTOMATIC_QUESTION_PENDING");
     }
 
     private UUID uuid(ActivatedJob job, String name) {

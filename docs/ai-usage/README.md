@@ -21,6 +21,7 @@ Die [Entwicklungsanleitung](../../dev/README.md#isolierte-ci-prüfung) beschreib
 | [Übergabe vom 16.11.2026](konsolidierungsstand-2026-11-16.md) | Damaliger Auftrag für den lokalen Betrieb mit zurückgestellter Modellevaluation. Die separate Frontend-Demo und der Ausschluss des MCP-HTTP-Tests aus der CI gehören zu diesem historischen Stand. |
 | [Diff-Review: gemeinsame E-Mail-Prüfung](diff-review-1f315c4.md) | Repo-weite Änderung aus Commit `1f315c4`: Rahmen, Ausgangslage, Befunde und Bewertung je Datei. |
 | [Prüfung der Projektdokumentation](doku-pruefung-2026-11-30.md) | Links, Kohärenz, Grafiken, Code-Abgleich und veraltete Angaben; Korrekturen und Guideline-Kandidaten. |
+| [Begrenzung der KI-Worker](worker-begrenzung-2026-12-19.md) | Entscheid des Projektinhabers vom 19.12.2026: KI-Jobs je Typ auf einen gleichzeitigen Job begrenzt, damit der normale Ablauf nicht stockt; gemeinsame Fehlerbehandlung der Worker und Veto-Tabelle. |
 | [Diff-Review: BPMN-Umbau](diff-review-bpmn-cleanup.md) | Repo-weiter BPMN-Umbau aus PR #46 mit den Vorgaben des Entwicklers: Neuzeichnung, Konstanten, Farben und eigenes LLM-Modell. |
 
 ## Zugehörige Nachweisdateien

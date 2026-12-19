@@ -10,7 +10,6 @@ import io.camunda.client.api.response.ActivatedJob;
 import io.camunda.client.api.search.response.ElementInstance;
 import io.camunda.client.api.search.response.ProcessInstance;
 import io.camunda.client.api.worker.JobClient;
-import java.time.Duration;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -62,8 +61,7 @@ public class StaffDecisionWorkers {
     }
 
     private void fail(JobClient client, ActivatedJob job, boolean rejected) {
-        client.newFailCommand(job.getKey()).retries(rejected ? 0 : Math.max(1, job.getRetries())).retryBackoff(Duration.ofSeconds(5))
-                .errorMessage(rejected ? "STAFF_DECISION_CONTRACT_REJECTED" : "STAFF_DECISION_TEMPORARILY_UNAVAILABLE").send().join();
+        WorkflowJobs.fail(client, job, rejected, "STAFF_DECISION_CONTRACT_REJECTED", "STAFF_DECISION_TEMPORARILY_UNAVAILABLE");
     }
 
     private String text(ActivatedJob job, String name) {

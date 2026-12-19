@@ -19,7 +19,6 @@ import io.camunda.client.api.response.ActivatedJob;
 import io.camunda.client.api.search.response.ElementInstance;
 import io.camunda.client.api.search.response.ProcessInstance;
 import io.camunda.client.api.worker.JobClient;
-import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -55,17 +54,17 @@ public class AutomaticEvaluationWorkers {
     private final CamundaClient engine;
     private final ConversationEvaluationService service;
 
-    @JobWorker(type = AUTOMATIC_ANALYZE, autoComplete = false)
+    @JobWorker(type = AUTOMATIC_ANALYZE, autoComplete = false, maxJobsActive = WorkflowJobs.AI_JOBS_ACTIVE)
     public void analyze(JobClient client, ActivatedJob job) {
         evaluateStage(client, job, ConversationEvaluationBpmnConstants.ServiceTask.ANALYZE_CONVERSATION, EvaluationStep.ANALYZE);
     }
 
-    @JobWorker(type = AUTOMATIC_ADVISE, autoComplete = false)
+    @JobWorker(type = AUTOMATIC_ADVISE, autoComplete = false, maxJobsActive = WorkflowJobs.AI_JOBS_ACTIVE)
     public void advise(JobClient client, ActivatedJob job) {
         evaluateStage(client, job, ConversationEvaluationBpmnConstants.ServiceTask.RECOMMEND_PROCEDURE, EvaluationStep.ADVISE);
     }
 
-    @JobWorker(type = AUTOMATIC_ASSESS_CLOSURE, autoComplete = false)
+    @JobWorker(type = AUTOMATIC_ASSESS_CLOSURE, autoComplete = false, maxJobsActive = WorkflowJobs.AI_JOBS_ACTIVE)
     public void assessClosure(JobClient client, ActivatedJob job) {
         evaluateStage(client, job, ConversationEvaluationBpmnConstants.ServiceTask.ASSESS_CLOSURE, EvaluationStep.ASSESS_CLOSURE);
     }
@@ -198,8 +197,7 @@ public class AutomaticEvaluationWorkers {
     }
 
     private void retry(JobClient client, ActivatedJob job) {
-        client.newFailCommand(job.getKey()).retries(Math.max(1, job.getRetries())).retryBackoff(Duration.ofSeconds(2))
-                .errorMessage("CURRENT_EVALUATION_PENDING").send().join();
+        WorkflowJobs.retry(client, job, "CURRENT_EVALUATION_PENDING");
     }
 
     private void fail(JobClient client, ActivatedJob job, RuntimeException exception) {
@@ -207,10 +205,8 @@ public class AutomaticEvaluationWorkers {
     }
 
     private void fail(JobClient client, ActivatedJob job, RuntimeException exception, boolean automatic) {
-        boolean rejected = exception instanceof WorkflowRejectedException || exception instanceof IllegalArgumentException;
-        String invalid = automatic ? "INVALID_AUTOMATIC_CONTEXT" : "INVALID_EVALUATION_CONTEXT";
-        client.newFailCommand(job.getKey()).retries(rejected ? 0 : Math.max(1, job.getRetries())).retryBackoff(Duration.ofSeconds(5))
-                .errorMessage(rejected ? invalid : "EVALUATION_TEMPORARILY_UNAVAILABLE").send().join();
+        WorkflowJobs.fail(client, job, exception, automatic ? "INVALID_AUTOMATIC_CONTEXT" : "INVALID_EVALUATION_CONTEXT",
+                "EVALUATION_TEMPORARILY_UNAVAILABLE");
     }
 
     private String text(ActivatedJob job, String name) {
